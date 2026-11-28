@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.14.15-beta.10] - 2026-11-28
+
 ### Added
 
 - **Error messages are translated.** When an action, the Restart button or
