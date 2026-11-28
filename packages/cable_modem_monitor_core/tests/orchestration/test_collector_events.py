@@ -24,6 +24,7 @@ from solentlabs.cable_modem_monitor_core.orchestration.events import (
     HnapIncompleteResponse as HnapIncompleteResponseEvent,
     HnapLoadError,
     HnapSessionExpired,
+    HnapSessionRefused,
     HttpStatusError,
     LoginPageDriftDetected,
     LogoutExecuted,
@@ -36,6 +37,7 @@ from solentlabs.cable_modem_monitor_core.orchestration.events import (
     SessionReused,
     StubPageDetected,
 )
+from solentlabs.cable_modem_monitor_core.orchestration.signals import CollectorSignal
 
 from tests._helpers import load_fixture
 
@@ -724,6 +726,57 @@ def test_hnap_incomplete_levels(per_poll, expected_levels):
         assert emitted[0].result == "OK"
         assert emitted[0].missing == _INC_A[1]
         assert emitted[0].present == _INC_A[2]
+
+
+# ---------------------------------------------------------------------------
+# An answer holding no requested action: refused on a reused session, a load
+# error on a fresh one; never logged as incomplete or parsed (UC-21c)
+# ---------------------------------------------------------------------------
+
+# ┌──────────┬─────────┬──────────────────────┬────────────┐
+# │ session  │ token   │ event                │ signal     │
+# ├──────────┼─────────┼──────────────────────┼────────────┤
+# │ reused   │ UN-AUTH │ HnapSessionRefused   │ LOAD_AUTH  │
+# │ reused   │ absent  │ HnapSessionRefused   │ LOAD_AUTH  │
+# │ fresh    │ UN-AUTH │ HnapLoadError        │ LOAD_ERROR │
+# └──────────┴─────────┴──────────────────────┴────────────┘
+# fmt: off
+EMPTY_ANSWER_CASES = [
+    pytest.param(True,  "UN-AUTH", HnapSessionRefused, CollectorSignal.LOAD_AUTH,  id="reused_token"),
+    pytest.param(True,  None,      HnapSessionRefused, CollectorSignal.LOAD_AUTH,  id="reused_no_token"),
+    pytest.param(False, "UN-AUTH", HnapLoadError,      CollectorSignal.LOAD_ERROR, id="fresh"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize("reused,token,event_type,signal", EMPTY_ANSWER_CASES)
+def test_hnap_empty_answer(reused, token, event_type, signal):
+    """The empty answer is classified by session context and never reaches the parser."""
+    from solentlabs.cable_modem_monitor_core.loaders import hnap as hnap_loader
+
+    collector = _make_collector(_make_modem_config(transport="hnap", auth=MagicMock(strategy="hnap")))
+    collector._auth_context = MagicMock(private_key="key")
+    if not reused:
+        session_is_valid = cast(MagicMock, collector._auth_manager).session_is_valid
+        session_is_valid.side_effect = None
+        session_is_valid.return_value = False
+    cast(MagicMock, collector._auth_manager).authenticate.return_value = AuthResult(success=True)
+
+    with (
+        capture_events() as events,
+        patch.object(hnap_loader.HNAPLoader, "fetch", side_effect=hnap_loader.HNAPEmptyAnswerError(token)),
+        patch.object(collector, "_parse") as parse,
+    ):
+        result = collector.execute()
+
+    assert result.signal == signal
+    parse.assert_not_called()
+    assert not [e for e in events if isinstance(e, (HnapIncompleteResponseEvent, HnapSessionExpired))]
+    emitted = [e for e in events if isinstance(e, event_type)]
+    assert len(emitted) == 1
+    if event_type is HnapSessionRefused:
+        assert emitted[0].result == token
+        assert "session expired" not in (result.error or "")
 
 
 # ---------------------------------------------------------------------------

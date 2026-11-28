@@ -68,6 +68,7 @@ def _format(event: OrchestratorEvent) -> str:  # noqa: PLR0911, C901
         HnapIncompleteResponse,
         HnapLoadError,
         HnapSessionExpired,
+        HnapSessionRefused,
         HttpStatusError,
         JsonRpcSessionExpired,
         LoginPageDriftDetected,
@@ -216,6 +217,13 @@ def _format(event: OrchestratorEvent) -> str:  # noqa: PLR0911, C901
 
     if isinstance(event, HnapSessionExpired):
         return f"HNAP session expired [{event.model}] — HTTP {event.status_code}"
+
+    if isinstance(event, HnapSessionRefused):
+        result = "absent" if event.result is None else event.result
+        return (
+            f"HNAP session refused [{event.model}] — no requested actions returned;"
+            f" GetMultipleHNAPsResult: {result}"
+        )
 
     if isinstance(event, JsonRpcSessionExpired):
         return f"JSON-RPC session expired [{event.model}] — {event.method}: {event.code}"

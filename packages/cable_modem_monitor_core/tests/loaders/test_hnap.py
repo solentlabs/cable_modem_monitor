@@ -11,6 +11,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 from solentlabs.cable_modem_monitor_core.loaders.hnap import (
+    HNAPEmptyAnswerError,
     HnapIncompleteResponse,
     HNAPLoader,
     HNAPLoadError,
@@ -473,43 +474,46 @@ def test_hnap_load_error_connection_has_no_status_code() -> None:
 
 
 # ------------------------------------------------------------------
-# Tests — missing requested actions are reported, never raised.
+# Tests — missing requested actions: a partial answer is reported on
+# ``incomplete``; an answer holding none of them raises.
 # The config requests GetStatusDownstream and GetStatusUpstream.
 # ------------------------------------------------------------------
 
 _DS = {"GetStatusDownstreamResponse": {"DownstreamChannel": "1^567000000^3.2"}}
 _US = {"GetStatusUpstreamResponse": {"UpstreamChannel": "1^38400000^47.0"}}
-_BOTH = ("GetStatusDownstreamResponse", "GetStatusUpstreamResponse")
 
 # ┌──────────────────────────────┬──────────────────────────────┬─────────┬───────────────────────────┐
-# │ case                         │ body                         │ result  │ missing                   │
+# │ case                         │ body                         │ result  │ outcome                   │
 # ├──────────────────────────────┼──────────────────────────────┼─────────┼───────────────────────────┤
-# │ complete, result OK          │ envelope: OK + DS + US       │ -       │ -                         │
-# │ complete, no result key      │ envelope: DS + US            │ -       │ -                         │
-# │ complete, no envelope        │ DS + US                      │ -       │ -                         │
-# │ one action missing           │ envelope: OK + DS            │ OK      │ upstream                  │
-# │ no actions, result OK        │ envelope: OK                 │ OK      │ both                      │
-# │ empty envelope               │ envelope: {}                 │ absent  │ both                      │
-# │ result UN-AUTH, no actions   │ envelope: UN-AUTH            │ UN-AUTH │ both                      │
+# │ complete, result OK          │ envelope: OK + DS + US       │ -       │ returned, nothing missing │
+# │ complete, no result key      │ envelope: DS + US            │ -       │ returned, nothing missing │
+# │ complete, no envelope        │ DS + US                      │ -       │ returned, nothing missing │
+# │ one action missing           │ envelope: OK + DS            │ OK      │ returned, upstream missing│
+# │ no actions, result OK        │ envelope: OK                 │ OK      │ raises empty answer       │
+# │ empty envelope               │ envelope: {}                 │ absent  │ raises empty answer       │
+# │ result UN-AUTH, no actions   │ envelope: UN-AUTH            │ UN-AUTH │ raises empty answer       │
+# │ no envelope, no actions      │ {}                           │ absent  │ raises empty answer       │
 # └──────────────────────────────┴──────────────────────────────┴─────────┴───────────────────────────┘
 #
 # fmt: off
 MISSING_ACTION_CASES = [
-    # (body,                                                                 result,    missing)
+    # (body, result, missing, empty)
     pytest.param({"GetMultipleHNAPsResponse": {"GetMultipleHNAPsResult": "OK", **_DS, **_US}},
-                 None, (), id="complete_result_ok"),
+                 None, (), False, id="complete_result_ok"),
     pytest.param({"GetMultipleHNAPsResponse": {**_DS, **_US}},
-                 None, (), id="complete_no_result_key"),
+                 None, (), False, id="complete_no_result_key"),
     pytest.param({**_DS, **_US},
-                 None, (), id="complete_no_envelope"),
+                 None, (), False, id="complete_no_envelope"),
     pytest.param({"GetMultipleHNAPsResponse": {"GetMultipleHNAPsResult": "OK", **_DS}},
-                 "OK", ("GetStatusUpstreamResponse",), id="one_action_missing"),
+                 "OK", ("GetStatusUpstreamResponse",), False, id="one_action_missing"),
     pytest.param({"GetMultipleHNAPsResponse": {"GetMultipleHNAPsResult": "OK"}},
-                 "OK", _BOTH, id="no_actions_result_ok"),
+                 "OK", (), True, id="no_actions_result_ok"),
     pytest.param({"GetMultipleHNAPsResponse": {}},
-                 None, _BOTH, id="empty_envelope"),
+                 None, (), True, id="empty_envelope"),
     pytest.param({"GetMultipleHNAPsResponse": {"GetMultipleHNAPsResult": "UN-AUTH"}},
-                 "UN-AUTH", _BOTH, id="result_unauth_no_actions"),
+                 "UN-AUTH", (), True, id="result_unauth_no_actions"),
+    pytest.param({},
+                 None, (), True, id="no_envelope_no_actions"),
 ]
 # fmt: on
 
@@ -527,9 +531,16 @@ def _fetch_body(body: dict[str, Any]) -> tuple[HNAPLoader, dict[str, Any]]:
         return loader, loader.fetch(_make_parser_config())
 
 
-@pytest.mark.parametrize("body,result,missing", MISSING_ACTION_CASES)
-def test_missing_actions_reported(body: dict[str, Any], result: str | None, missing: tuple[str, ...]) -> None:
-    """The answer is returned as-is; missing actions land on ``incomplete`` with the result token."""
+@pytest.mark.parametrize("body,result,missing,empty", MISSING_ACTION_CASES)
+def test_missing_actions(body: dict[str, Any], result: str | None, missing: tuple[str, ...], empty: bool) -> None:
+    """A partial answer is returned with ``incomplete`` set; one holding no requested action raises."""
+    if empty:
+        with pytest.raises(HNAPEmptyAnswerError) as exc_info:
+            _fetch_body(body)
+        assert exc_info.value.result == result
+        # Not an HTTP error, so session context alone decides its signal.
+        assert exc_info.value.status_code is None
+        return
     loader, resources = _fetch_body(body)
     assert resources["hnap_response"] == body.get("GetMultipleHNAPsResponse", body)
     if not missing:

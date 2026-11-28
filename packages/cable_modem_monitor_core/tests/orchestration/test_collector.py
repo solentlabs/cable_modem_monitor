@@ -28,9 +28,11 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import requests
+from requests.adapters import HTTPAdapter
 from solentlabs.cable_modem_monitor_core.auth.base import AuthContext, AuthResult
+from solentlabs.cable_modem_monitor_core.connectivity import LegacySSLAdapter
 from solentlabs.cable_modem_monitor_core.fetch_list import ResourceTarget
-from solentlabs.cable_modem_monitor_core.loaders.hnap import HNAPLoadError
+from solentlabs.cable_modem_monitor_core.loaders.hnap import HNAPEmptyAnswerError, HNAPLoadError
 from solentlabs.cable_modem_monitor_core.loaders.http import (
     HTTPResourceLoader,
     LoginPageDetectedError,
@@ -364,6 +366,8 @@ def _run_hnap_collector_with_failure(
 # │ status_code=500, fresh            │ False        │ LOAD_ERROR     │ UC-22: fresh session error     │
 # │ status_code=None + ValueError     │ True         │ LOAD_ERROR     │ JSON parse error               │
 # │ status_code=None + ValueError     │ False        │ LOAD_ERROR     │ JSON parse error (fresh)       │
+# │ empty answer (no actions)         │ True         │ LOAD_AUTH      │ UC-21c: refused session        │
+# │ empty answer (no actions)         │ False        │ LOAD_ERROR     │ UC-21c: fresh session, no data │
 # └───────────────────────────────────┴──────────────┴────────────────┴───────────────────────────────┘
 #
 _HNAP_CONN = _make_hnap_load_error(cause=requests.ConnectionError("refused"))
@@ -372,6 +376,7 @@ _HNAP_401 = _make_hnap_load_error(status_code=401)
 _HNAP_404 = _make_hnap_load_error(status_code=404)
 _HNAP_500 = _make_hnap_load_error(status_code=500)
 _HNAP_JSON = _make_hnap_load_error(cause=ValueError("No JSON"))
+_HNAP_EMPTY = HNAPEmptyAnswerError("UN-AUTH")
 
 # fmt: off
 HNAP_SIGNAL_CASES = [
@@ -385,6 +390,8 @@ HNAP_SIGNAL_CASES = [
     (_HNAP_500,     False,  CollectorSignal.LOAD_ERROR,   "UC-22: fresh 500"),
     (_HNAP_JSON,    True,   CollectorSignal.LOAD_ERROR,   "JSON parse (reused)"),
     (_HNAP_JSON,    False,  CollectorSignal.LOAD_ERROR,   "JSON parse (fresh)"),
+    (_HNAP_EMPTY,   True,   CollectorSignal.LOAD_AUTH,    "UC-21c: empty (reused)"),
+    (_HNAP_EMPTY,   False,  CollectorSignal.LOAD_ERROR,   "UC-21c: empty (fresh)"),
 ]
 # fmt: on
 
@@ -539,6 +546,46 @@ def test_clear_session_resets_declared_headers(
     # A restored header goes back on the wire under its configured name,
     # not the lowercase name headers() declares.
     assert set(static_headers) <= set(collector._session.headers.keys())
+
+
+# ------------------------------------------------------------------
+# Tests — clear_session opens a new connection (table-driven, UC-21c)
+# ------------------------------------------------------------------
+
+# ┌────────────┬──────────────────────────────────┬──────────────────────────┐
+# │ legacy_ssl │ static session.headers           │ https adapter            │
+# ├────────────┼──────────────────────────────────┼──────────────────────────┤
+# │ False      │ none                             │ requests HTTPAdapter     │
+# │ False      │ X-Requested-With: XMLHttpRequest │ requests HTTPAdapter     │
+# │ True       │ X-Requested-With: XMLHttpRequest │ LegacySSLAdapter         │
+# └────────────┴──────────────────────────────────┴──────────────────────────┘
+# fmt: off
+CLEAR_SESSION_REBUILD_CASES = [
+    pytest.param(False, {},                         HTTPAdapter, id="plain"),
+    pytest.param(False, {_XRW: "XMLHttpRequest"},   HTTPAdapter, id="static_header"),
+    pytest.param(True,  {_XRW: "XMLHttpRequest"},   LegacySSLAdapter,              id="legacy_ssl"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize("legacy_ssl,static_headers,adapter", CLEAR_SESSION_REBUILD_CASES)
+def test_clear_session_replaces_the_session(legacy_ssl: bool, static_headers: dict[str, str], adapter: type) -> None:
+    """clear_session() closes the old session and builds one as the constructor does, so the pool is new."""
+    config = _make_config()
+    config.session = SessionConfig(headers=static_headers)
+    collector = ModemDataCollector(config, None, None, "https://localhost", "", "", legacy_ssl=legacy_ssl)
+    old = collector.session
+
+    with patch.object(old, "close", wraps=old.close) as old_close:
+        collector.clear_session()
+
+    old_close.assert_called_once()
+    new = collector.session
+    assert new is not old
+    assert new.verify is False
+    assert type(new.get_adapter("https://localhost")) is adapter
+    for name, value in static_headers.items():
+        assert new.headers[name] == value
 
 
 # ------------------------------------------------------------------

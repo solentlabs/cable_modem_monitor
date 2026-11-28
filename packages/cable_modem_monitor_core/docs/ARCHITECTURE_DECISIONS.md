@@ -1114,13 +1114,12 @@ this set as opaque — a Core-layer ``headers`` parameter, no
 modified; redaction only applies when ``describe_request`` formats
 the failure log line.
 
-The same set tells ``clear_session()`` what to reset. A credential
-header left on the session after it is cleared goes back on the wire
-with every request until the next login; clearing a hardcoded
-``Authorization`` covered only the default ``bearer`` placement. Reset
-means back to the entry's configured state, not deleted: a declared
-header that ``session.headers`` also sets statically returns to that
-static value. ``arris/tg3442de`` depends on it, since its login needs
+A credential header left on the session after ``clear_session()``
+would go back on the wire with every request until the next login.
+``clear_session()`` builds a new session (§ Clearing a session opens a
+new connection), so every declared header returns to the entry's
+configured state: absent, or the static ``session.headers`` value.
+``arris/tg3442de`` depends on the static value, since its login needs
 the pre-auth ``csrfNonce: "undefined"`` that ``form_sjcl`` overwrites
 after login.
 
@@ -1561,6 +1560,56 @@ request of every poll on a session it has already expired. A connectivity
 failure never clears the session on its own; only repeated failures with
 the modem answering probes do (ORCHESTRATION_SPEC § Signal → Policy
 Mapping), since each relogin risks the lockout this decision guards against.
+
+### Clearing a session opens a new connection
+
+**Decision:** ``clear_session()`` closes the ``requests.Session`` and
+builds a new one exactly as the collector's constructor does: static
+headers, the legacy-SSL adapter, ``verify=False``. Every caller gets
+this: the same-poll retry, the policy's clear after a failed retry,
+the restart retry, the stuck-session clear and per-poll logout.
+
+**Rationale:** On #236 an integration reload restored HNAP data that
+clearing cookies alone had not been shown to restore. The only state a
+reload drops that ``clear_session()`` kept is the pooled connection, so
+a clear that opens a new connection is a reload as far as the modem
+can tell. One code path for every clear keeps recovery generic; a
+per-trigger variant would leave the other triggers short of a reload.
+A new session also starts with only the configured headers, so no
+credential header can survive a clear.
+
+**Constrains:** Modems that log out after every poll open a new
+connection each poll. Nothing may hold a reference to the collector's
+session across a ``clear_session()``; ``execute_action`` reads it at
+call time.
+
+### An HNAP answer with no data on a reused session is a refused session
+
+**Decision:** On a reused session, an HTTP 200 ``GetMultipleHNAPs``
+answer holding none of the requested actions returns ``LOAD_AUTH``, so
+the same-poll retry logs in fresh on a new connection (UC-21c). The
+trigger is the missing actions, not ``GetMultipleHNAPsResult``. On a
+fresh session the same answer is ``LOAD_ERROR``, the split HNAP HTTP
+errors already follow. A partial answer is logged and parsed, never
+retried.
+
+**Rationale:** On #236 the modem kept answering a long-held session
+with HTTP 200 and no data; a reload, which is a fresh login, restored
+it. The response size matches an ``UN-AUTH`` result in the firmware's
+answer format, but no capture shows the token, so the decision keys on
+what was observed. If an empty answer ever means something other than
+a dead session, the retry costs one login with the correct password,
+where the old behavior showed wrong data (no signal, zero channels);
+``LOAD_INTEGRITY`` stub pages already take that trade. The poll either
+returns real data or reports a load error, never a zero-channel
+snapshot built from an answer that held nothing. Repeated
+recoveries disable session reuse (§ Session reuse across polls), so
+the retry cannot become a login every poll on top of reuse.
+
+**Constrains:** On single-session firmware the fresh login can take
+the session back from a browser user, as a reload already does. Why
+the modem stops serving the session after it has worked for a while
+is unexplained.
 
 ### Two modem-side actions only
 

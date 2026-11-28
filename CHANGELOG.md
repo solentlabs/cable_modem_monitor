@@ -21,6 +21,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **An HNAP modem that stops sending data gets a fresh login in the same
+  poll.** When an HNAP modem answers a poll on a long-held session with
+  none of the data asked for, the integration logs in again on a new
+  connection, as reloading the integration did, instead of showing no
+  signal and zero channels. If the fresh login gets no data either, the
+  poll reports the modem unreachable. On a modem that allows one login at
+  a time, this can sign out someone using the modem's web page, as a
+  reload already does (#236).
 - **The Arris TG3442DE logs in the way its own web page does.** The login
   and session-check requests now carry the firmware's `_n` parameter, as
   the modem's page sends them. Earlier releases left it off, which the

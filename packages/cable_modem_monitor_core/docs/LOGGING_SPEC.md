@@ -157,6 +157,7 @@ and strips the query string from `url` and scrubs the password from
 | `LogoutFailed` | WARNING | Logout action failed |
 | `PostLoginFetchFailed` | WARNING | A `session.post_login_endpoints` path did not answer 2xx; collection continues |
 | `HnapSessionExpired` | INFO | HNAP HTTP error on a reused session — session likely expired |
+| `HnapSessionRefused` | INFO | HNAP answer on a reused session held none of the requested actions — retried with a fresh login |
 | `JsonRpcSessionExpired` | INFO | A JSON-RPC data call answered the entry's `session_expired_code` |
 | `StubPageDetected` | WARNING | 0 of N expected parser anchors found — stub/login page served at data URL |
 
@@ -164,6 +165,7 @@ Fields — `LogoutFailed`: `model`, `reason: str`
 Fields — `PostLoginFetchFailed`: `model`, `path: str`,
 `status_code: int | None` (None on a transport error), `reason: str`
 Fields — `HnapSessionExpired`: `model`, `status_code: int`
+Fields — `HnapSessionRefused`: `model`, `result: str | None` (`GetMultipleHNAPsResult`, `None` when absent)
 Fields — `JsonRpcSessionExpired`: `model`, `method: str`, `code: str`
 Fields — `StubPageDetected`: `model`, `path: str`, `anchors_found: int`,
 `anchors_expected: int`
@@ -217,7 +219,7 @@ Fields — `HealthBackoffCleared`: `model`
 | `ConnectionFailedDuringLoad` | WARNING | Connection dropped mid-load |
 | `HnapConnectionFailed` | WARNING | HNAP connection failed |
 | `HnapLoadError` | WARNING | HNAP load error |
-| `HnapIncompleteResponse` | WARNING the first time, DEBUG after | HNAP answer lacked one or more requested actions |
+| `HnapIncompleteResponse` | WARNING the first time, DEBUG after | HNAP answer held some requested actions but not all |
 | `ZeroChannelsNoSystemInfo` | WARNING | Zero channels and no system_info |
 
 Fields — `CollectionComplete`: `model`, `ds_count: int`, `us_count: int`, `elapsed_ms: float`

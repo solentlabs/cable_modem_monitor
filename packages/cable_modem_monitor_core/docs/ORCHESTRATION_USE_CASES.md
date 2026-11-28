@@ -766,6 +766,42 @@ modem still answers ICMP and TCP probes. A health monitor is configured.
 
 ---
 
+### UC-21c: HNAP answer with no data on a reused session
+
+**Preconditions:** HNAP modem. Session reused from prior poll. The modem
+answers `GetMultipleHNAPs` with HTTP 200 and JSON holding none of the
+requested actions (#236).
+
+| Step | Action | State change | Observable |
+|------|--------|-------------|------------|
+| 1 | Consumer calls `get_modem_data()` | | |
+| 2 | Collector: session valid (uid cookie + key) → reuse | | |
+| 3 | Resource Loader: POST /HNAP1/ → HTTP 200, no requested actions | | |
+| 4 | Collector: reused session + no requested actions → LOAD_AUTH | | INFO refusal line |
+| 5 | Orchestrator: collector.clear_session() | new `requests.Session` | |
+| 6 | Orchestrator: retry collection once in same poll | | |
+| 7 | Collector: fresh login on a new connection → HNAP load → parse → OK | | ONLINE |
+
+**Assertions:**
+
+- Signal is LOAD_AUTH; no parse runs on the empty answer
+- INFO log: "HNAP session refused [MODEL] — no requested actions
+  returned; GetMultipleHNAPsResult: UN-AUTH" (`absent` when the
+  answer has no result token)
+- The retry opens a new connection, not only new cookies
+- Retried once per poll. An empty answer on the fresh session is
+  LOAD_ERROR (`unreachable`, WARNING `HnapLoadError`): no further retry,
+  no auth streak, no breaker, and no zero-channel snapshot
+- A partial answer (some actions present) is never retried on either
+  session; it logs `HnapIncompleteResponse` and parses
+- Only a retry that returns data counts toward disabling session reuse
+  (UC-18)
+
+**Note:** On single-session firmware the fresh login can take the
+session back from a browser user, as an integration reload already does.
+
+---
+
 ### UC-22: HNAP server error on fresh session
 
 **Preconditions:** HNAP modem. Fresh login just completed. Modem has

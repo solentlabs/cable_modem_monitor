@@ -39,7 +39,8 @@ _PARSER_FIXTURES = Path(__file__).parents[1] / "models" / "fixtures" / "parser_c
 _HNAP_PARSER = _PARSER_FIXTURES / "hnap_downstream.json"
 _CBN_PARSER = _PARSER_FIXTURES / "xml_downstream.json"
 
-_HNAP_BODY = '{"GetMultipleHNAPsResponse": {}}'
+# Carries the action _HNAP_PARSER requests: an answer holding none raises (UC-21c).
+_HNAP_BODY = '{"GetMultipleHNAPsResponse": {"GetDownstreamChannelInfoResponse": {}}}'
 _CBN_BODY = "<downstream_table/>"
 
 HNAP_MD5 = {"strategy": "hnap", "hmac_algorithm": "md5"}

@@ -186,6 +186,8 @@ HNAP errors during data fetching are classified by transport context:
 | HTTP error + fresh session | `LOAD_ERROR` | Auth succeeded but server errored — genuine problem, not stale session |
 | Connection error / timeout | `CONNECTIVITY` | Modem unreachable |
 | Invalid JSON (HTTP 200) | `LOAD_ERROR` | Response arrived but is malformed |
+| HTTP 200 JSON with none of the requested actions + reused session | `LOAD_AUTH` | The modem answered but gave the session no data, which a fresh login has restored on hardware (#236) |
+| HTTP 200 JSON with none of the requested actions + fresh session | `LOAD_ERROR` | A fresh login got no data either; nothing to parse |
 
 This differs from HTTP transport, where 401/403 maps to `LOAD_AUTH`
 and other status codes map to `LOAD_ERROR` regardless of session state.
@@ -194,9 +196,17 @@ HNAP firmware uses non-standard status codes for session rejection
 cannot distinguish auth failure from server error. The session-reuse
 context resolves the ambiguity.
 
-An HTTP 200 JSON answer that lacks requested actions is not a load
-error: the parser fills what arrived and warns per missing section,
-whatever `GetMultipleHNAPsResult` says. The collector logs
+The loader raises `HNAPEmptyAnswerError`, carrying the
+`GetMultipleHNAPsResult` token, for an HTTP 200 JSON answer holding none
+of the requested actions. On a reused session the collector logs
+`HnapSessionRefused` and the orchestrator's same-poll retry logs in
+fresh (UC-21c); on a fresh session it logs `HnapLoadError`. The trigger
+is the missing actions, not the token: no captured refusal shows its
+value.
+
+An HTTP 200 JSON answer holding some but not all requested actions is
+not a load error. The parser fills what arrived and warns per missing section, whatever
+`GetMultipleHNAPsResult` says. The collector logs
 `HnapIncompleteResponse` (LOGGING_SPEC.md) with the missing actions,
 the result token and the key names that came back, never values, so
 a report shows what the modem answered without debug logging.
