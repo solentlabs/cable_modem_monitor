@@ -113,11 +113,15 @@ class ModemDataCollector:
 
         Called by the orchestrator when it has external evidence that
         the session is dead: LOAD_AUTH signal (HTTP 401/403 on data
-        page, or HNAP HTTP error on reused session) or connectivity
-        transition (unreachable → responsive). Clears cookies and resets
-        every header the auth strategy declares in ``headers()`` to the
-        entry's static ``session.headers`` value, or removes it when the
-        entry sets none.
+        page, or on a reused HNAP session an HTTP error or an answer
+        with none of the requested actions) or connectivity transition
+        (unreachable → responsive). Closes the ``requests.Session`` and
+        builds a new one as ``__init__`` does, so cookies, credential
+        headers and pooled connections all go: every auth-declared
+        header returns to the entry's static ``session.headers`` value,
+        or is absent when the entry sets none, and the next request
+        opens a new connection, as a reload does. Login state
+        (auth context, session age) is dropped.
         """
 
     def attempt_logout_before_retry(self) -> None:
@@ -194,8 +198,8 @@ class CollectorSignal(Enum):
     AUTH_UNAVAILABLE = "auth_unavailable"  # Login answered 5xx, or with an answer the strategy marks busy: not a credential verdict
     AUTH_LOCKOUT = "auth_lockout"      # Firmware anti-brute-force triggered
     CONNECTIVITY = "connectivity"      # Connection refused, timeout, DNS failure
-    LOAD_ERROR = "load_error"          # HTTP error on data page (5xx, 404)
-    LOAD_AUTH = "load_auth"            # Session expired: HTTP 401/403, or HNAP HTTP error on reused session
+    LOAD_ERROR = "load_error"          # HTTP error on data page (5xx, 404), or an HNAP answer with no requested actions on a fresh session
+    LOAD_AUTH = "load_auth"            # Session expired: HTTP 401/403, or on a reused HNAP session an HTTP error or an answer with none of the requested actions
     LOAD_INTEGRITY = "load_integrity"  # HTTP 200 stub: parser found 0 of N expected anchors (login-page detection false negative)
     PARSE_ERROR = "parse_error"        # Parser exception (malformed response)
 ```
@@ -241,7 +245,7 @@ adds no prompt.
 
 | State | Owner | Lifetime |
 |-------|-------|----------|
-| `requests.Session` (cookies, headers, verify=False) | Auth Manager (inside ModemDataCollector), created via `create_session(legacy_ssl=...)` | Until `clear_session()` or process exit |
+| `requests.Session` (cookies, headers, connection pool, verify=False) | Auth Manager (inside ModemDataCollector), created via `create_session(legacy_ssl=...)` | Until `clear_session()` replaces it, or `close()` |
 | HNAP private key | Auth Manager | Until session cleared (also set as `PrivateKey` cookie) |
 | URL token | Auth Manager | Until session cleared |
 | Parser coordinator instance | ModemDataCollector | Collector lifetime (reused across polls) |
@@ -270,6 +274,12 @@ Example — HNAP 404 on reused session:
 - **Log** (INFO): `"HNAP session expired [MODEL] — HTTP 404"`
 - **Signal**: `CollectorSignal.LOAD_AUTH`
 - **ModemResult.error**: `"HNAP HTTP 404 — session expired"`
+
+Example — HNAP answer with no requested actions on reused session (UC-21c):
+
+- **Log** (INFO): `"HNAP session refused [MODEL] — no requested actions returned; GetMultipleHNAPsResult: UN-AUTH"`
+- **Signal**: `CollectorSignal.LOAD_AUTH`
+- **ModemResult.error**: `"HNAP session refused — HNAP answer held none of the requested actions (GetMultipleHNAPsResult: UN-AUTH)"`
 
 Example — stub response (login-page detection false negative):
 

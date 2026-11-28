@@ -45,14 +45,15 @@ Home Assistant automatically loads the appropriate translation file based on the
 
 - **Config flow**: Setup wizard titles, descriptions, field labels, and error messages
 - **Options flow**: Settings page titles, descriptions, and field labels
+- **Exception messages**: errors an action or setup raises (`exceptions` in `strings.json`)
 
 ### Translated Scope Is Deliberately Limited
 
-Only the config and options flows are translated. Four things are
-explicitly **out of scope** and stay English:
+Only the config and options flows and the exception messages are
+translated. Four things are explicitly **out of scope** and stay
+English:
 
 - **Repair issues** and their fix flows (`issues` in `strings.json`)
-
 - **Service (action) names and descriptions**
 - **Entity names** — sensors, buttons, and their per-channel variants
 - **Persistent notifications** — the text is built in Python, not in
@@ -62,11 +63,13 @@ This is a maintenance decision, not an oversight. Home Assistant falls
 back to English per key, so an untranslated surface degrades cleanly.
 The config and options flows are a small, stable set that a user meets
 once during setup, which is where translation earns the most and costs
-the least. Entity names in particular are dominated by per-channel
-sensors whose text is mostly standardized technical vocabulary
-(`DS`, `QAM`, `SNR`, channel numbers) that is not translated in any
-language — localizing them would change roughly one word in five while
-adding hundreds of strings to maintain in every language, forever.
+the least. Exception messages are a handful of keys a user reads when
+an action fails, and Home Assistant's Gold tier requires them. Entity
+names in particular are dominated by per-channel sensors whose text is
+mostly standardized technical vocabulary (`DS`, `QAM`, `SNR`, channel
+numbers) that is not translated in any language — localizing them would
+change roughly one word in five while adding hundreds of strings to
+maintain in every language, forever.
 
 Entity icons follow from this. Home Assistant's `icons.json` keys
 entity icons by translation key, and untranslated entities have none,
@@ -141,7 +144,7 @@ visible by reading the diff.
 - Use formal but approachable tone
 - Match Home Assistant's existing terminology for your language
 - Keep error messages helpful and actionable
-- Preserve placeholders like `{detected_modem}` and `{parser_selected_at}`
+- Preserve placeholders like `{manufacturer}`, `{variant}` and `{error}`
 - Test that the JSON is valid before submitting
 
 ## For Developers
@@ -155,9 +158,10 @@ translating them.
 
 1. Add the string to `strings.json`
 2. Copy `strings.json` over `translations/en.json` — they must match exactly
-3. If the string is **in scope** (config or options flow), translate it in
-   all other language files. If it is out of scope (a service or entity
-   name), do nothing — the other files should not carry it at all
+3. If the string is **in scope** (config or options flow, or an exception
+   message), translate it in all other language files. If it is out of
+   scope (a service or entity name), do nothing — the other files should
+   not carry it at all
 4. Run `python3 scripts/dev/check-translations-sync.py`
 
 > **Translate only the keys that changed. Never regenerate a whole language
@@ -191,7 +195,7 @@ or a loanword like `Password` in Italian or `Variant` in Dutch — add it to
 
 1. Copy `en.json` to `{language_code}.json`
 2. Remove any sections outside the translated scope (see above) — keep
-   `config` and `options`
+   `config`, `options` and `exceptions`
 3. Translate all remaining string values
 4. Test the integration with Home Assistant in that language
 5. Run `python3 scripts/dev/check-translations-sync.py`
@@ -214,7 +218,7 @@ The translation files follow Home Assistant's [translation format](https://devel
 {
   "config": {
     "step": {
-      "user": {
+      "connection": {
         "title": "...",
         "description": "...",
         "data": { ... },

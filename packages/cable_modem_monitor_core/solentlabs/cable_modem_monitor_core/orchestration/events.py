@@ -230,6 +230,15 @@ class HnapSessionExpired:
 
 
 @dataclass
+class HnapSessionRefused:
+    """HNAP answer on a reused session held none of the requested actions."""
+
+    model: str
+    result: str | None
+    level: EventLevel = field(default=EventLevel.INFO, init=False)
+
+
+@dataclass
 class JsonRpcSessionExpired:
     """A JSON-RPC data call answered the entry's declared session-expired code."""
 
@@ -414,6 +423,17 @@ class HnapLoadError:
     model: str
     reason: str
     level: EventLevel = field(default=EventLevel.WARNING, init=False)
+
+
+@dataclass
+class HnapIncompleteResponse:
+    """An HNAP batch answer held some requested actions but not all."""
+
+    model: str
+    result: str | None
+    missing: tuple[str, ...]
+    present: tuple[str, ...]
+    level: EventLevel
 
 
 @dataclass
@@ -718,6 +738,8 @@ type OrchestratorEvent = (
     | LogoutFailed
     | PostLoginFetchFailed
     | HnapSessionExpired
+    | HnapSessionRefused
+    | HnapIncompleteResponse
     | JsonRpcSessionExpired
     | StubPageDetected
     | SessionRetryStarted

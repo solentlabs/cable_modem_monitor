@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import time
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 import requests
@@ -29,6 +30,18 @@ _logger = logging.getLogger(__name__)
 # Some firmware rejects empty dict ({}) with HTTP 500, while all tested
 # firmware accepts empty string. Use "" universally.
 _EMPTY_ACTION_VALUE = ""
+
+# The batch-level status, reported when requested actions are missing.
+_RESULT_KEY = "GetMultipleHNAPsResult"
+
+
+@dataclass(frozen=True)
+class HnapIncompleteResponse:
+    """A batch answer that held some requested actions but not all."""
+
+    result: str | None
+    missing: tuple[str, ...]
+    present: tuple[str, ...]
 
 
 class HNAPLoader:
@@ -62,6 +75,7 @@ class HNAPLoader:
         self._timeout = timeout
         self._headers = headers
         self.resource_fetches: list[tuple[str, float, int, int, str]] = []
+        self.incomplete: HnapIncompleteResponse | None = None
 
     def fetch(self, parser_config: ParserConfig) -> dict[str, Any]:
         """Fetch all HNAP actions and return the resource dict.
@@ -78,6 +92,8 @@ class HNAPLoader:
         Raises:
             HNAPLoadError: If the request fails or the response is
                 not valid JSON.
+            HNAPEmptyAnswerError: If the answer holds none of the
+                requested actions.
         """
         actions = _collect_hnap_actions(parser_config)
         if not actions:
@@ -166,6 +182,10 @@ class HNAPLoader:
             len(hnap_response),
         )
 
+        incomplete = _find_missing(hnap_response, actions)
+        if incomplete is not None and len(incomplete.missing) == len(actions):
+            raise HNAPEmptyAnswerError(incomplete.result)
+        self.incomplete = incomplete
         return {"hnap_response": hnap_response}
 
 
@@ -180,6 +200,34 @@ class HNAPLoadError(Exception):
     def __init__(self, message: str, *, status_code: int | None = None) -> None:
         super().__init__(message)
         self.status_code = status_code
+
+
+class HNAPEmptyAnswerError(HNAPLoadError):
+    """An HTTP 200 answer held none of the requested actions."""
+
+    def __init__(self, result: str | None) -> None:
+        # The collector classifies by session context (RESOURCE_LOADING_SPEC
+        # § HNAP Error Classification); no status code, since HTTP said 200.
+        super().__init__(
+            "HNAP answer held none of the requested actions"
+            f" (GetMultipleHNAPsResult: {'absent' if result is None else result})",
+        )
+        self.result = result
+
+
+def _find_missing(hnap_response: Any, actions: list[str]) -> HnapIncompleteResponse | None:
+    """Report requested actions the answer lacks, with its result token and key names."""
+    if not isinstance(hnap_response, dict):
+        return None
+    missing = tuple(key for key in (f"{action}Response" for action in actions) if key not in hnap_response)
+    if not missing:
+        return None
+    result = hnap_response.get(_RESULT_KEY)
+    return HnapIncompleteResponse(
+        result=result if result is None or isinstance(result, str) else repr(result),
+        missing=missing,
+        present=tuple(key for key in hnap_response if key != _RESULT_KEY),
+    )
 
 
 def _collect_hnap_actions(parser_config: ParserConfig) -> list[str]:

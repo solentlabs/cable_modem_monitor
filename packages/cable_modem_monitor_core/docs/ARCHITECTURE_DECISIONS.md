@@ -12,7 +12,7 @@ files; this document explains the choices that shaped them.
 | [Core Schema Model](#core-schema-model) | What enters Core's schema vs what stays user-side; catalog stores source-faithful strings and maps only observed values, display normalizes; derived and dynamic fields, health as its own structure |
 | [Transport and Constraint Model](#transport-and-constraint-model) | Transport as protocol identifier, JSON-RPC as a transport, generated constraint tables, implicit capabilities, shared protocol primitives, config as parameters |
 | [Auth Architecture](#auth-architecture) | Strategy discreteness, session lifecycle, CSRF token source, failure logging, credential reconfiguration as reconstruction |
-| [Parsing Architecture](#parsing-architecture) | Three roles, per-section format selection, parser.py as escape hatch |
+| [Parsing Architecture](#parsing-architecture) | Three roles, per-section format selection, parser.py as escape hatch, declared uptime formats |
 | [Session and Action Model](#session-and-action-model) | Signal/policy separation, session reuse, restart-only actions |
 | [Recovery Architecture](#recovery-architecture) | Restart vs recovery, restart never state-gated, generic timing, reboot-signal vote, observer callback, no session preservation |
 | [Testing Strategy](#testing-strategy) | HAR replay, conformance gates every modem, greenfield from specs, fresh-context capture, test placement by code under test, adapter tests on the floor and a pinned current Home Assistant |
@@ -939,29 +939,31 @@ same GET, which a CLI has no UI reason to make.
 `session.query_params` like every other fetch. No response parsing, no
 conditional or templated paths, no per-modem retry policy.
 
-### Auth login POSTs do not carry `session.query_params`
+### Auth login POSTs carry `session.query_params` only where the firmware does
 
 **Decision:** `session.query_params` is appended to data resources,
-`post_login_endpoints` and actions. No auth strategy appends it to its
-login POST.
+`post_login_endpoints` and actions. Of the auth strategies, only
+`form_sjcl` appends it, to its login POST and session-check POST: the
+requests the Arris firmware's ajax prefilter sends with `_n`. Its login
+page GET carries none, as in the browser. The factory hands the params to
+every auth manager; a strategy applies them only when its firmware's own
+login requests carry them.
 
-**Rationale:** This is an omission the evidence has not overturned, not a
-design preference. The Arris firmware's ajax prefilter adds `_n` to every
-request, login included, and real captures of the TG3442DE show it on the
-login POST. The TG3442DE is confirmed working without it (#86). Sending it
-changes the request on the one path where a wrong request can trip the
-firmware's lockout, and no live test of the change exists on a TG3442DE.
+**Rationale:** The client should send what the firmware's page sends. A
+real TG3442DE capture shows `_n` on the login and session-check POSTs and
+not on the page GET (#234), and the replay harness refuses a login whose
+query the capture never recorded (#189). The modem also accepted logins
+without `_n` (#86), so the change aligns Core with the browser rather than
+fixing a failure.
 
 **Evidence:** The TG3442DE is the only catalog entry that declares
 `query_params`. The SBG7400AC2, a different firmware in the same family,
 answers its login with 500 when `_n` is absent (live test 2026-10-23, in
 its `modem.yaml` notes); it carries `_n` through its own `action_auth`.
 
-**Constrains:** The replay harness refuses a login POST whose query names
-the capture never recorded (#189), so a real TG3442DE capture cannot
-replace its synthetic fixture until login sends the parameter. A modem
-whose login needs `session.query_params` is a Core change verified on
-hardware, not a `modem.yaml` field.
+**Constrains:** Another strategy appends the params only when a capture
+shows its firmware's login carrying them. A modem whose login needs a
+query value the session does not declare is still a Core change.
 
 ### Auth-failure detail via single WARNING log
 
@@ -1112,13 +1114,12 @@ this set as opaque — a Core-layer ``headers`` parameter, no
 modified; redaction only applies when ``describe_request`` formats
 the failure log line.
 
-The same set tells ``clear_session()`` what to reset. A credential
-header left on the session after it is cleared goes back on the wire
-with every request until the next login; clearing a hardcoded
-``Authorization`` covered only the default ``bearer`` placement. Reset
-means back to the entry's configured state, not deleted: a declared
-header that ``session.headers`` also sets statically returns to that
-static value. ``arris/tg3442de`` depends on it, since its login needs
+A credential header left on the session after ``clear_session()``
+would go back on the wire with every request until the next login.
+``clear_session()`` builds a new session (§ Clearing a session opens a
+new connection), so every declared header returns to the entry's
+configured state: absent, or the static ``session.headers`` value.
+``arris/tg3442de`` depends on the static value, since its login needs
 the pre-auth ``csrfNonce: "undefined"`` that ``form_sjcl`` overwrites
 after login.
 
@@ -1421,6 +1422,31 @@ across the fleet at low counts.
 - `skip_columns` applies only to companion tables. It never removes a
   channel.
 
+### Uptime shape is a declared parameter, not inferred
+
+**Decision:** Every `type: uptime` field declares its `format`: `seconds`
+or a `{days}`/`{hours}`/`{minutes}`/`{seconds}` pattern
+([PARSING_SPEC.md § Uptime Normalization](PARSING_SPEC.md#uptime-normalization)).
+Core has no default grammar, and a field without a valid format fails at
+config load.
+
+**Rationale:** The format records the shape the modem's own capture
+shows, the uptime case of
+[§ Catalog maps only values its own capture shows](#catalog-maps-only-values-its-own-capture-shows).
+Its precision is what rejects firmware garbage: the S33 page writes a
+clock time where uptime belongs, and a bare `HH:MM:SS` or a bare integer
+(seconds, or DOCSIS hundredths of a second) is ambiguous without one.
+Contributors do not write it by hand: intake tests the captured value
+against every format the catalog has committed and emits the one that
+parses
+([ONBOARDING_SPEC.md § Canonical output fields](../../cable_modem_monitor_catalog_tools/docs/ONBOARDING_SPEC.md#canonical-output-fields)).
+
+**Constrains:**
+
+- No fallback or inferred uptime grammar in Core.
+- A new uptime shape adds a `format` line from its capture, and so joins
+  intake's candidate list for every modem after it.
+
 ---
 
 ### `parser.*` parses; `modem.yaml` owns everything else
@@ -1534,6 +1560,56 @@ request of every poll on a session it has already expired. A connectivity
 failure never clears the session on its own; only repeated failures with
 the modem answering probes do (ORCHESTRATION_SPEC § Signal → Policy
 Mapping), since each relogin risks the lockout this decision guards against.
+
+### Clearing a session opens a new connection
+
+**Decision:** ``clear_session()`` closes the ``requests.Session`` and
+builds a new one exactly as the collector's constructor does: static
+headers, the legacy-SSL adapter, ``verify=False``. Every caller gets
+this: the same-poll retry, the policy's clear after a failed retry,
+the restart retry, the stuck-session clear and per-poll logout.
+
+**Rationale:** On #236 an integration reload restored HNAP data that
+clearing cookies alone had not been shown to restore. The only state a
+reload drops that ``clear_session()`` kept is the pooled connection, so
+a clear that opens a new connection is a reload as far as the modem
+can tell. One code path for every clear keeps recovery generic; a
+per-trigger variant would leave the other triggers short of a reload.
+A new session also starts with only the configured headers, so no
+credential header can survive a clear.
+
+**Constrains:** Modems that log out after every poll open a new
+connection each poll. Nothing may hold a reference to the collector's
+session across a ``clear_session()``; ``execute_action`` reads it at
+call time.
+
+### An HNAP answer with no data on a reused session is a refused session
+
+**Decision:** On a reused session, an HTTP 200 ``GetMultipleHNAPs``
+answer holding none of the requested actions returns ``LOAD_AUTH``, so
+the same-poll retry logs in fresh on a new connection (UC-21c). The
+trigger is the missing actions, not ``GetMultipleHNAPsResult``. On a
+fresh session the same answer is ``LOAD_ERROR``, the split HNAP HTTP
+errors already follow. A partial answer is logged and parsed, never
+retried.
+
+**Rationale:** On #236 the modem kept answering a long-held session
+with HTTP 200 and no data; a reload, which is a fresh login, restored
+it. The response size matches an ``UN-AUTH`` result in the firmware's
+answer format, but no capture shows the token, so the decision keys on
+what was observed. If an empty answer ever means something other than
+a dead session, the retry costs one login with the correct password,
+where the old behavior showed wrong data (no signal, zero channels);
+``LOAD_INTEGRITY`` stub pages already take that trade. The poll either
+returns real data or reports a load error, never a zero-channel
+snapshot built from an answer that held nothing. Repeated
+recoveries disable session reuse (§ Session reuse across polls), so
+the retry cannot become a login every poll on top of reuse.
+
+**Constrains:** On single-session firmware the fresh login can take
+the session back from a browser user, as a reload already does. Why
+the modem stops serving the session after it has worked for a while
+is unexplained.
 
 ### Two modem-side actions only
 

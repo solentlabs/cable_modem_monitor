@@ -7,6 +7,96 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.14.15-beta.10] - 2026-11-28
+
+### Added
+
+- **Error messages are translated.** When an action, the Restart button or
+  setup fails, Home Assistant shows the message in all 12 supported
+  languages instead of English only. The English text is unchanged. This
+  completes the Gold quality-scale rule `exception-translations`.
+- **An HNAP answer missing data logs what the modem sent instead.** When
+  an HNAP modem answers a poll without some of the data asked for, the
+  log names what is missing, the modem's result code and the names of
+  what it did return, never their values. It warns once per kind of
+  answer, so a report shows the cause without debug logging (#236).
+
+### Changed
+
+- **An HNAP modem that stops sending data gets a fresh login in the same
+  poll.** When an HNAP modem answers a poll on a long-held session with
+  none of the data asked for, the integration logs in again on a new
+  connection, as reloading the integration did, instead of showing no
+  signal and zero channels. If the fresh login gets no data either, the
+  poll reports the modem unreachable. On a modem that allows one login at
+  a time, this can sign out someone using the modem's web page, as a
+  reload already does (#236).
+- **The Arris TG3442DE logs in the way its own web page does.** The login
+  and session-check requests now carry the firmware's `_n` parameter, as
+  the modem's page sends them. Earlier releases left it off, which the
+  modem also accepted. The TG3442DE's test data is now one real session
+  contributed by @hajekj (#234), replacing a partly hand-built one.
+- **The poll and health check intervals now have limits (#117).** The
+  Configure screen accepts 00:00:00 (off) or a time inside each range:
+  polling 30 seconds to 24 hours, health checks 10 seconds to 24 hours.
+  Earlier 3.14 releases accepted any time, including one-second polling
+  that logs in to the modem every second. A setting saved outside the
+  range keeps working until you next save Configure.
+- **Channel frequency shows in MHz, and the frequency charts no longer
+  claim a unit.** On Home Assistant 2026.5 and later, newly created channel
+  frequency sensors display MHz (the stored value stays in Hz). Existing
+  sensors keep Hz until you press Reset Entities or change the sensor's
+  display unit. Earlier Home Assistant versions cannot convert frequency,
+  so the sensors stay in Hz there. The generated dashboard's frequency
+  chart titles used to say "(MHz)" over values in Hz; they now name no
+  unit, and the chart's axis shows the real one.
+- **An uptime field must declare a valid format.** A `parser.yaml` whose
+  `type: uptime` field has no `format`, an unknown preset or an unknown
+  placeholder now fails when the config loads, so a custom config shows
+  the reason at its test step instead of reporting raw uptime text. Every
+  catalog modem already declares one.
+- **The test harness fails a restart that drops a recorded query
+  parameter.** A restart must carry the query-parameter names its capture
+  recorded, as a login already must, so a C3700 restart without the
+  RouterStatus form id fails its replay instead of receiving the captured
+  reboot answer.
+- **The Marketplace also lists the integration under Monitoring.** The
+  manifest adds the `computers_network.monitoring` category after
+  `computers_network.routers_network`, which stays the primary one.
+
+### Fixed
+
+- **The Netgear C3700 logs in with the challenge cookie.** Firmware
+  V2.02.18 refuses Basic credentials sent without the `XSRF_TOKEN`
+  cookie its first 401 sets, so setup failed with "credentials rejected"
+  even with the right password. The C3700 now uses the same login as the
+  C7000v2 and C6250.
+- **The Netgear C3700's Restart button reboots the modem.** It posted
+  without the restart page's security token, so the modem refused it and
+  did not reboot, while Home Assistant reported success. It now loads that
+  page first and sends the page's form, as the C6250 does. If the modem
+  still refuses a restart, Home Assistant now reports the failure: an
+  HTTP action can declare the page its firmware redirects a refusal to
+  (`refused.redirect`), and the C3700 declares `/ErrorMsg.htm`.
+- **Auto-detect's "Modem Found" page shows an unconfirmed modem's name in
+  bold.** The `*` that marks a modem not yet confirmed on hardware broke
+  the bold, so the page showed stray asterisks around the name.
+- **Orphaned Statistics never touches another integration's history, and
+  says what it cleared.** It used to list any statistic whose ID started
+  with the modem's prefix, so a sensor from another integration named
+  "Cable Modem ..." could be purged. Now an ID counts only when no entity
+  of any integration owns it. The preview says that only long-term
+  statistics are cleared (state history is left to the recorder), the
+  purge reports how many IDs the recorder actually removed, and a purge
+  that times out on a large database reports its progress instead of
+  failing partway without a count.
+- **The intake tools read a CBN login's encryption from the captured
+  script.** For a firmware whose `CBN_Encrypt` adds the hardware model, as on
+  the Arris SB8200 AC01 (#231), the generated `modem.yaml` now carries
+  `cipher_prefix` and `hw_model_fun`, and no longer copies the redacted
+  username into `username_value`. Without the script in the capture, a
+  warning says the prefix was not checked.
+
 ## [3.14.15-beta.9] - 2026-11-20
 
 ### Added
@@ -26,6 +116,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   3.0, software AC01.02.003_072823_8200.03.07.735.CT, 34 downstream and 4
   upstream channels locked. Enter the modem's address without `http://`;
   setup picks HTTPS, and over HTTP the modem answers with its login page.
+- **Netgear C3700 confirmed on hardware.** Hardware C279T00-01, software
+  V2.02.18, 8 downstream and 4 upstream channels locked.
 
 ### Changed
 

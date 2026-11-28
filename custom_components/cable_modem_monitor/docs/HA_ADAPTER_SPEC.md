@@ -1247,7 +1247,10 @@ button also keeps its persistent notification as the durable record, and
 raises only after refreshing the coordinator so the dashboard still
 reflects current state. Returning an error dict, or smuggling an error
 string back in a result field, is not a valid failure path (Silver
-`action-exceptions`).
+`action-exceptions`). Every user-facing raise, setup's
+`ConfigEntryError` included, passes `translation_domain` and a
+`translation_key` from the `exceptions` section of `strings.json`,
+never an inline message (Gold `exception-translations`).
 
 Distinguish this from legitimate empty results, which are returned
 normally and are not errors: "no statistics to migrate", "no orphaned
@@ -1332,6 +1335,15 @@ They need the prefix itself, and probe it from the Status sensor, falling
 back to the settings-derived name only before any entity registers. On a
 renamed install this is a behavior change — both previously matched zero
 statistic IDs and silently did nothing.
+
+The prefix matches by name, so it also matches a second modem's entities
+and any other integration's entity named under `sensor.cable_modem_`.
+`orphaned_statistics` therefore lists an ID only when no entity of any
+integration owns it: no registry entry and no current state. Its purge
+clears long-term statistics only (`async_clear_statistics`), never states,
+and reports the IDs the recorder no longer lists rather than the number
+requested. A batch the recorder does not finish in time stops the purge
+with that count and a prompt to run it again.
 
 ### `request_refresh`
 

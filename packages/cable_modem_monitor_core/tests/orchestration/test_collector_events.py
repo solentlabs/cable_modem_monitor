@@ -21,8 +21,10 @@ from solentlabs.cable_modem_monitor_core.orchestration.events import (
     ConnectionFailedDuringLoad,
     EventLevel,
     HnapConnectionFailed,
+    HnapIncompleteResponse as HnapIncompleteResponseEvent,
     HnapLoadError,
     HnapSessionExpired,
+    HnapSessionRefused,
     HttpStatusError,
     LoginPageDriftDetected,
     LogoutExecuted,
@@ -35,6 +37,7 @@ from solentlabs.cable_modem_monitor_core.orchestration.events import (
     SessionReused,
     StubPageDetected,
 )
+from solentlabs.cable_modem_monitor_core.orchestration.signals import CollectorSignal
 
 from tests._helpers import load_fixture
 
@@ -670,6 +673,110 @@ def test_hnap_load_error_emitted_on_fresh_session_error():
 
     assert result.success is False
     assert_event_emitted(events, HnapLoadError, model=_MODEL)
+
+
+# ---------------------------------------------------------------------------
+# HnapIncompleteResponse — WARNING the first time a shape is seen, DEBUG after
+# ---------------------------------------------------------------------------
+
+_INC_A = ("OK", ("GetStatusUpstreamResponse",), ("GetStatusDownstreamResponse",))
+_INC_B = ("OK", ("GetStatusDownstreamResponse",), ("GetStatusUpstreamResponse",))
+
+# ┌───────────────────────────┬───────────────┬──────────────┐
+# │ case                      │ per poll      │ levels       │
+# ├───────────────────────────┼───────────────┼──────────────┤
+# │ same shape, three polls   │ A, A, A       │ W, D, D      │
+# │ shape changes             │ A, B          │ W, W         │
+# │ a seen shape returns      │ A, B, A       │ W, W, D      │
+# │ complete answers          │ -, -          │ none         │
+# └───────────────────────────┴───────────────┴──────────────┘
+
+INCOMPLETE_LEVEL_CASES = [
+    pytest.param([_INC_A] * 3, [_W, _D, _D], id="same_shape_repeats"),
+    pytest.param([_INC_A, _INC_B], [_W, _W], id="new_shape_warns_again"),
+    pytest.param([_INC_A, _INC_B, _INC_A], [_W, _W, _D], id="seen_shape_returns"),
+    pytest.param([None, None], [], id="complete"),
+]
+
+
+@pytest.mark.parametrize("per_poll,expected_levels", INCOMPLETE_LEVEL_CASES)
+def test_hnap_incomplete_levels(per_poll, expected_levels):
+    """Each distinct partial answer warns once per collector lifetime, then drops to DEBUG."""
+    from solentlabs.cable_modem_monitor_core.loaders import hnap as hnap_loader
+
+    collector = _make_collector(_make_modem_config(transport="hnap", auth=MagicMock(strategy="hnap")))
+    collector._auth_context = MagicMock(private_key="key")
+    findings = iter(per_poll)
+
+    def _fetch(self, _config):
+        shape = next(findings)
+        self.incomplete = hnap_loader.HnapIncompleteResponse(*shape) if shape else None
+        return {"hnap_response": {}}
+
+    with (
+        capture_events() as events,
+        patch.object(hnap_loader.HNAPLoader, "fetch", autospec=True, side_effect=_fetch),
+    ):
+        for _ in per_poll:
+            collector._load_hnap_resources()
+
+    emitted = [e for e in events if isinstance(e, HnapIncompleteResponseEvent)]
+    assert [e.level for e in emitted] == expected_levels
+    if emitted:
+        assert emitted[0].result == "OK"
+        assert emitted[0].missing == _INC_A[1]
+        assert emitted[0].present == _INC_A[2]
+
+
+# ---------------------------------------------------------------------------
+# An answer holding no requested action: refused on a reused session, a load
+# error on a fresh one; never logged as incomplete or parsed (UC-21c)
+# ---------------------------------------------------------------------------
+
+# ┌──────────┬─────────┬──────────────────────┬────────────┐
+# │ session  │ token   │ event                │ signal     │
+# ├──────────┼─────────┼──────────────────────┼────────────┤
+# │ reused   │ UN-AUTH │ HnapSessionRefused   │ LOAD_AUTH  │
+# │ reused   │ absent  │ HnapSessionRefused   │ LOAD_AUTH  │
+# │ fresh    │ UN-AUTH │ HnapLoadError        │ LOAD_ERROR │
+# └──────────┴─────────┴──────────────────────┴────────────┘
+# fmt: off
+EMPTY_ANSWER_CASES = [
+    pytest.param(True,  "UN-AUTH", HnapSessionRefused, CollectorSignal.LOAD_AUTH,  id="reused_token"),
+    pytest.param(True,  None,      HnapSessionRefused, CollectorSignal.LOAD_AUTH,  id="reused_no_token"),
+    pytest.param(False, "UN-AUTH", HnapLoadError,      CollectorSignal.LOAD_ERROR, id="fresh"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize("reused,token,event_type,signal", EMPTY_ANSWER_CASES)
+def test_hnap_empty_answer(reused, token, event_type, signal):
+    """The empty answer is classified by session context and never reaches the parser."""
+    from solentlabs.cable_modem_monitor_core.loaders import hnap as hnap_loader
+
+    collector = _make_collector(_make_modem_config(transport="hnap", auth=MagicMock(strategy="hnap")))
+    collector._auth_context = MagicMock(private_key="key")
+    if not reused:
+        session_is_valid = cast(MagicMock, collector._auth_manager).session_is_valid
+        session_is_valid.side_effect = None
+        session_is_valid.return_value = False
+    cast(MagicMock, collector._auth_manager).authenticate.return_value = AuthResult(success=True)
+
+    with (
+        capture_events() as events,
+        patch.object(hnap_loader.HNAPLoader, "fetch", side_effect=hnap_loader.HNAPEmptyAnswerError(token)),
+        patch.object(collector, "_parse") as parse,
+    ):
+        result = collector.execute()
+
+    assert result.signal == signal
+    parse.assert_not_called()
+    assert not [e for e in events if isinstance(e, (HnapIncompleteResponseEvent, HnapSessionExpired))]
+    emitted = [e for e in events if isinstance(e, event_type)]
+    assert len(emitted) == 1
+    if event_type is HnapSessionRefused:
+        assert emitted[0].result == token
+        assert "session expired" not in (result.error or "")
 
 
 # ---------------------------------------------------------------------------

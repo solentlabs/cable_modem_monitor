@@ -2,15 +2,14 @@
 
 <!-- Versions & Install -->
 [![GitHub Release](https://img.shields.io/github/v/release/solentlabs/cable_modem_monitor?include_prereleases)](https://github.com/solentlabs/cable_modem_monitor/releases)
-[![Core](https://img.shields.io/pypi/v/solentlabs-cable-modem-monitor-core?label=core)](https://pypi.org/project/solentlabs-cable-modem-monitor-core/)
-[![Catalog](https://img.shields.io/pypi/v/solentlabs-cable-modem-monitor-catalog?label=catalog)](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/)
+[![Core](https://img.shields.io/badge/core-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/solentlabs-cable-modem-monitor-core/)
+[![Catalog](https://img.shields.io/badge/catalog-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/)
 [![HA analytics installs](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=HA%20analytics&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.cable_modem_monitor.total)](https://analytics.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 <!-- Build Status -->
 [![GitHub Actions](https://github.com/solentlabs/cable_modem_monitor/actions/workflows/tests.yml/badge.svg)](https://github.com/solentlabs/cable_modem_monitor/actions/workflows/tests.yml)
 [![CodeQL](https://github.com/solentlabs/cable_modem_monitor/actions/workflows/codeql.yml/badge.svg)](https://github.com/solentlabs/cable_modem_monitor/actions/workflows/codeql.yml)
-[![Code Style: Black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
 <!-- Meta -->
 [![AI Assisted](https://img.shields.io/badge/AI-Claude%20Assisted-5A67D8.svg)](https://claude.ai)
@@ -19,10 +18,12 @@
 A custom Home Assistant integration that monitors your cable modem's signal quality, power levels and error rates, so line problems show up before they cause outages.
 
 <!-- markdownlint-disable MD033 -->
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/dashboard-screenshot-dark.png">
   <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/dashboard-screenshot.png" alt="Cable Modem Health Dashboard" width="500">
 </picture>
+</p>
 <!-- markdownlint-enable MD033 -->
 
 > **⭐ If you find this integration useful, please star this repo!**
@@ -57,8 +58,8 @@ A custom Home Assistant integration that monitors your cable modem's signal qual
 
 - 📊 **[Signal Quality](#understanding-the-values)**: Power levels, SNR, frequency for every channel
 - ⚠️ **[Error Tracking](#corrected-vs-uncorrected-errors)**: Corrected & uncorrected errors per channel
-- 🔌 **[Connection Health](#modem-status)**: Status, uptime, and last boot time
-- 💓 **[Modem Health](#latency-monitoring)**: Real-time ping, TCP and HTTP latency monitoring
+- 🔌 **[Connection Health](#modem-status)**: Status and last boot time (shown as time since boot)
+- 💓 **[Modem Health](#latency-monitoring)**: Real-time TCP latency, plus ping and HTTP latency where the modem answers them
 - 📈 **[Trends](#examples)**: Full historical data for analysis and graphing
 
 **What it does:**
@@ -74,36 +75,44 @@ A custom Home Assistant integration that monitors your cable modem's signal qual
 Track your cable modem's health with comprehensive dashboards and real-time monitoring:
 
 <!-- markdownlint-disable MD033 -->
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/downstream-power-levels-dark.png">
   <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/downstream-power-levels.png" alt="Downstream Power Levels" width="500">
-</picture>
-<!-- markdownlint-enable MD033 --><br>
+</picture><br>
 <em>Real-time power level monitoring across all downstream channels</em>
+</p>
+<!-- markdownlint-enable MD033 -->
 
 <!-- markdownlint-disable MD033 -->
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/signal-to-noise-ratio-dark.png">
   <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/signal-to-noise-ratio.png" alt="Signal-to-Noise Ratio" width="500">
-</picture>
-<!-- markdownlint-enable MD033 --><br>
+</picture><br>
 <em>SNR tracking helps identify signal quality issues before they cause problems</em>
+</p>
+<!-- markdownlint-enable MD033 -->
 
 <!-- markdownlint-disable MD033 -->
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/latency-dark.png">
   <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/latency.png" alt="Modem Latency Monitoring" width="500">
-</picture>
-<!-- markdownlint-enable MD033 --><br>
-<em>Ping, TCP and HTTP latency monitoring for real-time health assessment</em>
+</picture><br>
+<em>Latency monitoring for real-time health assessment: TCP always, ping and HTTP where the modem answers them</em>
+</p>
+<!-- markdownlint-enable MD033 -->
 
 <!-- markdownlint-disable MD033 -->
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/corrected-errors-dark.png">
   <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/corrected-errors.png" alt="Corrected Errors" width="500">
-</picture>
-<!-- markdownlint-enable MD033 --><br>
+</picture><br>
 <em>Track corrected errors over time to spot developing line issues</em>
+</p>
+<!-- markdownlint-enable MD033 -->
 
 ---
 
@@ -112,11 +121,11 @@ Track your cable modem's health with comprehensive dashboards and real-time moni
 ### Monitoring & Data Collection
 
 - **Comprehensive Channel Monitoring**: Tracks all downstream and upstream channels
-- **Per-Channel Metrics**: Power (dBmV), SNR (dB), frequency (Hz), corrected and uncorrected errors
+- **Per-Channel Metrics**: Power (dBmV), SNR (dB), frequency (MHz on Home Assistant 2026.5 and later, Hz before), corrected and uncorrected errors
 - **Summary Sensors**: Total corrected and uncorrected downstream errors, where the modem's catalog entry declares them
 - **Unified Status**: One sensor combining connection, health and DOCSIS lock (see [Modem Status](#modem-status))
-- **System Information**: Software version, uptime, channel counts, and last boot time
-- **Health Monitoring**: Ping, TCP and HTTP latency, plus an automatic health status
+- **System Information**: Software version, channel counts, and last boot time (shown as time since boot)
+- **Health Monitoring**: TCP latency, ping and HTTP latency where the modem answers them, plus an automatic health status
 - **Login protection**: Rejected credentials trip a circuit breaker that stops further login attempts until you re-enter credentials or reload the integration; on some modems repeated bad logins cause a lockout or even a restart
 
 ### Control & Automation
@@ -178,33 +187,51 @@ On Home Assistant before 2026.11, in HACS open **Cable Modem Monitor**, click th
 
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Cable Modem Monitor**
-3. Pick a manufacturer (or **All** to see every catalog entry)
-4. Select your modem model and choose Channel Number mode (recommended — stable entity IDs across reboots) or Channel ID mode
-5. Enter your modem's IP address (typically `192.168.100.1`) and credentials if required
+3. Choose **Add modem**. For a modem that is not in the catalog, choose **Add modem with custom config** instead (see [Custom Config](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/CUSTOM_CONFIG.md))
+4. Pick a manufacturer, **All** to see every catalog entry, or **Auto-detect** to look for your modem on the network
+5. Select your modem model, the entity ID prefix, and Channel Number mode (recommended — stable entity IDs across reboots) or Channel ID mode
+6. If your model has more than one firmware variant, pick the one that matches your modem
+7. Enter your modem's IP address (typically `192.168.100.1`) and credentials if required
 
 <!-- markdownlint-disable MD033 -->
+<p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step0-add-dark.png">
+  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step0-add.png" alt="Setup step 3: add modem, or add modem with custom config" width="420">
+</picture><br>
+<em>Step 3 — Add modem, or add modem with custom config</em>
+</p>
+<!-- markdownlint-enable MD033 -->
+
+<!-- markdownlint-disable MD033 -->
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step1-manufacturer-dark.png">
-  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step1-manufacturer.png" alt="Setup step 1: pick a manufacturer" width="420">
-</picture>
-<!-- markdownlint-enable MD033 --><br>
-<em>Step 3 — Pick a manufacturer (or All)</em>
+  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step1-manufacturer.png" alt="Setup step 4: pick a manufacturer" width="420">
+</picture><br>
+<em>Step 4 — Pick a manufacturer, All, or Auto-detect</em>
+</p>
+<!-- markdownlint-enable MD033 -->
 
 <!-- markdownlint-disable MD033 -->
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step2-modem-dark.png">
-  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step2-modem.png" alt="Setup step 2: select modem and channel naming" width="420">
-</picture>
-<!-- markdownlint-enable MD033 --><br>
-<em>Step 4 — Select your modem and channel naming</em>
+  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step2-modem.png" alt="Setup step 5: select modem and channel naming" width="420">
+</picture><br>
+<em>Step 5 — Select your modem and channel naming</em>
+</p>
+<!-- markdownlint-enable MD033 -->
 
 <!-- markdownlint-disable MD033 -->
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step3-connection-dark.png">
-  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step3-connection.png" alt="Setup step 3: connection details" width="420">
-</picture>
-<!-- markdownlint-enable MD033 --><br>
-<em>Step 5 — Enter connection details</em>
+  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step3-connection.png" alt="Setup step 7: connection details" width="420">
+</picture><br>
+<em>Step 7 — Enter connection details</em>
+</p>
+<!-- markdownlint-enable MD033 -->
 
 ### Options
 
@@ -212,16 +239,18 @@ After setup, configure via **Settings → Devices & Services → Cable Modem Mon
 
 - **Host**: Update modem IP / URL
 - **Credentials**: Update username/password if your modem requires authentication
-- **Polling Interval**: How often to fetch full modem status (30 seconds – 24 hours, default: 10 minutes)
-- **Health Check Interval**: How often to run lightweight reachability probes (default: 30 seconds). Status comes from ICMP ping and a TCP connect; an HTTP HEAD measures latency where the modem supports it
+- **Polling Interval**: How often to fetch full modem status: 30 seconds to 24 hours (default: 10 minutes), or 00:00:00 to turn automatic polling off and poll only with the Update Modem Data button
+- **Health Check Interval**: How often to run lightweight reachability probes: 10 seconds to 24 hours (default: 30 seconds), or 00:00:00 to turn health checks off. Status comes from ICMP ping and a TCP connect; an HTTP HEAD measures latency where the modem supports it
 
 Modem Model and Channel Identity are install-time choices, not editable here. See [Known Limitations](#known-limitations).
 
 <!-- markdownlint-disable MD033 -->
+<p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/cable-modem-settings-dark.png">
   <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/cable-modem-settings.png" alt="Cable Modem Settings dialog" width="420">
 </picture>
+</p>
 <!-- markdownlint-enable MD033 -->
 
 ---
@@ -264,9 +293,9 @@ Firmware and hardware versions also appear on the device info card. Other system
 
 ### Latency Monitoring
 
-- `sensor.cable_modem_ping_latency`: Ping response time in milliseconds
 - `sensor.cable_modem_tcp_latency`: TCP connect time in milliseconds
-- `sensor.cable_modem_http_latency`: HTTP response time in milliseconds
+- `sensor.cable_modem_ping_latency`: Ping response time in milliseconds, where the modem answers ping
+- `sensor.cable_modem_http_latency`: HTTP response time in milliseconds, where the modem answers an HTTP HEAD request
 
 ### Summary Sensors
 
@@ -287,7 +316,7 @@ Replace `{type}` with channel type (qam, ofdm) and `X` with the channel number:
 
 - `sensor.cable_modem_ds_{type}_ch_X_power`: Power level in dBmV
 - `sensor.cable_modem_ds_{type}_ch_X_snr`: Signal-to-Noise Ratio in dB
-- `sensor.cable_modem_ds_{type}_ch_X_frequency`: Channel frequency in Hz
+- `sensor.cable_modem_ds_{type}_ch_X_frequency`: Channel frequency (MHz on Home Assistant 2026.5 and later, Hz before)
 - `sensor.cable_modem_ds_{type}_ch_X_corrected`: Corrected errors
 - `sensor.cable_modem_ds_{type}_ch_X_uncorrected`: Uncorrected errors
 
@@ -296,21 +325,21 @@ Replace `{type}` with channel type (qam, ofdm) and `X` with the channel number:
 Replace `{type}` with channel type (atdma, ofdma) and `X` with the channel number:
 
 - `sensor.cable_modem_us_{type}_ch_X_power`: Transmit power level in dBmV
-- `sensor.cable_modem_us_{type}_ch_X_frequency`: Channel frequency in Hz
+- `sensor.cable_modem_us_{type}_ch_X_frequency`: Channel frequency (MHz on Home Assistant 2026.5 and later, Hz before)
 
 ### Controls
 
-The integration registers three buttons under the modem device:
+The integration registers two buttons under the modem device, plus Restart where the modem supports it:
 
 - **Restart Modem**: Reboots the modem remotely (requires modem credentials)
 - **Update Modem Data**: Triggers an immediate poll outside the regular cadence
-- **Reset Entities**: Clears entity registry entries for this modem (useful after a modem swap or schema migration)
+- **Reset Entities**: Re-detects which health probes the modem answers and recreates its entities under their default IDs, so their history carries over
 
 ### Services
 
 - **`cable_modem_monitor.generate_dashboard_card`**: Generates the YAML for one Lovelace card tailored to your modem's channel layout, to paste into a dashboard through Add card > By card > Manual. Configurable: which graphs to include (status card, downstream/upstream power/SNR/frequency, errors, latency), `graph_hours` window (1–168), and short-title mode.
 - **`cable_modem_monitor.request_refresh`**: Triggers an immediate data poll for the selected device.
-- **`cable_modem_monitor.request_health_check`**: Runs an immediate health probe (ICMP / TCP / HTTP) outside the regular cadence.
+- **`cable_modem_monitor.request_health_check`**: Runs an immediate health probe (ICMP and TCP, plus HTTP where the modem supports it) outside the regular cadence.
 - **`cable_modem_monitor.convert_channel_identity`**: Renames recorder statistics from the previous Channel Identity mode to the current one, so historical graphs survive a remove-and-re-add in the other mode. Modem must be online.
 - **`cable_modem_monitor.orphaned_statistics`**: Lists recorder statistics left behind by a mode switch, channel rebonding, or a prefix change; call again with `execute: true` to purge them. See [Ghost Statistics in History](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/TROUBLESHOOTING.md#ghost-statistics-in-history).
 
@@ -370,7 +399,7 @@ To uninstall completely, delete every modem entry as above, then open **Settings
 - **Model is fixed at install time.** It identifies which modem this entry monitors. To point at a different modem, remove the integration and add it again.
 - **Channel Identity (number vs ID) is chosen at setup and not changeable afterward.** To switch modes, remove and re-add the integration in the other mode, then call the `convert_channel_identity` service to carry your recorder statistics across.
 - **Remote restart depends on the modem.** The Restart button appears only for modems whose firmware exposes a supported reboot path; others are monitored read-only.
-- **Channel-bond change alerts track totals only.** The notification fires when the total downstream or upstream channel count changes, not on a per-type reshuffle that leaves the total unchanged (for example a DOCSIS 3.1 provisioning change that swaps one QAM channel for one OFDM channel).
+- **Channel-bond changes do not notify.** One notification announces the first poll; after that the DS and US Channel Count sensors carry the totals. To be alerted to a change, use the [channel count automation](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/examples/automations/alert-channel-count.yaml).
 - **Requires a reachable modem interface on your LAN.** Modems whose status page has been disabled by the ISP, or exposed only through the provider's cloud app, cannot be polled. See [ISP Disabled Web Interface](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/TROUBLESHOOTING.md#6-isp-disabled-web-interface).
 
 ## Troubleshooting
@@ -386,7 +415,7 @@ Home Assistant grades only its built-in integrations against its [Integration Qu
 | ---- | --------- | ---------- |
 | 🥉 Bronze | 19 / 20 | [`appropriate-polling`](https://contributors.home-assistant.io/core/quality-scale/appropriate-polling/) |
 | 🥈 Silver | 6 / 10 | [`docs-installation-parameters`](https://contributors.home-assistant.io/core/quality-scale/docs-installation-parameters/), [`entity-unavailable`](https://contributors.home-assistant.io/core/quality-scale/entity-unavailable/), [`log-when-unavailable`](https://contributors.home-assistant.io/core/quality-scale/log-when-unavailable/), [`test-coverage`](https://contributors.home-assistant.io/core/quality-scale/test-coverage/) |
-| 🥇 Gold | 13 / 21 | [`discovery`](https://contributors.home-assistant.io/core/quality-scale/discovery/), [`discovery-update-info`](https://contributors.home-assistant.io/core/quality-scale/discovery-update-info/), [`entity-device-class`](https://contributors.home-assistant.io/core/quality-scale/entity-device-class/), [`entity-disabled-by-default`](https://contributors.home-assistant.io/core/quality-scale/entity-disabled-by-default/), [`entity-translations`](https://contributors.home-assistant.io/core/quality-scale/entity-translations/), [`exception-translations`](https://contributors.home-assistant.io/core/quality-scale/exception-translations/), [`icon-translations`](https://contributors.home-assistant.io/core/quality-scale/icon-translations/), [`reconfiguration-flow`](https://contributors.home-assistant.io/core/quality-scale/reconfiguration-flow/) |
+| 🥇 Gold | 14 / 21 | [`discovery`](https://contributors.home-assistant.io/core/quality-scale/discovery/), [`discovery-update-info`](https://contributors.home-assistant.io/core/quality-scale/discovery-update-info/), [`entity-device-class`](https://contributors.home-assistant.io/core/quality-scale/entity-device-class/), [`entity-disabled-by-default`](https://contributors.home-assistant.io/core/quality-scale/entity-disabled-by-default/), [`entity-translations`](https://contributors.home-assistant.io/core/quality-scale/entity-translations/), [`icon-translations`](https://contributors.home-assistant.io/core/quality-scale/icon-translations/), [`reconfiguration-flow`](https://contributors.home-assistant.io/core/quality-scale/reconfiguration-flow/) |
 | 🏆 Platinum | 0 / 3 | [`async-dependency`](https://contributors.home-assistant.io/core/quality-scale/async-dependency/), [`inject-websession`](https://contributors.home-assistant.io/core/quality-scale/inject-websession/), [`strict-typing`](https://contributors.home-assistant.io/core/quality-scale/strict-typing/) |
 <!-- END GENERATED: quality-scale -->
 
@@ -436,6 +465,7 @@ Cable Modem Monitor is maintained by one person, in the evenings, around a day j
 ### Related Solent Labs Projects
 
 - [har-capture](https://github.com/solentlabs/har-capture) - Zero-dependency Python library for sanitizing HAR files. Contributors use it to capture a modem's web interface for a modem request without exposing passwords or network credentials.
+- [Internet Health Monitor](https://github.com/solentlabs/internet_health_monitor) - Latency, jitter and loss for the gateway and the next two hops, DNS latency, reachability, and optional speed tests with a bufferbloat grade. In beta.
 
 ## Legal & Safety
 

@@ -157,6 +157,7 @@ and strips the query string from `url` and scrubs the password from
 | `LogoutFailed` | WARNING | Logout action failed |
 | `PostLoginFetchFailed` | WARNING | A `session.post_login_endpoints` path did not answer 2xx; collection continues |
 | `HnapSessionExpired` | INFO | HNAP HTTP error on a reused session — session likely expired |
+| `HnapSessionRefused` | INFO | HNAP answer on a reused session held none of the requested actions — retried with a fresh login |
 | `JsonRpcSessionExpired` | INFO | A JSON-RPC data call answered the entry's `session_expired_code` |
 | `StubPageDetected` | WARNING | 0 of N expected parser anchors found — stub/login page served at data URL |
 
@@ -164,6 +165,7 @@ Fields — `LogoutFailed`: `model`, `reason: str`
 Fields — `PostLoginFetchFailed`: `model`, `path: str`,
 `status_code: int | None` (None on a transport error), `reason: str`
 Fields — `HnapSessionExpired`: `model`, `status_code: int`
+Fields — `HnapSessionRefused`: `model`, `result: str | None` (`GetMultipleHNAPsResult`, `None` when absent)
 Fields — `JsonRpcSessionExpired`: `model`, `method: str`, `code: str`
 Fields — `StubPageDetected`: `model`, `path: str`, `anchors_found: int`,
 `anchors_expected: int`
@@ -217,6 +219,7 @@ Fields — `HealthBackoffCleared`: `model`
 | `ConnectionFailedDuringLoad` | WARNING | Connection dropped mid-load |
 | `HnapConnectionFailed` | WARNING | HNAP connection failed |
 | `HnapLoadError` | WARNING | HNAP load error |
+| `HnapIncompleteResponse` | WARNING the first time, DEBUG after | HNAP answer held some requested actions but not all |
 | `ZeroChannelsNoSystemInfo` | WARNING | Zero channels and no system_info |
 
 Fields — `CollectionComplete`: `model`, `ds_count: int`, `us_count: int`, `elapsed_ms: float`
@@ -233,6 +236,10 @@ Fields — `ResourceLoadError` / `HttpStatusError` / `ConnectionFailedDuringLoad
 Fields — `HttpStatusError` also carries `request_line: str`, `content_type: str`,
 `response_body: str`, populated for 401/403 only and empty otherwise.
 Fields — `HnapConnectionFailed` / `HnapLoadError`: `model`, `reason: str`
+Fields — `HnapIncompleteResponse`: `model`, `result: str | None`,
+`missing: tuple[str, ...]`, `present: tuple[str, ...]` (key names only,
+never values; `result` is `GetMultipleHNAPsResult`, `None` when absent).
+Level per § Level policy; "the same" is the same three values.
 
 A 401/403 during load renders multi-line, mirroring `AuthFailed` — summary,
 then `request:` (method, URL, and headers sent, with sensitive values masked
@@ -299,7 +306,7 @@ Fields — `RecoveryObserverException`: `model`, `exc_type: str`
 
 Fields — `ActionStarted` / `ActionCompleted` / `ActionConnectionLost`:
 `model`, `transport: str` (`"hnap"` / `"http"` / `"cbn"` / `"json_rpc"`), `action_name: str`
-Fields — `ActionCompleted`: adds `status_code: int | None`, `result: str`
+Fields — `ActionCompleted`: adds `status_code: int | None`, `result: str`. For `http`, `result` is `ok`, `error` (status 400 or above) or `refused` (a redirect matching the action's declared `refused.redirect`)
 Fields — `ActionFailed`: `model`, `transport: str`, `action_name: str`, `reason: str`
 Fields — `ActionPreFetchFailed`: `model`, `transport: str`, `action_name: str`,
 `reason: str`, `fallback_endpoint: str | None`

@@ -27,6 +27,7 @@ from solentlabs.cable_modem_monitor_core.orchestration.events import (
     HealthRecoveryDetected,
     HealthStatusReport,
     HnapSessionExpired,
+    HnapSessionRefused,
     JsonRpcSessionExpired,
     LoginPageDriftDetected,
     RecoveryWindowOpened,
@@ -84,6 +85,7 @@ def test_event_level_values_match_stdlib():
         # A session expiry the same-poll retry recovers is routine; the
         # retry's failure is the one that warns (LOGGING_SPEC § Phase: session).
         (HnapSessionExpired(model="SB8200", status_code=404), EventLevel.INFO),
+        (HnapSessionRefused(model="SB8200", result="UN-AUTH"), EventLevel.INFO),
         (JsonRpcSessionExpired(model="SB8200", method="CM.getDownstream", code="expired"), EventLevel.INFO),
         (SessionRetryFailed(model="SB8200", signal_name="LOAD_AUTH", streak=1, threshold=6), EventLevel.WARNING),
     ],
@@ -289,6 +291,26 @@ def test_login_page_drift_message(condition, configured, observed, expected):
     )
     level, msg = logger.log.call_args.args
     assert level == EventLevel.WARNING
+    assert msg == expected
+
+
+# fmt: off
+HNAP_SESSION_REFUSED_MESSAGE_CASES = [
+    pytest.param("UN-AUTH", "HNAP session refused [MB8600] — no requested actions returned;"
+                            " GetMultipleHNAPsResult: UN-AUTH", id="token"),
+    pytest.param(None,      "HNAP session refused [MB8600] — no requested actions returned;"
+                            " GetMultipleHNAPsResult: absent", id="no_token"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize("result,expected", HNAP_SESSION_REFUSED_MESSAGE_CASES)
+def test_hnap_session_refused_message(result, expected):
+    """The refusal names what came back, not an HTTP status (UC-21c)."""
+    logger = MagicMock(spec=logging.Logger)
+    log_event(logger, HnapSessionRefused(model="MB8600", result=result))
+    level, msg = logger.log.call_args.args
+    assert level == EventLevel.INFO
     assert msg == expected
 
 

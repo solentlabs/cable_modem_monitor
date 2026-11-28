@@ -157,8 +157,9 @@ only one authenticated session.
 - Session is released (modem's web UI is accessible to user)
 - `session_is_valid` may be False after logout (strategy-dependent)
 - If logout fails, collection still succeeds (logout is best-effort)
-- A refused logout (non-2xx) keeps the local session — the modem still
-  holds it, so the next poll reuses the cookie instead of orphaning it
+- A refused logout (non-2xx, or a redirect matching the logout's declared
+  `refused.redirect`) keeps the local session — the modem still holds it,
+  so the next poll reuses the cookie instead of orphaning it
 
 ---
 
@@ -696,7 +697,7 @@ has expired the session (firmware timeout or max-session limit).
 - Signal is LOAD_AUTH (not LOAD_ERROR) — session context determines routing
 - Session is cleared before the same-poll retry (→ UC-18)
 - Successful retry does not increment auth failure streak
-- WARNING log: "HNAP session expired [MODEL] — HTTP 404"
+- INFO log: "HNAP session expired [MODEL] — HTTP 404"
 - INFO logs show the retry and successful same-poll recovery
 - After the second consecutive recovered stale session, later polls
   clear the cached session before collection and go straight to fresh auth
@@ -762,6 +763,42 @@ modem still answers ICMP and TCP probes. A health monitor is configured.
   credential trips the breaker as any login would, a busy refusal is
   `AUTH_UNAVAILABLE`
 - No health monitor: nothing counts and behavior is unchanged
+
+---
+
+### UC-21c: HNAP answer with no data on a reused session
+
+**Preconditions:** HNAP modem. Session reused from prior poll. The modem
+answers `GetMultipleHNAPs` with HTTP 200 and JSON holding none of the
+requested actions (#236).
+
+| Step | Action | State change | Observable |
+|------|--------|-------------|------------|
+| 1 | Consumer calls `get_modem_data()` | | |
+| 2 | Collector: session valid (uid cookie + key) → reuse | | |
+| 3 | Resource Loader: POST /HNAP1/ → HTTP 200, no requested actions | | |
+| 4 | Collector: reused session + no requested actions → LOAD_AUTH | | INFO refusal line |
+| 5 | Orchestrator: collector.clear_session() | new `requests.Session` | |
+| 6 | Orchestrator: retry collection once in same poll | | |
+| 7 | Collector: fresh login on a new connection → HNAP load → parse → OK | | ONLINE |
+
+**Assertions:**
+
+- Signal is LOAD_AUTH; no parse runs on the empty answer
+- INFO log: "HNAP session refused [MODEL] — no requested actions
+  returned; GetMultipleHNAPsResult: UN-AUTH" (`absent` when the
+  answer has no result token)
+- The retry opens a new connection, not only new cookies
+- Retried once per poll. An empty answer on the fresh session is
+  LOAD_ERROR (`unreachable`, WARNING `HnapLoadError`): no further retry,
+  no auth streak, no breaker, and no zero-channel snapshot
+- A partial answer (some actions present) is never retried on either
+  session; it logs `HnapIncompleteResponse` and parses
+- Only a retry that returns data counts toward disabling session reuse
+  (UC-18)
+
+**Note:** On single-session firmware the fresh login can take the
+session back from a browser user, as an integration reload already does.
 
 ---
 
@@ -1180,13 +1217,14 @@ is a no-op, because the vote opens a window only when none is active.
 **Preconditions:** `actions.restart` is declared. The user presses
 restart. Nothing raises: the modem answers, but it answers no.
 
-Two ways this arrives, both returning `ActionResult(success=False)`
+Three ways this arrives, all returning `ActionResult(success=False)`
 rather than an exception:
 
 | Step | Action | Observable |
 |------|--------|-----------|
 | 1 | `actions.restart` declares `action_auth` and the per-action login is refused (bad or missing credentials → HTTP 401). The command is never sent. | ERROR log: `Restart command failed [MODEL] — Per-action auth failed: Login returned HTTP 401` |
 | 2 | Or the command itself is sent and the modem answers 4xx/5xx. | ERROR log: `Restart command failed [MODEL] — Action refused with status 401` |
+| 3 | Or the modem answers a redirect whose `Location` path contains the restart's declared `refused.redirect` (MODEM_YAML_SPEC § Action schema — `type: http`). | ERROR log: `Restart command failed [MODEL] — Action refused with status 302 to /ErrorMsg.htm` |
 
 **Assertions:**
 

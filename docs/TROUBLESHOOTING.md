@@ -83,7 +83,7 @@ See [ORCHESTRATION_SPEC.md § HealthMonitor](../packages/cable_modem_monitor_cor
 
 - Status sensor shows "Degraded"
 - Ping Latency shows a value (e.g., 1-5ms)
-- HTTP Latency shows "Unavailable"
+- HTTP Latency (on modems that have it) stops updating
 - All channel sensors show "Unavailable"
 - Modem web interface doesn't load in browser either
 
@@ -105,19 +105,17 @@ WARNING: Health check [MB7621]: degraded — ICMP 2.0ms, TCP timeout, HTTP HEAD 
 
 **Recovery Options:**
 
-1. **Wait for internal watchdog** (often works within hours)
-   - Most modems have internal monitoring that will restart the hung web server
-   - The integration will automatically recover once HTTP responds
+1. **Wait** — some modems restart a hung web server on their own; others stay hung until power-cycled
+   - The integration recovers automatically once HTTP responds
 
 2. **Power cycle the modem** (immediate fix)
    - Unplug modem for 30 seconds, then reconnect
    - Will briefly interrupt internet connectivity
 
-3. **Reload integration after recovery**
-   - Once HTTP is working again, reload the integration to recreate all sensors
-   - Settings > Devices & Services > Cable Modem Monitor > ... > Reload
+3. **Wait for the next poll after recovery**
+   - Once HTTP is working again, the channel sensors come back on the next poll
 
-**Note:** If you only see a few sensors instead of 100+, the integration may have started while in degraded mode. Reload the integration after HTTP recovers to get all channel sensors.
+**Note:** If the integration started while the modem was degraded, it creates the channel sensors on its first successful poll after HTTP recovers. No reload is needed.
 
 #### 3. Wrong Credentials
 
@@ -298,8 +296,8 @@ counter resets (modem reboot), recovery events.
 1. **Diagnostics download** — Settings → Devices & Services → Cable
    Modem Monitor → Download Diagnostics. The JSON includes
    `last_poll_at`, streak counters, reuse state, and channel counts.
-2. **Integration page activity log** — per-poll uptime entries on
-   the integration's device page.
+2. **Integration page activity log** — status changes on the
+   integration's device page.
 
 **Failures are always visible:**
 
@@ -410,21 +408,27 @@ Use the `cable_modem_monitor.orphaned_statistics` service. It works in two steps
 ### Step 1 — Preview
 
 1. Go to **Tools → Actions**
-2. Select action: **Cable Modem Monitor: List Orphaned Statistics**
+2. Select action: **Cable Modem Monitor: Orphaned Statistics**
 3. Leave **Execute** unchecked
 4. Click **Perform Action**
 
-The response lists orphaned entity IDs as comments. Nothing is deleted. Example:
+The response lists orphaned statistic IDs as comments. Nothing is deleted.
+An ID counts as orphaned only when no entity of any integration owns it, so
+another integration's sensor that happens to be named "Cable Modem ..." is
+never listed. Example:
 
 ```text
-# Found 3 orphaned entity record(s) for modem prefix 'cable_modem'.
-# These have no registered entity. They were likely left behind
-# by a mode switch, channel rebonding (ID mode), or a prefix change.
+# Found 3 statistic ID(s) for modem prefix 'cable_modem' with no entity.
+# No integration has an entity with these IDs. They were likely left
+# behind by a mode switch, channel rebonding (ID mode), or a prefix change.
+#
+# Purging clears their long-term statistics only. Recorded state history
+# is not touched; the recorder removes it on its own schedule.
 #
 # To purge all of them: call this service again with execute: true.
 # WARNING: execute: true is permanent and cannot be undone.
 #
-# Preview of first orphaned entities (not a runnable action):
+# Orphaned statistic IDs (not a runnable action):
 #
 # sensor.cable_modem_ds_qam_ch_21_corrected
 # sensor.cable_modem_ds_qam_ch_21_power
@@ -435,11 +439,11 @@ The response lists orphaned entity IDs as comments. Nothing is deleted. Example:
 
 After reviewing the list:
 
-1. In **Tools → Actions**, select **Cable Modem Monitor: List Orphaned Statistics** again
+1. In **Tools → Actions**, select **Cable Modem Monitor: Orphaned Statistics** again
 2. Check **Execute**
 3. Click **Perform Action**
 
-The service clears all orphaned statistics directly via HA's recorder and returns the count purged. This cannot be undone.
+The service clears the long-term statistics of every orphaned ID through HA's recorder and reports how many the recorder no longer lists. Recorded state history is not touched; the recorder removes it after its `purge_keep_days`. If the recorder is too slow on a large database, the purge stops, reports how many it cleared, and asks you to run it again. This cannot be undone.
 
 > **Note:** To keep history after switching channel identity modes, run `cable_modem_monitor.convert_channel_identity` first. It renames statistics to match the current mode.
 
@@ -491,10 +495,10 @@ data:
 - **Settings → Repairs** lists one "no longer has a state class" warning per channel **Frequency** sensor, for example 32 on a 24x8 modem
 
 **Cause:**
-A channel's frequency is its slot in the channel plan, not a measurement, so the Frequency sensors have no `state_class` and feed no long-term statistics. Home Assistant warns about any sensor that has statistics recorded but no `state_class`. The upgrade clears those statistics once; the warnings then disappear on their own at the recorder's next hourly statistics run. The sensors keep their values and attributes.
+A channel's frequency is its slot in the channel plan, not a measurement, so the Frequency sensors have no `state_class` and feed no long-term statistics. Home Assistant warns about a sensor that still has statistics recorded but no `state_class`. The upgrade clears those statistics once, at startup, so an upgrade normally shows no warning. The sensors keep their values and attributes.
 
 **Solution:**
-Wait an hour after the upgrade. If a warning stays, the statistics came back, for example because an older version was reinstalled. Report it with diagnostics.
+A warning that appears means the old statistics are still there, most often because an older version was reinstalled after the upgrade: the clean-up runs only once. Report it with diagnostics.
 
 ---
 
@@ -626,8 +630,10 @@ Channel sensors include channel type for DOCSIS 3.1 compatibility:
 
 ### Sensor Attributes
 
-Each channel sensor exposes these attributes:
+Each channel sensor exposes the channel's other fields as attributes, for example:
 
 - `channel_id`: CMTS-assigned channel identifier (stable per frequency)
+- `channel_number`: The channel's position in the modem's table
 - `channel_type`: Modulation type (qam, ofdm, atdma, ofdma)
-- `frequency`: Channel frequency in Hz (power/SNR sensors only)
+- `frequency`: Channel frequency in Hz (on every channel sensor except the frequency sensor itself)
+- `lock_status`, `modulation`, `symbol_rate`: where the modem reports them

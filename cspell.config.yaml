@@ -519,6 +519,7 @@ words:
   - yarl
 
   # Network / socket / HTTP
+  - bufferbloat
   - callsite
   - Callsite
   - callsites
@@ -582,6 +583,7 @@ words:
   - nonpositive
   - recognised
   - recognises
+  - untimed
   - serialisable
   - serialised
   - serialises

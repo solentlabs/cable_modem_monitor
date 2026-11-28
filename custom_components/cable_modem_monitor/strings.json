@@ -174,7 +174,9 @@
       "parse_failed": "Connected but couldn't read modem data.",
       "unknown": "Unexpected error. Check Home Assistant logs.",
       "custom_attempt_failed": "The test failed. Open the Home Assistant log and search for \"custom config report\": it shows each step and what the modem answered. A login failure here can come from your edited config, not only the username or password.",
-      "custom_yaml_invalid": "The modem config is not valid YAML, or doesn't match the modem.yaml format. The details are in the custom config report in the Home Assistant log."
+      "custom_yaml_invalid": "The modem config is not valid YAML, or doesn't match the modem.yaml format. The details are in the custom config report in the Home Assistant log.",
+      "scan_interval_out_of_range": "Enter 00:00:00 to turn polling off, or a time from 30 seconds to 24 hours.",
+      "health_check_interval_out_of_range": "Enter 00:00:00 to turn health checks off, or a time from 10 seconds to 24 hours."
     },
     "abort": {
       "unknown_model": "Configured modem not found in catalog."
@@ -255,7 +257,7 @@
     },
     "orphaned_statistics": {
       "name": "Orphaned Statistics",
-      "description": "Finds recorder statistics for this modem that have no registered entity — left behind by a mode switch, channel rebonding (ID mode), or a prefix change. Without execute, returns a preview of orphaned entities. With execute: true, purges them all directly. Purge is permanent.",
+      "description": "Finds recorder statistics under this modem's prefix that no entity owns — left behind by a mode switch, channel rebonding (ID mode), or a prefix change. Without execute, returns a preview. With execute: true, clears their long-term statistics; recorded state history is left to the recorder's own purge. Clearing is permanent.",
       "fields": {
         "device_id": {
           "name": "Device",
@@ -263,7 +265,7 @@
         },
         "execute": {
           "name": "Execute",
-          "description": "Set to true to purge all orphaned statistics immediately. Default is false (preview only). Purge is permanent and cannot be undone."
+          "description": "Set to true to clear the long-term statistics of every orphaned ID immediately. Default is false (preview only). Clearing is permanent and cannot be undone."
         }
       }
     }
@@ -282,6 +284,29 @@
           "catalog_test_failed": "The project's config failed against your modem. Your custom config stays in use; the report is in the Home Assistant log."
         }
       }
+    }
+  },
+  "exceptions": {
+    "no_modem_configured": {
+      "message": "No cable modem configured"
+    },
+    "no_modem_data": {
+      "message": "No modem data available — the modem must be online"
+    },
+    "no_entities": {
+      "message": "No entities found for this modem — it may still be starting up, or its entities may be disabled"
+    },
+    "modem_not_found": {
+      "message": "No loaded cable modem found for the requested target"
+    },
+    "restart_not_dispatched": {
+      "message": "{model} restart did not dispatch: {error}"
+    },
+    "config_load_failed_catalog": {
+      "message": "Failed to load modem configuration from catalog: {error}"
+    },
+    "config_load_failed_custom": {
+      "message": "Failed to load modem configuration from custom config: {error}"
     }
   }
 }

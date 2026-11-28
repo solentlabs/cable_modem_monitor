@@ -174,10 +174,35 @@
       "parse_failed": "Connecté, mais impossible de lire les données du modem.",
       "unknown": "Erreur inattendue. Vérifiez les journaux de Home Assistant.",
       "custom_attempt_failed": "Le test a échoué. Ouvrez le journal de Home Assistant et recherchez \"custom config report\" : il montre chaque étape et la réponse du modem. Ici, un échec de connexion peut venir de votre configuration modifiée, pas seulement du nom d'utilisateur ou du mot de passe.",
-      "custom_yaml_invalid": "La configuration du modem n'est pas du YAML valide ou ne correspond pas au format modem.yaml. Les détails figurent dans le rapport de configuration personnalisée du journal de Home Assistant."
+      "custom_yaml_invalid": "La configuration du modem n'est pas du YAML valide ou ne correspond pas au format modem.yaml. Les détails figurent dans le rapport de configuration personnalisée du journal de Home Assistant.",
+      "scan_interval_out_of_range": "Saisissez 00:00:00 pour désactiver l'interrogation, ou une durée de 30 secondes à 24 heures.",
+      "health_check_interval_out_of_range": "Saisissez 00:00:00 pour désactiver les vérifications de l'état, ou une durée de 10 secondes à 24 heures."
     },
     "abort": {
       "unknown_model": "Le modem configuré est introuvable dans le catalogue."
+    }
+  },
+  "exceptions": {
+    "no_modem_configured": {
+      "message": "Aucun modem câble configuré"
+    },
+    "no_modem_data": {
+      "message": "Aucune donnée du modem disponible — le modem doit être en ligne"
+    },
+    "no_entities": {
+      "message": "Aucune entité trouvée pour ce modem — il est peut-être encore en cours de démarrage, ou ses entités sont désactivées"
+    },
+    "modem_not_found": {
+      "message": "Aucun modem câble chargé trouvé pour la cible demandée"
+    },
+    "restart_not_dispatched": {
+      "message": "Le redémarrage de {model} n'a pas été envoyé : {error}"
+    },
+    "config_load_failed_catalog": {
+      "message": "Impossible de charger la configuration du modem depuis le catalogue : {error}"
+    },
+    "config_load_failed_custom": {
+      "message": "Impossible de charger la configuration du modem depuis la configuration personnalisée : {error}"
     }
   }
 }

@@ -20,7 +20,7 @@ from ..auth.base import AuthContext, AuthResult, BaseAuthManager, LoginLockoutEr
 from ..auth.factory import create_auth_manager
 from ..connectivity import CONNECTIVITY_ERRORS, create_session, is_connectivity_error
 from ..fetch_list import collect_fetch_targets
-from ..loaders.hnap import HNAPLoadError
+from ..loaders.hnap import HNAPEmptyAnswerError, HnapIncompleteResponse, HNAPLoadError
 from ..loaders.http import (
     HTTPResourceLoader,
     LoginPageDetectedError,
@@ -45,8 +45,10 @@ from .events import (
     ConnectionFailedDuringLoad,
     EventLevel,
     HnapConnectionFailed,
+    HnapIncompleteResponse as HnapIncompleteResponseEvent,
     HnapLoadError as HnapLoadErrorEvent,
     HnapSessionExpired,
+    HnapSessionRefused,
     JsonRpcSessionExpired,
     LoginPageDriftDetected,
     LogoutExecuted,
@@ -112,6 +114,10 @@ class ModemDataCollector:
         # policy, repeated findings); a real one recurs on every login.
         self._login_page_drift: tuple[LoginPageDrift, ...] = ()
         self._login_page_drift_warned: set[LoginPageDrift] = set()
+        # HNAP answers missing requested actions already warned about; same
+        # once-per-lifetime rule. The body is what tells a dead session from
+        # firmware that dropped an action (discussion #236).
+        self._hnap_incomplete_warned: set[HnapIncompleteResponse] = set()
 
         # Persistent session — reused across execute() calls.
         # Created via create_session() so HTTPS modems with self-signed
@@ -331,20 +337,13 @@ class ModemDataCollector:
 
     def clear_session(self) -> None:
         """Invalidate the current session."""
-        self._session.cookies.clear()
-        # Strategies that carry a credential in a header (bearer's
-        # Authorization, a CSRF token) would otherwise put a token we have
-        # already invalidated back on the wire until the next login. Reset,
-        # not delete: a declared header that session.headers also sets
-        # statically goes back to that value, because the next login may
-        # need it (form_sjcl's pre-auth csrfNonce). Restore under the
-        # configured name: headers() is lowercase, firmware may not be.
-        static = {name.lower(): (name, value) for name, value in self._static_session_headers().items()}
-        for declared in self._auth_manager.headers():
-            self._session.headers.pop(declared, None)
-            if declared in static:
-                name, value = static[declared]
-                self._session.headers[name] = value
+        # A new session, not a scrubbed one: the next request opens a new
+        # connection, as a reload does (#236), and only the configured
+        # headers come back, so no invalidated credential header (bearer's
+        # Authorization, a CSRF token) returns to the wire, while a static
+        # one the next login needs (form_sjcl's pre-auth csrfNonce) does.
+        self._session.close()
+        self._session = self._build_session()
         self._auth_context = None
         self._last_auth_result = None
         self._authenticated_at = None
@@ -562,7 +561,24 @@ class ModemDataCollector:
             headers=self._auth_manager.headers(),
         )
         resources = loader.fetch(self._parser_config)
+        if loader.incomplete is not None:
+            self._log_hnap_incomplete(loader.incomplete)
         return resources, _to_resource_fetches(loader.resource_fetches)
+
+    def _log_hnap_incomplete(self, incomplete: HnapIncompleteResponse) -> None:
+        """Warn the first time an HNAP answer shape is seen missing actions, DEBUG after."""
+        first = incomplete not in self._hnap_incomplete_warned
+        self._hnap_incomplete_warned.add(incomplete)
+        log_event(
+            _logger,
+            HnapIncompleteResponseEvent(
+                model=self._modem_config.model,
+                result=incomplete.result,
+                missing=incomplete.missing,
+                present=incomplete.present,
+                level=EventLevel.WARNING if first else EventLevel.DEBUG,
+            ),
+        )
 
     def _load_cbn_resources(self) -> tuple[dict[str, Any], list[ResourceFetch]]:
         """Fetch CBN resources via XML POST with fun parameters.
@@ -690,6 +706,16 @@ class ModemDataCollector:
     def _classify_hnap_error(self, exc: HNAPLoadError) -> ModemResult:
         """Route an HNAP load failure to the correct signal."""
         cause = exc.__cause__
+
+        # 200 with no requested action on a reused session — refused (UC-21c).
+        # On a fresh session it falls through to LOAD_ERROR below.
+        if isinstance(exc, HNAPEmptyAnswerError) and self._session_reused:
+            log_event(_logger, HnapSessionRefused(model=self._modem_config.model, result=exc.result))
+            return ModemResult(
+                success=False,
+                signal=CollectorSignal.LOAD_AUTH,
+                error=f"HNAP session refused — {exc}",
+            )
 
         # Connection/timeout — modem unreachable (UC-30/UC-31)
         if exc.status_code is None and is_connectivity_error(cause):
