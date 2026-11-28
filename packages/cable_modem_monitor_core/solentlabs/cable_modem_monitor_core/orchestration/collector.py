@@ -20,7 +20,7 @@ from ..auth.base import AuthContext, AuthResult, BaseAuthManager, LoginLockoutEr
 from ..auth.factory import create_auth_manager
 from ..connectivity import CONNECTIVITY_ERRORS, create_session, is_connectivity_error
 from ..fetch_list import collect_fetch_targets
-from ..loaders.hnap import HNAPLoadError
+from ..loaders.hnap import HnapIncompleteResponse, HNAPLoadError
 from ..loaders.http import (
     HTTPResourceLoader,
     LoginPageDetectedError,
@@ -45,6 +45,7 @@ from .events import (
     ConnectionFailedDuringLoad,
     EventLevel,
     HnapConnectionFailed,
+    HnapIncompleteResponse as HnapIncompleteResponseEvent,
     HnapLoadError as HnapLoadErrorEvent,
     HnapSessionExpired,
     JsonRpcSessionExpired,
@@ -112,6 +113,10 @@ class ModemDataCollector:
         # policy, repeated findings); a real one recurs on every login.
         self._login_page_drift: tuple[LoginPageDrift, ...] = ()
         self._login_page_drift_warned: set[LoginPageDrift] = set()
+        # HNAP answers missing requested actions already warned about; same
+        # once-per-lifetime rule. The body is what tells a dead session from
+        # firmware that dropped an action (discussion #236).
+        self._hnap_incomplete_warned: set[HnapIncompleteResponse] = set()
 
         # Persistent session — reused across execute() calls.
         # Created via create_session() so HTTPS modems with self-signed
@@ -562,7 +567,24 @@ class ModemDataCollector:
             headers=self._auth_manager.headers(),
         )
         resources = loader.fetch(self._parser_config)
+        if loader.incomplete is not None:
+            self._log_hnap_incomplete(loader.incomplete)
         return resources, _to_resource_fetches(loader.resource_fetches)
+
+    def _log_hnap_incomplete(self, incomplete: HnapIncompleteResponse) -> None:
+        """Warn the first time an HNAP answer shape is seen missing actions, DEBUG after."""
+        first = incomplete not in self._hnap_incomplete_warned
+        self._hnap_incomplete_warned.add(incomplete)
+        log_event(
+            _logger,
+            HnapIncompleteResponseEvent(
+                model=self._modem_config.model,
+                result=incomplete.result,
+                missing=incomplete.missing,
+                present=incomplete.present,
+                level=EventLevel.WARNING if first else EventLevel.DEBUG,
+            ),
+        )
 
     def _load_cbn_resources(self) -> tuple[dict[str, Any], list[ResourceFetch]]:
         """Fetch CBN resources via XML POST with fun parameters.

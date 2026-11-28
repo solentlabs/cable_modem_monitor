@@ -174,6 +174,7 @@ loader batches all actions into one `GetMultipleHNAPs` request.
 3. Parse the JSON response
 4. Extract `GetMultipleHNAPsResponse` as the `hnap_response` dict
 5. Individual action responses become keys within `hnap_response`
+6. Report any requested action the answer lacks (below)
 
 ### HNAP Error Classification
 
@@ -192,6 +193,13 @@ HNAP firmware uses non-standard status codes for session rejection
 (some return 404, others 500, rather than 401), so status code alone
 cannot distinguish auth failure from server error. The session-reuse
 context resolves the ambiguity.
+
+An HTTP 200 JSON answer that lacks requested actions is not a load
+error: the parser fills what arrived and warns per missing section,
+whatever `GetMultipleHNAPsResult` says. The collector logs
+`HnapIncompleteResponse` (LOGGING_SPEC.md) with the missing actions,
+the result token and the key names that came back, never values, so
+a report shows what the modem answered without debug logging.
 
 ### CBN XML POST Loading
 

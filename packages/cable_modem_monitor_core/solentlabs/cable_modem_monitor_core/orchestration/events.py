@@ -417,6 +417,17 @@ class HnapLoadError:
 
 
 @dataclass
+class HnapIncompleteResponse:
+    """An HNAP batch answer lacked one or more requested actions."""
+
+    model: str
+    result: str | None
+    missing: tuple[str, ...]
+    present: tuple[str, ...]
+    level: EventLevel
+
+
+@dataclass
 class ZeroChannelsNoSystemInfo:
     """Zero channels and no system_info — cannot confirm parser health."""
 
@@ -718,6 +729,7 @@ type OrchestratorEvent = (
     | LogoutFailed
     | PostLoginFetchFailed
     | HnapSessionExpired
+    | HnapIncompleteResponse
     | JsonRpcSessionExpired
     | StubPageDetected
     | SessionRetryStarted

@@ -697,7 +697,7 @@ has expired the session (firmware timeout or max-session limit).
 - Signal is LOAD_AUTH (not LOAD_ERROR) — session context determines routing
 - Session is cleared before the same-poll retry (→ UC-18)
 - Successful retry does not increment auth failure streak
-- WARNING log: "HNAP session expired [MODEL] — HTTP 404"
+- INFO log: "HNAP session expired [MODEL] — HTTP 404"
 - INFO logs show the retry and successful same-poll recovery
 - After the second consecutive recovered stale session, later polls
   clear the cached session before collection and go straight to fresh auth

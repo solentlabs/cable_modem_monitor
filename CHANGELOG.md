@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   setup fails, Home Assistant shows the message in all 12 supported
   languages instead of English only. The English text is unchanged. This
   completes the Gold quality-scale rule `exception-translations`.
+- **An HNAP answer missing data logs what the modem sent instead.** When
+  an HNAP modem answers a poll without some of the data asked for, the
+  log names what is missing, the modem's result code and the names of
+  what it did return, never their values. It warns once per kind of
+  answer, so a report shows the cause without debug logging (#236).
 
 ### Changed
 

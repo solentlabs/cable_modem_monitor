@@ -11,6 +11,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 from solentlabs.cable_modem_monitor_core.loaders.hnap import (
+    HnapIncompleteResponse,
     HNAPLoader,
     HNAPLoadError,
     _collect_hnap_actions,
@@ -469,3 +470,83 @@ def test_hnap_load_error_connection_has_no_status_code() -> None:
     with pytest.raises(HNAPLoadError) as exc_info:
         loader.fetch(config)
     assert exc_info.value.status_code is None
+
+
+# ------------------------------------------------------------------
+# Tests — missing requested actions are reported, never raised.
+# The config requests GetStatusDownstream and GetStatusUpstream.
+# ------------------------------------------------------------------
+
+_DS = {"GetStatusDownstreamResponse": {"DownstreamChannel": "1^567000000^3.2"}}
+_US = {"GetStatusUpstreamResponse": {"UpstreamChannel": "1^38400000^47.0"}}
+_BOTH = ("GetStatusDownstreamResponse", "GetStatusUpstreamResponse")
+
+# ┌──────────────────────────────┬──────────────────────────────┬─────────┬───────────────────────────┐
+# │ case                         │ body                         │ result  │ missing                   │
+# ├──────────────────────────────┼──────────────────────────────┼─────────┼───────────────────────────┤
+# │ complete, result OK          │ envelope: OK + DS + US       │ -       │ -                         │
+# │ complete, no result key      │ envelope: DS + US            │ -       │ -                         │
+# │ complete, no envelope        │ DS + US                      │ -       │ -                         │
+# │ one action missing           │ envelope: OK + DS            │ OK      │ upstream                  │
+# │ no actions, result OK        │ envelope: OK                 │ OK      │ both                      │
+# │ empty envelope               │ envelope: {}                 │ absent  │ both                      │
+# │ result UN-AUTH, no actions   │ envelope: UN-AUTH            │ UN-AUTH │ both                      │
+# └──────────────────────────────┴──────────────────────────────┴─────────┴───────────────────────────┘
+#
+# fmt: off
+MISSING_ACTION_CASES = [
+    # (body,                                                                 result,    missing)
+    pytest.param({"GetMultipleHNAPsResponse": {"GetMultipleHNAPsResult": "OK", **_DS, **_US}},
+                 None, (), id="complete_result_ok"),
+    pytest.param({"GetMultipleHNAPsResponse": {**_DS, **_US}},
+                 None, (), id="complete_no_result_key"),
+    pytest.param({**_DS, **_US},
+                 None, (), id="complete_no_envelope"),
+    pytest.param({"GetMultipleHNAPsResponse": {"GetMultipleHNAPsResult": "OK", **_DS}},
+                 "OK", ("GetStatusUpstreamResponse",), id="one_action_missing"),
+    pytest.param({"GetMultipleHNAPsResponse": {"GetMultipleHNAPsResult": "OK"}},
+                 "OK", _BOTH, id="no_actions_result_ok"),
+    pytest.param({"GetMultipleHNAPsResponse": {}},
+                 None, _BOTH, id="empty_envelope"),
+    pytest.param({"GetMultipleHNAPsResponse": {"GetMultipleHNAPsResult": "UN-AUTH"}},
+                 "UN-AUTH", _BOTH, id="result_unauth_no_actions"),
+]
+# fmt: on
+
+
+def _fetch_body(body: dict[str, Any]) -> tuple[HNAPLoader, dict[str, Any]]:
+    """Run fetch() against a 200 response carrying ``body``."""
+    session = requests.Session()
+    loader = HNAPLoader(session=session, base_url="http://127.0.0.1:1", private_key="key")
+    resp = MagicMock()
+    resp.status_code = 200
+    resp.content = json.dumps(body).encode()
+    resp.headers = {"Content-Type": "application/json"}
+    resp.json.return_value = body
+    with patch.object(session, "post", return_value=resp):
+        return loader, loader.fetch(_make_parser_config())
+
+
+@pytest.mark.parametrize("body,result,missing", MISSING_ACTION_CASES)
+def test_missing_actions_reported(body: dict[str, Any], result: str | None, missing: tuple[str, ...]) -> None:
+    """The answer is returned as-is; missing actions land on ``incomplete`` with the result token."""
+    loader, resources = _fetch_body(body)
+    assert resources["hnap_response"] == body.get("GetMultipleHNAPsResponse", body)
+    if not missing:
+        assert loader.incomplete is None
+        return
+    assert loader.incomplete is not None
+    assert loader.incomplete.missing == missing
+    assert loader.incomplete.result == result
+
+
+def test_incomplete_carries_key_names_not_values() -> None:
+    """What came back is reported as key names only; field values never leave the loader."""
+    body = {"GetMultipleHNAPsResponse": {"GetMultipleHNAPsResult": "OK", **_DS}}
+    loader, _ = _fetch_body(body)
+    assert loader.incomplete == HnapIncompleteResponse(
+        result="OK",
+        missing=("GetStatusUpstreamResponse",),
+        present=("GetStatusDownstreamResponse",),
+    )
+    assert "567000000" not in repr(loader.incomplete)

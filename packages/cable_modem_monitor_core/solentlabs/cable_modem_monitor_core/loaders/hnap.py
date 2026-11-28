@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import time
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 import requests
@@ -29,6 +30,18 @@ _logger = logging.getLogger(__name__)
 # Some firmware rejects empty dict ({}) with HTTP 500, while all tested
 # firmware accepts empty string. Use "" universally.
 _EMPTY_ACTION_VALUE = ""
+
+# The batch-level status, reported when requested actions are missing.
+_RESULT_KEY = "GetMultipleHNAPsResult"
+
+
+@dataclass(frozen=True)
+class HnapIncompleteResponse:
+    """A batch answer that lacked one or more requested actions."""
+
+    result: str | None
+    missing: tuple[str, ...]
+    present: tuple[str, ...]
 
 
 class HNAPLoader:
@@ -62,6 +75,7 @@ class HNAPLoader:
         self._timeout = timeout
         self._headers = headers
         self.resource_fetches: list[tuple[str, float, int, int, str]] = []
+        self.incomplete: HnapIncompleteResponse | None = None
 
     def fetch(self, parser_config: ParserConfig) -> dict[str, Any]:
         """Fetch all HNAP actions and return the resource dict.
@@ -166,6 +180,7 @@ class HNAPLoader:
             len(hnap_response),
         )
 
+        self.incomplete = _find_missing(hnap_response, actions)
         return {"hnap_response": hnap_response}
 
 
@@ -180,6 +195,21 @@ class HNAPLoadError(Exception):
     def __init__(self, message: str, *, status_code: int | None = None) -> None:
         super().__init__(message)
         self.status_code = status_code
+
+
+def _find_missing(hnap_response: Any, actions: list[str]) -> HnapIncompleteResponse | None:
+    """Report requested actions the answer lacks, with its result token and key names."""
+    if not isinstance(hnap_response, dict):
+        return None
+    missing = tuple(key for key in (f"{action}Response" for action in actions) if key not in hnap_response)
+    if not missing:
+        return None
+    result = hnap_response.get(_RESULT_KEY)
+    return HnapIncompleteResponse(
+        result=result if result is None or isinstance(result, str) else repr(result),
+        missing=missing,
+        present=tuple(key for key in hnap_response if key != _RESULT_KEY),
+    )
 
 
 def _collect_hnap_actions(parser_config: ParserConfig) -> list[str]:

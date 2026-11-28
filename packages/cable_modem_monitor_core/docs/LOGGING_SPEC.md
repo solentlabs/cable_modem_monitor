@@ -217,6 +217,7 @@ Fields — `HealthBackoffCleared`: `model`
 | `ConnectionFailedDuringLoad` | WARNING | Connection dropped mid-load |
 | `HnapConnectionFailed` | WARNING | HNAP connection failed |
 | `HnapLoadError` | WARNING | HNAP load error |
+| `HnapIncompleteResponse` | WARNING the first time, DEBUG after | HNAP answer lacked one or more requested actions |
 | `ZeroChannelsNoSystemInfo` | WARNING | Zero channels and no system_info |
 
 Fields — `CollectionComplete`: `model`, `ds_count: int`, `us_count: int`, `elapsed_ms: float`
@@ -233,6 +234,10 @@ Fields — `ResourceLoadError` / `HttpStatusError` / `ConnectionFailedDuringLoad
 Fields — `HttpStatusError` also carries `request_line: str`, `content_type: str`,
 `response_body: str`, populated for 401/403 only and empty otherwise.
 Fields — `HnapConnectionFailed` / `HnapLoadError`: `model`, `reason: str`
+Fields — `HnapIncompleteResponse`: `model`, `result: str | None`,
+`missing: tuple[str, ...]`, `present: tuple[str, ...]` (key names only,
+never values; `result` is `GetMultipleHNAPsResult`, `None` when absent).
+Level per § Level policy; "the same" is the same three values.
 
 A 401/403 during load renders multi-line, mirroring `AuthFailed` — summary,
 then `request:` (method, URL, and headers sent, with sensitive values masked
