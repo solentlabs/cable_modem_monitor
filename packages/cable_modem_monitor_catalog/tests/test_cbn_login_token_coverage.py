@@ -84,7 +84,7 @@ def test_login_tokens_are_handled(modem_yaml_path: Path) -> None:
     """No CBN entry's firmware emits a login token the auth manager ignores."""
     tokens = _login_token_set(modem_yaml_path.parent)
     if not tokens:
-        pytest.skip("no CBN firmware JS in this entry's captures")
+        pytest.skip("missing evidence: no CBN firmware JS captured; a recapture closes this")
 
     # "successful" is the success test, not a branch token, and the manager
     # checks it before any of these.

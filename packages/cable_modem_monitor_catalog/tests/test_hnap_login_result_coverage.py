@@ -61,7 +61,7 @@ def test_login_results_are_handled(modem_yaml_path: Path) -> None:
     """No HNAP entry's firmware emits a LoginResult the auth manager ignores."""
     tokens = _login_result_tokens(modem_yaml_path.parent)
     if not tokens:
-        pytest.skip("no Login.js in this entry's captures")
+        pytest.skip("missing evidence: no Login.js captured; a recapture closes this")
 
     unhandled = tokens - HANDLED_LOGIN_RESULTS
     assert not unhandled, (
