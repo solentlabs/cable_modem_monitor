@@ -27,7 +27,7 @@ hardware:
   chipset: Broadcom BCM3390
   release_date: "2024"
 
-status: awaiting_verification
+status: confirmed
 
 sources:
   brands: "[SURFboard product family](https://www.surfboard.com/products/cable-modems/sb8200/) — manufacturer styles the brand SURFboard"
