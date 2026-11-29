@@ -274,15 +274,8 @@ computed fields (counts, totals, version, uptime). The diagnostics
 builder never copies values from `system_info` into `modem_data`. See
 HA_ADAPTER_SPEC § Diagnostics Top-Level Keys for the full schema.
 
-**Stripped sections** (not modem data):
-
-- `home_assistant` — host environment
-- `custom_components` — installed integrations
-- `integration_manifest` — derivable from code
-- `setup_times` — internal HA timings
-- `_solentlabs` — tool metadata
-- `_review_before_sharing` — instruction text
-- `recent_logs` — ephemeral log lines
+**Stripped sections** (not modem data) are listed in
+[MODEM_INTAKE_WORKFLOW.md § Step 14](../../cable_modem_monitor_catalog_tools/docs/MODEM_INTAKE_WORKFLOW.md#step-14-build-verifiedjson).
 
 Everything else stays exactly as the diagnostics produced it. Do not
 round numbers, reorder fields, or drop fields that are part of the
@@ -294,27 +287,9 @@ example.
 ### Promotion procedure
 
 When a user reports a successful install and attaches their diagnostics
-download (`config_entry-cable_modem_monitor-*.json`):
-
-1. Open the user's diagnostics file and take the `data` section.
-2. Strip the sections listed under **Stripped sections** above.
-3. Prepend two top-level fields: `verified_at` (ISO date, `YYYY-MM-DD`)
-   and `version` (the version string the user ran — whatever was
-   visible in their Home Assistant install, e.g. `3.14.0-beta.1`).
-   Both appear before `config_entry` in the output file for diff
-   readability.
-4. Preserve everything else verbatim — no rounding, no field drops, no
-   reordering within preserved sections.
-5. Write to `test_data/modem.verified.json` (or the matching
-   `modem-{variant}.verified.json` if the user confirmed a variant).
-6. Flip `modem.yaml` `status` from `awaiting_verification` to
-   `confirmed`.
-7. Run the catalog test suite (`pytest packages/cable_modem_monitor_catalog`)
-   to confirm the artifact parses and schema checks pass.
-8. Stage and commit; remove the `needs-testing` issue label.
-
-This procedure is currently manual. Automation is tracked in the beta
-backlog.
+download, follow
+[MODEM_INTAKE_WORKFLOW.md § Confirmation Phase](../../cable_modem_monitor_catalog_tools/docs/MODEM_INTAKE_WORKFLOW.md#confirmation-phase)
+(Steps 13–16).
 
 ---
 

@@ -11,7 +11,7 @@ in order. Do not skip ahead.
 
 Key requirements that are easy to miss:
 
-- Strip exactly the keys listed in Step 13 — no more, no fewer.
+- Strip exactly the keys listed in Step 14 — no more, no fewer.
 - Channel arrays use compact rendering: one JSON object per line, no
   internal line breaks. All other objects use standard 2-space indent.
 - Status flips to `confirmed`, not `verified` or any other value.

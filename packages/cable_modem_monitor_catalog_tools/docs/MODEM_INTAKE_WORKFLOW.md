@@ -651,15 +651,14 @@ section, with integration-side noise stripped and provenance metadata
 prepended. It is **not** a curated subset — keep all modem-side data
 verbatim so future schema work can diff against real hardware output.
 
-Strip these top-level keys from `data`:
+Drop the HA wrapper (`home_assistant`, `custom_components`,
+`integration_manifest`, `setup_times`, `issues`) and keep only `data`.
+Strip these keys from `data`:
 
-- `home_assistant`
-- `custom_components`
-- `integration_manifest`
-- `setup_times`
 - `_solentlabs`
 - `_review_before_sharing`
 - `recent_logs`
+- `last_error`
 
 Prepend at the top of the resulting object:
 
