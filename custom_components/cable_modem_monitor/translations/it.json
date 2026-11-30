@@ -176,10 +176,98 @@
       "custom_attempt_failed": "La prova non è riuscita. Apri il registro di Home Assistant e cerca \"custom config report\": mostra ogni passaggio e la risposta del modem. Qui un accesso fallito può dipendere dalla configurazione modificata, non solo da nome utente o password.",
       "custom_yaml_invalid": "La configurazione del modem non è YAML valido o non corrisponde al formato di modem.yaml. I dettagli sono nel rapporto di configurazione personalizzata nel registro di Home Assistant.",
       "scan_interval_out_of_range": "Inserisci 00:00:00 per disattivare l'interrogazione, oppure un tempo da 30 secondi a 24 ore.",
-      "health_check_interval_out_of_range": "Inserisci 00:00:00 per disattivare i controlli di stato, oppure un tempo da 10 secondi a 24 ore."
+      "health_check_interval_out_of_range": "Inserisci 00:00:00 per disattivare le verifiche dello stato, oppure un tempo da 10 secondi a 24 ore."
     },
     "abort": {
       "unknown_model": "Il modem configurato non è presente nel catalogo."
+    }
+  },
+  "services": {
+    "generate_dashboard_card": {
+      "name": "Genera scheda della dashboard",
+      "description": "Genera lo YAML di una scheda Cable Modem Monitor. Premi \"Esegui azione\", scorri fino a \"Risposta\" sotto il modulo, copia le righe dopo yaml: |- e incollale in una dashboard con \"Aggiungi scheda\" > \"Per scheda\" > \"Manuale\".",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivo",
+          "description": "Il modem per cui generare la scheda. Predefinito: il primo modem configurato."
+        },
+        "include_status_card": {
+          "name": "Scheda di stato",
+          "description": "Stato del modem, tempo di attività, numero di canali e pulsante di riavvio."
+        },
+        "include_downstream_power": {
+          "name": "Grafico della potenza in downstream",
+          "description": "Livelli di potenza di tutti i canali in downstream."
+        },
+        "include_downstream_snr": {
+          "name": "Grafico SNR in downstream",
+          "description": "Rapporto segnale/rumore di tutti i canali in downstream."
+        },
+        "include_downstream_frequency": {
+          "name": "Grafico della frequenza in downstream",
+          "description": "Frequenza di tutti i canali in downstream."
+        },
+        "include_upstream_power": {
+          "name": "Grafico della potenza in upstream",
+          "description": "Livelli di potenza di tutti i canali in upstream."
+        },
+        "include_upstream_frequency": {
+          "name": "Grafico della frequenza in upstream",
+          "description": "Frequenza di tutti i canali in upstream."
+        },
+        "include_errors": {
+          "name": "Grafici degli errori",
+          "description": "Conteggi degli errori corretti e non corretti (vista di 7 giorni)."
+        },
+        "include_error_rates": {
+          "name": "Grafici del tasso di errore",
+          "description": "Aggiunge grafici del tasso di errore al minuto (errori/min, vista di 7 giorni). Disattivato per impostazione predefinita. I tassi variano da un polling all'altro."
+        },
+        "include_latency": {
+          "name": "Grafico della latenza",
+          "description": "Tempi di risposta di ping, TCP e HTTP (vista di 6 ore)."
+        },
+        "graph_hours": {
+          "name": "Cronologia dei grafici (ore)",
+          "description": "Ore di cronologia per i grafici di potenza e SNR (errori e latenza usano periodi fissi)."
+        },
+        "short_titles": {
+          "name": "Usa titoli brevi",
+          "description": "Breve: 'DS Power (dBmV)' contro lungo: 'Downstream Power Levels (dBmV)'."
+        }
+      }
+    },
+    "request_refresh": {
+      "name": "Richiedi aggiornamento",
+      "description": "Avvia subito un polling dei dati del modem, saltando l'attesa dopo un errore di connessione. Da usare nelle automazioni per aggiornare i dati del modem su richiesta."
+    },
+    "request_health_check": {
+      "name": "Richiedi verifica stato",
+      "description": "Avvia subito una verifica dello stato (test ICMP, TCP e HTTP). Funziona solo se la verifica dello stato è attiva per il modem."
+    },
+    "convert_channel_identity": {
+      "name": "Converti la denominazione dei canali",
+      "description": "Rinomina le statistiche del recorder secondo la denominazione dei canali attuale, dopo aver riaggiunto l'integrazione con l'altra denominazione. Il modem deve essere online.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivo",
+          "description": "Il modem da convertire. Predefinito: il primo modem configurato."
+        }
+      }
+    },
+    "orphaned_statistics": {
+      "name": "Statistiche orfane",
+      "description": "Trova le statistiche del recorder sotto il prefisso di questo modem che non appartengono a nessuna entità, lasciate da un cambio di denominazione dei canali, da una riassegnazione dei canali (modalità ID) o da un cambio di prefisso. Senza execute restituisce un'anteprima. Con execute: true cancella le loro statistiche a lungo termine; la cronologia degli stati registrata viene eliminata dal recorder stesso. La cancellazione è definitiva.",
+      "fields": {
+        "device_id": {
+          "name": "Dispositivo",
+          "description": "Il modem da esaminare. Predefinito: il primo modem configurato."
+        },
+        "execute": {
+          "name": "Esegui",
+          "description": "Imposta su true per cancellare subito le statistiche a lungo termine di ogni ID orfano. Il valore predefinito è false (solo anteprima). La cancellazione è definitiva e non può essere annullata."
+        }
+      }
     }
   },
   "issues": {

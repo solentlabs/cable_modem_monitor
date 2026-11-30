@@ -5,10 +5,10 @@ HA custom components require strings.json (source of truth) and
 translations/*.json (runtime). If they drift apart, labels show as raw
 key names in the UI.
 
-Translated scope covers the config and options flows, their selectors,
-exception messages an action or setup raises, and repair issues. Everything else
-relies on Home Assistant's per-key fallback to English. See
-docs/TRANSLATION_GUIDE.md for why.
+Translated scope is _TRANSLATED_SCOPE: config and options flows, their
+selectors, exception messages, repair issues and services (actions). A
+section outside it stays in English only and relies on Home Assistant's
+per-key fallback. See docs/TRANSLATION_GUIDE.md for why.
 
 Checks:
 - translations/en.json must be an exact copy of strings.json
@@ -52,9 +52,9 @@ _STRINGS = _COMPONENT_DIR / "strings.json"
 _TRANSLATIONS_DIR = _COMPONENT_DIR / "translations"
 _SNAPSHOT = Path(__file__).resolve().parent / "translations-source.json"
 
-# Sections carried by every language file. strings.json and en.json hold
-# more than this; other languages deliberately do not.
-_TRANSLATED_SCOPE = ("config", "options", "selector", "exceptions", "issues")
+# Sections every language file carries. A section outside this stays in
+# strings.json and en.json only.
+_TRANSLATED_SCOPE = ("config", "options", "selector", "exceptions", "issues", "services")
 
 # English values that may legitimately appear untranslated in any
 # language: the product name, and loanwords that are spelled the same

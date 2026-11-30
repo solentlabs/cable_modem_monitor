@@ -182,6 +182,94 @@
       "unknown_model": "在目录中未找到已配置的调制解调器。"
     }
   },
+  "services": {
+    "generate_dashboard_card": {
+      "name": "生成仪表板卡片",
+      "description": "为一个 Cable Modem Monitor 卡片生成 YAML。按“执行动作”，滚动到表单下方的“响应”，复制 yaml: |- 之后的各行，然后在仪表板上通过“添加卡片”>“按卡片”>“手动”粘贴。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "为哪个调制解调器生成卡片。默认为第一个已配置的调制解调器。"
+        },
+        "include_status_card": {
+          "name": "状态卡片",
+          "description": "调制解调器状态、运行时间、信道数量和重启按钮。"
+        },
+        "include_downstream_power": {
+          "name": "下行功率图",
+          "description": "所有下行信道的功率电平。"
+        },
+        "include_downstream_snr": {
+          "name": "下行 SNR 图",
+          "description": "所有下行信道的信噪比。"
+        },
+        "include_downstream_frequency": {
+          "name": "下行频率图",
+          "description": "所有下行信道的频率。"
+        },
+        "include_upstream_power": {
+          "name": "上行功率图",
+          "description": "所有上行信道的功率电平。"
+        },
+        "include_upstream_frequency": {
+          "name": "上行频率图",
+          "description": "所有上行信道的频率。"
+        },
+        "include_errors": {
+          "name": "错误图",
+          "description": "已纠正和未纠正的错误计数（7 天视图）。"
+        },
+        "include_error_rates": {
+          "name": "错误率图",
+          "description": "添加每分钟错误率图（错误/分钟，7 天视图）。默认关闭。错误率在每次轮询之间会有波动。"
+        },
+        "include_latency": {
+          "name": "延迟图",
+          "description": "Ping、TCP 和 HTTP 响应时间（6 小时视图）。"
+        },
+        "graph_hours": {
+          "name": "图表历史（小时）",
+          "description": "功率和 SNR 图的历史小时数（错误和延迟使用固定时间范围）。"
+        },
+        "short_titles": {
+          "name": "使用简短标题",
+          "description": "简短：'DS Power (dBmV)'，完整：'Downstream Power Levels (dBmV)'。"
+        }
+      }
+    },
+    "request_refresh": {
+      "name": "请求刷新",
+      "description": "立即触发一次调制解调器数据轮询，跳过连接失败后的等待时间。可在自动化中按需刷新调制解调器数据。"
+    },
+    "request_health_check": {
+      "name": "请求健康检查",
+      "description": "立即触发一次健康检查（ICMP、TCP 和 HTTP 探测）。仅在调制解调器启用了健康检查时有效。"
+    },
+    "convert_channel_identity": {
+      "name": "转换信道命名",
+      "description": "在以另一种信道命名重新添加集成后，按当前信道命名重命名 recorder 统计数据。调制解调器必须在线。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "要转换的调制解调器。默认为第一个已配置的调制解调器。"
+        }
+      }
+    },
+    "orphaned_statistics": {
+      "name": "孤立统计数据",
+      "description": "查找此调制解调器前缀下不属于任何实体的 recorder 统计数据，它们因信道命名切换、信道重新绑定（ID 模式）或前缀更改而遗留。不带 execute 时返回预览。使用 execute: true 时清除其长期统计数据；已记录的状态历史由 recorder 自行清理。清除是永久性的。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "要检查的调制解调器。默认为第一个已配置的调制解调器。"
+        },
+        "execute": {
+          "name": "执行",
+          "description": "设为 true 可立即清除每个孤立 ID 的长期统计数据。默认为 false（仅预览）。清除是永久性的，无法撤消。"
+        }
+      }
+    }
+  },
   "issues": {
     "custom_config_catalog_changed": {
       "title": "{title} 的项目配置已更改",

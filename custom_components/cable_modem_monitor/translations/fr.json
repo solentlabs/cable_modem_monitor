@@ -182,6 +182,94 @@
       "unknown_model": "Le modem configuré est introuvable dans le catalogue."
     }
   },
+  "services": {
+    "generate_dashboard_card": {
+      "name": "Générer une carte de tableau de bord",
+      "description": "Génère le YAML d'une carte Cable Modem Monitor. Appuyez sur « Effectuer une action », faites défiler jusqu'à « Réponse » sous le formulaire, copiez les lignes après yaml: |- et collez-les sur un tableau de bord via « Ajouter une carte » > « Par carte » > « Manuel ».",
+      "fields": {
+        "device_id": {
+          "name": "Appareil",
+          "description": "Le modem pour lequel générer la carte. Par défaut, le premier modem configuré."
+        },
+        "include_status_card": {
+          "name": "Carte d'état",
+          "description": "État du modem, temps de fonctionnement, nombre de canaux et bouton de redémarrage."
+        },
+        "include_downstream_power": {
+          "name": "Graphique de puissance descendante",
+          "description": "Niveaux de puissance de tous les canaux descendants."
+        },
+        "include_downstream_snr": {
+          "name": "Graphique SNR descendant",
+          "description": "Rapport signal/bruit de tous les canaux descendants."
+        },
+        "include_downstream_frequency": {
+          "name": "Graphique de fréquence descendante",
+          "description": "Fréquence de tous les canaux descendants."
+        },
+        "include_upstream_power": {
+          "name": "Graphique de puissance montante",
+          "description": "Niveaux de puissance de tous les canaux montants."
+        },
+        "include_upstream_frequency": {
+          "name": "Graphique de fréquence montante",
+          "description": "Fréquence de tous les canaux montants."
+        },
+        "include_errors": {
+          "name": "Graphiques d'erreurs",
+          "description": "Nombre d'erreurs corrigées et non corrigées (vue sur 7 jours)."
+        },
+        "include_error_rates": {
+          "name": "Graphiques de taux d'erreurs",
+          "description": "Ajoute des graphiques du taux d'erreurs par minute (erreurs/min, vue sur 7 jours). Désactivé par défaut. Les taux varient d'une interrogation à l'autre."
+        },
+        "include_latency": {
+          "name": "Graphique de latence",
+          "description": "Temps de réponse ping, TCP et HTTP (vue sur 6 heures)."
+        },
+        "graph_hours": {
+          "name": "Historique des graphiques (heures)",
+          "description": "Heures d'historique des graphiques de puissance et de SNR (les erreurs et la latence utilisent des périodes fixes)."
+        },
+        "short_titles": {
+          "name": "Utiliser des titres courts",
+          "description": "Court : 'DS Power (dBmV)' contre long : 'Downstream Power Levels (dBmV)'."
+        }
+      }
+    },
+    "request_refresh": {
+      "name": "Demander une actualisation",
+      "description": "Déclenche immédiatement une interrogation des données du modem, sans attendre le délai qui suit une erreur de connexion. À utiliser dans les automatisations pour actualiser les données du modem à la demande."
+    },
+    "request_health_check": {
+      "name": "Demander une vérification de l'état",
+      "description": "Déclenche immédiatement une vérification de l'état (tests ICMP, TCP et HTTP). Ne fonctionne que si la vérification de l'état est activée pour le modem."
+    },
+    "convert_channel_identity": {
+      "name": "Convertir le nommage des canaux",
+      "description": "Renomme les statistiques du recorder selon le nommage des canaux actuel, après avoir rajouté l'intégration avec l'autre nommage. Le modem doit être en ligne.",
+      "fields": {
+        "device_id": {
+          "name": "Appareil",
+          "description": "Le modem à convertir. Par défaut, le premier modem configuré."
+        }
+      }
+    },
+    "orphaned_statistics": {
+      "name": "Statistiques orphelines",
+      "description": "Trouve les statistiques du recorder sous le préfixe de ce modem qui n'appartiennent à aucune entité, laissées par un changement de nommage des canaux, une réaffectation des canaux (mode ID) ou un changement de préfixe. Sans execute, renvoie un aperçu. Avec execute: true, efface leurs statistiques à long terme ; l'historique d'état enregistré est purgé par le recorder lui-même. L'effacement est définitif.",
+      "fields": {
+        "device_id": {
+          "name": "Appareil",
+          "description": "Le modem à inspecter. Par défaut, le premier modem configuré."
+        },
+        "execute": {
+          "name": "Exécuter",
+          "description": "Mettez à true pour effacer immédiatement les statistiques à long terme de chaque ID orphelin. La valeur par défaut est false (aperçu seulement). L'effacement est définitif et irréversible."
+        }
+      }
+    }
+  },
   "issues": {
     "custom_config_catalog_changed": {
       "title": "Configuration du projet modifiée pour {title}",

@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when Auto-detect finds no modem lists what answered in a translated
   table and names Auto-detect as its dropdown does. Protocol names such
   as HNAP and URL Token stay as they are.
+- **Actions are translated.** Generate Dashboard Card, Request Refresh
+  and the integration's other actions show their names, descriptions
+  and fields in every supported language. Where a description names a
+  Home Assistant button or menu, it uses that language's Home Assistant
+  label.
 - **Translation checks for contributors.** The translation check fails
   when a translation's placeholders differ from the English, or when
   English text changes without its translations. Tests reject a setup

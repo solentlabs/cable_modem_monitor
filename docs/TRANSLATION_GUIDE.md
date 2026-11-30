@@ -90,13 +90,15 @@ The translated sections are:
 - **Selector options**: fixed choices in setup dropdowns and radio lists
 - **Exception messages**: errors an action or setup raises
 - **Repair issues**: the issue and its fix flow
+- **Services (actions)**: names, descriptions and fields in the action
+  editor
 
 ### Translated Scope
 
 The goal is every user-facing surface except entity names and icons.
-Two surfaces are outside the translated scope today: **service
-(action) names and descriptions**, and **persistent notifications**,
-whose text is built in Python rather than kept in `strings.json`.
+One surface is outside the translated scope today: **persistent
+notifications**, whose text is built in Python rather than kept in
+`strings.json`.
 
 Entity names stay English because in 8 of our 11 other languages, those
 in `NATIVE_ENTITY_IDS` (`homeassistant/generated/languages.py`), Home
@@ -110,8 +112,9 @@ Entity icons follow from this. Home Assistant's `icons.json` keys
 entity icons by translation key, and untranslated entities have none,
 so icons are set in Python with `_attr_icon`.
 
-`strings.json` and `translations/en.json` carry every section,
-including services. Only the other language files are scope-limited.
+Every section of `strings.json` is translated. A new section stays in
+the English files only until it joins `_TRANSLATED_SCOPE` in the
+checker.
 
 ## For Translators
 
@@ -182,6 +185,9 @@ only visible by reading the diff.
 
 - Use formal but approachable tone
 - Match Home Assistant's existing terminology for your language
+- When a string names a Home Assistant button or menu, quote that
+  language's Home Assistant label exactly. Card titles the integration
+  generates stay in English, as the card shows them
 - Keep error messages helpful and actionable
 - Preserve placeholders like `{manufacturer}`, `{variant}` and `{error}`,
   spelled exactly; the checker fails on any difference
@@ -199,10 +205,9 @@ translating them.
 
 1. Add the string to `strings.json`
 2. Copy `strings.json` over `translations/en.json` — they must match exactly
-3. If the string is **in scope** (config flow, options flow, selector
-   option, exception message or repair issue), translate it in all other
-   language files. Keep out-of-scope strings, such as services, in the
-   English files only
+3. If its section is in the checker's `_TRANSLATED_SCOPE`, translate it
+   in all other language files; otherwise keep it in the English files
+   only
 4. Run `python3 scripts/dev/check-translations-sync.py`. It lists every
    in-scope English string added, changed or removed since the languages
    were last translated, with the old and new text
@@ -269,8 +274,7 @@ language, so these labels follow the server's language.
 1. Copy `en.json` to a file named with the language's Home Assistant
    code (see [File Structure](#file-structure)), such as `pt-BR.json` or
    `zh-Hans.json`
-2. Remove the sections outside the translated scope — keep `config`,
-   `options`, `selector`, `exceptions` and `issues`
+2. Remove any section not in the checker's `_TRANSLATED_SCOPE`
 3. Translate every remaining string, using Home Assistant's own terms
    for that language
 4. Add the language to `_MIN_DIACRITIC_DENSITY` in the checker, at about

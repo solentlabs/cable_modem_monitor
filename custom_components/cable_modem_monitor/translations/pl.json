@@ -176,10 +176,98 @@
       "custom_attempt_failed": "Test się nie powiódł. Otwórz dziennik Home Assistant i wyszukaj \"custom config report\": pokazuje każdy krok i odpowiedź modemu. Tutaj błąd logowania może wynikać z edytowanej konfiguracji, a nie tylko z nazwy użytkownika lub hasła.",
       "custom_yaml_invalid": "Konfiguracja modemu nie jest poprawnym YAML lub nie pasuje do formatu modem.yaml. Szczegóły są w raporcie własnej konfiguracji w dzienniku Home Assistant.",
       "scan_interval_out_of_range": "Wpisz 00:00:00, aby wyłączyć odpytywanie, lub czas od 30 sekund do 24 godzin.",
-      "health_check_interval_out_of_range": "Wpisz 00:00:00, aby wyłączyć kontrole stanu, lub czas od 10 sekund do 24 godzin."
+      "health_check_interval_out_of_range": "Wpisz 00:00:00, aby wyłączyć sprawdzanie dostępności, lub czas od 10 sekund do 24 godzin."
     },
     "abort": {
       "unknown_model": "Skonfigurowany modem nie został znaleziony w katalogu."
+    }
+  },
+  "services": {
+    "generate_dashboard_card": {
+      "name": "Wygeneruj kartę pulpitu",
+      "description": "Generuje YAML jednej karty Cable Modem Monitor. Naciśnij „Wykonaj akcję”, przewiń pod formularzem do sekcji „Odpowiedź”, skopiuj wiersze po yaml: |- i wklej je na pulpicie przez „Dodaj kartę” > „Według karty” > „Edytor konfiguracji YAML”.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Dla którego modemu wygenerować kartę. Domyślnie pierwszy skonfigurowany modem."
+        },
+        "include_status_card": {
+          "name": "Karta stanu",
+          "description": "Stan modemu, czas pracy, liczba kanałów i przycisk restartu."
+        },
+        "include_downstream_power": {
+          "name": "Wykres mocy w kierunku downstream",
+          "description": "Poziomy mocy wszystkich kanałów downstream."
+        },
+        "include_downstream_snr": {
+          "name": "Wykres SNR w kierunku downstream",
+          "description": "Stosunek sygnału do szumu wszystkich kanałów downstream."
+        },
+        "include_downstream_frequency": {
+          "name": "Wykres częstotliwości w kierunku downstream",
+          "description": "Częstotliwość wszystkich kanałów downstream."
+        },
+        "include_upstream_power": {
+          "name": "Wykres mocy w kierunku upstream",
+          "description": "Poziomy mocy wszystkich kanałów upstream."
+        },
+        "include_upstream_frequency": {
+          "name": "Wykres częstotliwości w kierunku upstream",
+          "description": "Częstotliwość wszystkich kanałów upstream."
+        },
+        "include_errors": {
+          "name": "Wykresy błędów",
+          "description": "Liczby błędów skorygowanych i nieskorygowanych (widok 7 dni)."
+        },
+        "include_error_rates": {
+          "name": "Wykresy częstości błędów",
+          "description": "Dodaje wykresy liczby błędów na minutę (błędy/min, widok 7 dni). Domyślnie wyłączone. Wartości wahają się między kolejnymi odpytaniami."
+        },
+        "include_latency": {
+          "name": "Wykres opóźnień",
+          "description": "Czasy odpowiedzi ping, TCP i HTTP (widok 6 godzin)."
+        },
+        "graph_hours": {
+          "name": "Historia wykresów (godziny)",
+          "description": "Liczba godzin historii dla wykresów mocy i SNR (błędy i opóźnienia mają stałe zakresy czasu)."
+        },
+        "short_titles": {
+          "name": "Używaj krótkich tytułów",
+          "description": "Krótki: 'DS Power (dBmV)', długi: 'Downstream Power Levels (dBmV)'."
+        }
+      }
+    },
+    "request_refresh": {
+      "name": "Zażądaj odświeżenia",
+      "description": "Od razu odpytuje modem o dane, pomijając przerwę po błędach połączenia. Używaj w automatyzacjach, aby odświeżać dane modemu na żądanie."
+    },
+    "request_health_check": {
+      "name": "Zażądaj sprawdzenia dostępności",
+      "description": "Od razu uruchamia sprawdzenie dostępności (testy ICMP, TCP i HTTP). Działa tylko wtedy, gdy sprawdzanie dostępności jest włączone dla modemu."
+    },
+    "convert_channel_identity": {
+      "name": "Przekonwertuj nazewnictwo kanałów",
+      "description": "Zmienia nazwy statystyk recordera zgodnie z obecnym nazewnictwem kanałów po ponownym dodaniu integracji z drugim nazewnictwem. Modem musi być online.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Który modem przekonwertować. Domyślnie pierwszy skonfigurowany modem."
+        }
+      }
+    },
+    "orphaned_statistics": {
+      "name": "Osierocone statystyki",
+      "description": "Wyszukuje statystyki recordera z prefiksem tego modemu, które nie należą do żadnej encji, pozostawione po zmianie nazewnictwa kanałów, ponownym przypisaniu kanałów (tryb ID) lub zmianie prefiksu. Bez execute zwraca podgląd. Z execute: true usuwa ich statystyki długoterminowe; zapisaną historię stanów czyści sam recorder. Usunięcie jest trwałe.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Który modem sprawdzić. Domyślnie pierwszy skonfigurowany modem."
+        },
+        "execute": {
+          "name": "Wykonaj",
+          "description": "Ustaw na true, aby od razu usunąć statystyki długoterminowe każdego osieroconego ID. Domyślnie false (tylko podgląd). Usunięcie jest trwałe i nie można go cofnąć."
+        }
+      }
     }
   },
   "issues": {

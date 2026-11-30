@@ -63,7 +63,7 @@ SCOPE = [
     pytest.param("options.step.init.data",  True,  id="options-in-scope"),
     pytest.param("selector.confirm.options.yes", True, id="selector-in-scope"),
     pytest.param("issues.catalog_changed.title", True, id="issues-in-scope"),
-    pytest.param("services.restart.name",   False, id="services-out-of-scope"),
+    pytest.param("services.restart.name",   True,  id="services-in-scope"),
     pytest.param("entity.sensor.name",      False, id="entity-out-of-scope"),
 ]
 # fmt: on
@@ -99,7 +99,7 @@ def test_diverged_en_is_reported() -> None:
 
 
 def test_complete_language_file_passes() -> None:
-    keys = _mod._extract_keys({"config": {"step": {"title": "T"}}, "services": {"restart": {"name": "R"}}})
+    keys = _mod._extract_keys({"config": {"step": {"title": "T"}}, "entity": {"sensor": {"status": {"name": "R"}}}})
     assert _mod._check_scope(keys, {"config": {"step": {"title": "Titre"}}}, "fr.json") == []
 
 
@@ -118,9 +118,9 @@ def test_leftover_in_scope_keys_are_reported() -> None:
 
 
 def test_out_of_scope_keys_are_reported() -> None:
-    """A language file carrying services/ defeats HA's per-key fallback."""
+    """A language file carrying entity/ defeats HA's per-key fallback."""
     keys = _mod._extract_keys({"config": {"step": {"title": "T"}}})
-    trans = {"config": {"step": {"title": "Titre"}}, "services": {"restart": {"name": "Redémarrer"}}}
+    trans = {"config": {"step": {"title": "Titre"}}, "entity": {"sensor": {"status": {"name": "Redémarrer"}}}}
     errors = _mod._check_scope(keys, trans, "fr.json")
     assert any("outside the translated scope" in e for e in errors)
 
@@ -153,8 +153,8 @@ def test_allowlist_does_not_swallow_other_identical_values() -> None:
 
 def test_out_of_scope_identical_values_are_ignored() -> None:
     """Sections outside the translated scope stay English, so matching English is correct there."""
-    en = {"services.restart.name": "Restart"}
-    assert _mod._check_translated(en, {"services": {"restart": {"name": "Restart"}}}, "fr.json") == []
+    en = {"entity.sensor.status.name": "Restart"}
+    assert _mod._check_translated(en, {"entity": {"sensor": {"status": {"name": "Restart"}}}}, "fr.json") == []
 
 
 # ---------------------------------------------------------------------------
@@ -186,8 +186,8 @@ def test_check_placeholders(english: str, translated: str, passes: bool) -> None
 
 def test_out_of_scope_placeholders_are_ignored() -> None:
     """Out-of-scope keys are not in language files, so they are not compared."""
-    en = {"services.restart.name": "Restart {host}"}
-    assert _mod._check_placeholders(en, {"services": {"restart": {"name": "Redémarrer"}}}, "fr.json") == []
+    en = {"entity.sensor.status.name": "Restart {host}"}
+    assert _mod._check_placeholders(en, {"entity": {"sensor": {"status": {"name": "Redémarrer"}}}}, "fr.json") == []
 
 
 # ---------------------------------------------------------------------------
@@ -229,7 +229,7 @@ def test_missing_snapshot_is_reported() -> None:
 
 def test_english_in_scope_excludes_untranslated_sections() -> None:
     """English outside the translated scope is not snapshotted, so editing it asks for no translations."""
-    en = {"config.step.title": "Set up", "services.restart.name": "Restart"}
+    en = {"config.step.title": "Set up", "entity.sensor.status.name": "Restart"}
     assert _mod._english_in_scope(en) == {"config.step.title": "Set up"}
 
 
@@ -259,18 +259,18 @@ def test_locale_without_a_floor_is_skipped() -> None:
 
 def test_empty_in_scope_text_is_not_a_density_failure() -> None:
     """No in-scope strings means no denominator, not a zero-density fail."""
-    assert _mod._check_diacritics({"services": {"a": {"name": "x"}}}, "fr", "fr.json") == []
+    assert _mod._check_diacritics({"entity": {"a": {"name": "x"}}}, "fr", "fr.json") == []
 
 
 def test_out_of_scope_text_does_not_prop_up_density() -> None:
     """Accents outside the translated scope must not mask a de-accented body.
 
     Counting them would let a stripped config/ section hide behind an
-    accented services/ section.
+    accented entity/ section.
     """
     mixed = {
         "config": {"step": {"title": "Verifiez l'adresse et reessayez plus tard"}},
-        "services": {"restart": {"name": "Redémarrer immédiatement ééééééééé"}},
+        "entity": {"sensor": {"status": {"name": "Redémarrer immédiatement ééééééééé"}}},
     }
     assert _mod._check_diacritics(mixed, "fr", "fr.json") != []
 
@@ -307,7 +307,7 @@ def gate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
 
 _STRINGS_FIXTURE = {
     "config": {"step": {"user": {"title": "Set up", "description": "Enter the address"}}},
-    "services": {"restart": {"name": "Restart"}},
+    "entity": {"sensor": {"status": {"name": "Restart"}}},
 }
 _FR_GOOD = {"config": {"step": {"user": {"title": "Configurer", "description": "Saisissez l'adresse à utiliser"}}}}
 
@@ -337,7 +337,7 @@ def test_gate_fails_on_a_changed_placeholder(gate, capsys: pytest.CaptureFixture
 
 _STRINGS_EDITED = {
     "config": {"step": {"user": {"title": "Set up", "description": "Enter the modem address"}}},
-    "services": {"restart": {"name": "Restart"}},
+    "entity": {"sensor": {"status": {"name": "Restart"}}},
 }
 _OLD_ENGLISH = {"config.step.user.title": "Set up", "config.step.user.description": "Enter the address"}
 
@@ -354,7 +354,7 @@ def test_refresh_records_english_when_everything_else_passes(gate, tmp_path: Pat
     )
     recorded = json.loads((tmp_path / "translations-source.json").read_text(encoding="utf-8"))
     assert recorded["config.step.user.description"] == "Enter the modem address"
-    assert "services.restart.name" not in recorded
+    assert "entity.sensor.status.name" not in recorded
 
 
 def test_refresh_refuses_while_another_check_fails(gate, tmp_path: Path) -> None:

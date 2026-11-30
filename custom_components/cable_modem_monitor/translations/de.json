@@ -182,6 +182,94 @@
       "unknown_model": "Konfiguriertes Modem nicht im Katalog gefunden."
     }
   },
+  "services": {
+    "generate_dashboard_card": {
+      "name": "Dashboard-Karte erstellen",
+      "description": "Erstellt das YAML für eine Cable Modem Monitor-Karte. Drücke „Aktion ausführen“, scrolle unter dem Formular zu „Antwort“, kopiere die Zeilen nach yaml: |- und füge sie auf einem Dashboard unter „Karte hinzufügen“ > „Nach Karte“ > „Manuell“ ein.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Für welches Modem die Karte erstellt wird. Standard ist das erste eingerichtete Modem."
+        },
+        "include_status_card": {
+          "name": "Statuskarte",
+          "description": "Modemstatus, Betriebszeit, Kanalanzahl und Neustart-Button."
+        },
+        "include_downstream_power": {
+          "name": "Downstream-Leistungsdiagramm",
+          "description": "Leistungspegel aller Downstream-Kanäle."
+        },
+        "include_downstream_snr": {
+          "name": "Downstream-SNR-Diagramm",
+          "description": "Signal-Rausch-Verhältnis aller Downstream-Kanäle."
+        },
+        "include_downstream_frequency": {
+          "name": "Downstream-Frequenzdiagramm",
+          "description": "Frequenz aller Downstream-Kanäle."
+        },
+        "include_upstream_power": {
+          "name": "Upstream-Leistungsdiagramm",
+          "description": "Leistungspegel aller Upstream-Kanäle."
+        },
+        "include_upstream_frequency": {
+          "name": "Upstream-Frequenzdiagramm",
+          "description": "Frequenz aller Upstream-Kanäle."
+        },
+        "include_errors": {
+          "name": "Fehlerdiagramme",
+          "description": "Anzahl korrigierter und nicht korrigierter Fehler (7-Tage-Ansicht)."
+        },
+        "include_error_rates": {
+          "name": "Fehlerratendiagramme",
+          "description": "Fügt Diagramme der Fehlerrate pro Minute hinzu (Fehler/min, 7-Tage-Ansicht). Standardmäßig aus. Die Raten schwanken von Abfrage zu Abfrage."
+        },
+        "include_latency": {
+          "name": "Latenzdiagramm",
+          "description": "Antwortzeiten von Ping, TCP und HTTP (6-Stunden-Ansicht)."
+        },
+        "graph_hours": {
+          "name": "Diagrammverlauf (Stunden)",
+          "description": "Stunden Verlauf für die Leistungs- und SNR-Diagramme (Fehler und Latenz verwenden feste Zeiträume)."
+        },
+        "short_titles": {
+          "name": "Kurze Titel verwenden",
+          "description": "Kurz: 'DS Power (dBmV)' statt lang: 'Downstream Power Levels (dBmV)'."
+        }
+      }
+    },
+    "request_refresh": {
+      "name": "Aktualisierung anfordern",
+      "description": "Löst sofort eine Abfrage der Modemdaten aus und überspringt eine Wartezeit nach Verbindungsfehlern. In Automatisierungen nutzen, um Modemdaten bei Bedarf zu aktualisieren."
+    },
+    "request_health_check": {
+      "name": "Erreichbarkeitsprüfung anfordern",
+      "description": "Löst sofort eine Erreichbarkeitsprüfung aus (ICMP-, TCP- und HTTP-Tests). Funktioniert nur, wenn die Erreichbarkeitsprüfung für das Modem aktiviert ist."
+    },
+    "convert_channel_identity": {
+      "name": "Kanalbenennung umstellen",
+      "description": "Benennt Recorder-Statistiken passend zur aktuellen Kanalbenennung um, nachdem die Integration in der anderen Kanalbenennung neu hinzugefügt wurde. Das Modem muss online sein.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Welches Modem umgestellt wird. Standard ist das erste eingerichtete Modem."
+        }
+      }
+    },
+    "orphaned_statistics": {
+      "name": "Verwaiste Statistiken",
+      "description": "Findet Recorder-Statistiken unter dem Präfix dieses Modems, die keiner Entität gehören – zurückgelassen durch einen Wechsel der Kanalbenennung, eine Neuzuordnung der Kanäle (ID-Modus) oder eine Präfixänderung. Ohne execute wird eine Vorschau zurückgegeben. Mit execute: true werden ihre Langzeitstatistiken gelöscht; den aufgezeichneten Zustandsverlauf bereinigt der Recorder selbst. Das Löschen ist endgültig.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Welches Modem geprüft wird. Standard ist das erste eingerichtete Modem."
+        },
+        "execute": {
+          "name": "Ausführen",
+          "description": "Auf true setzen, um die Langzeitstatistiken jeder verwaisten ID sofort zu löschen. Standard ist false (nur Vorschau). Das Löschen ist endgültig und kann nicht rückgängig gemacht werden."
+        }
+      }
+    }
+  },
   "issues": {
     "custom_config_catalog_changed": {
       "title": "Projektkonfiguration für {title} geändert",
