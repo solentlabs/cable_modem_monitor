@@ -17,6 +17,9 @@ Checks:
 - Other languages must not hold a value identical to English, which is
   the signature of a key added to satisfy this hook and never actually
   translated. Genuinely identical strings go in _ALLOW_IDENTICAL.
+- Other languages must keep the English string's placeholders. Home
+  Assistant drops a translation whose placeholders differ and shows
+  English instead, without telling the user.
 
 Exit codes:
 - 0: All files in sync
@@ -31,6 +34,7 @@ gate that wrongly passes generates no signal to correct it.
 from __future__ import annotations
 
 import json
+import string
 import sys
 from pathlib import Path
 from typing import Any
@@ -166,6 +170,32 @@ def _check_translated(en_strings: dict[str, str], trans: dict[str, Any], name: s
     ]
 
 
+def _placeholders(value: str) -> set[str] | None:
+    """Placeholder names as Home Assistant parses them; None when unparseable."""
+    # Same parse as homeassistant/helpers/translation.py _validate_placeholders.
+    try:
+        return {field for _, field, _, _ in string.Formatter().parse(value) if field is not None}
+    except ValueError:
+        return None
+
+
+def _check_placeholders(en_strings: dict[str, str], trans: dict[str, Any], name: str) -> list[str]:
+    """Check each in-scope translation keeps the English placeholders."""
+    mismatched = [
+        path
+        for path, value in _extract_strings(trans).items()
+        if _in_scope(path) and path in en_strings and _placeholders(value) != _placeholders(en_strings[path])
+    ]
+    if not mismatched:
+        return []
+    shown = ", ".join(sorted(mismatched)[:3])
+    return [
+        f"  {name}: {len(mismatched)} value(s) whose placeholders differ from English (e.g., {shown})\n"
+        f"    Home Assistant drops these and shows the English string instead.\n"
+        f"    Fix: keep every {{placeholder}} from the English string, spelled exactly"
+    ]
+
+
 def _check_diacritics(trans: dict[str, Any], locale: str, name: str) -> list[str]:
     """Check a language has not been silently de-accented."""
     floor = _MIN_DIACRITIC_DENSITY.get(locale)
@@ -207,6 +237,7 @@ def main() -> int:
             continue
         errors.extend(_check_scope(strings_keys, trans, trans_path.name))
         errors.extend(_check_translated(en_strings, trans, trans_path.name))
+        errors.extend(_check_placeholders(en_strings, trans, trans_path.name))
         errors.extend(_check_diacritics(trans, trans_path.stem, trans_path.name))
 
     if errors:

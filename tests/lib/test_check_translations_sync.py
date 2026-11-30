@@ -2,8 +2,9 @@
 
 strings.json is the source of truth for a HA custom component and
 translations/*.json is what the UI renders. Drift shows users raw key
-names. Three distinct failures are gated: structural drift, values left
-identical to English, and silent de-accenting.
+names. Four distinct failures are gated: structural drift, values left
+identical to English, placeholders that differ from English, and silent
+de-accenting.
 
 That last one is why this script matters most. In cd0376a1, regenerating
 the locale files stripped accents wholesale — French diacritic density
@@ -13,7 +14,7 @@ rather than "is correct". The density floors exist to catch exactly that
 collapse, and until now nothing proved they still fire.
 
 Coverage breakdown per docs/CODE_REVIEW.md § Test File Standards:
-- The five pure checkers — table-driven and behavioural on small dicts.
+- The six pure checkers — table-driven and behavioural on small dicts.
 - ``main`` — behavioural, with the module's path constants pointed at a
   tmp_path tree.
 - Guard cases (_ALLOW_IDENTICAL, out-of-scope keys, unlisted locales)
@@ -147,6 +148,39 @@ def test_out_of_scope_identical_values_are_ignored() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Placeholders — Home Assistant drops a translation whose set differs
+# ---------------------------------------------------------------------------
+
+
+# fmt: off
+PLACEHOLDERS = [
+    pytest.param("Choose a {model}",    "Choisissez un {model}",    True,  id="same-placeholder"),
+    pytest.param("{a} then {b}",        "{b} puis {a}",             True,  id="reordered"),
+    pytest.param("Use {{braces}}",      "Utilisez {{accolades}}",   True,  id="escaped-braces"),
+    pytest.param("Choose a {model}",    "Choisissez un {modele}",   False, id="renamed"),
+    pytest.param("Choose a {model}",    "Choisissez un modèle",     False, id="dropped"),
+    pytest.param("Choose a model",      "Choisissez un {model}",    False, id="added"),
+    pytest.param("Choose a {model}",    "Choisissez un {model",     False, id="unparseable"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(("english", "translated", "passes"), PLACEHOLDERS)
+def test_check_placeholders(english: str, translated: str, passes: bool) -> None:
+    """Same comparison as Home Assistant's _validate_placeholders."""
+    errors = _mod._check_placeholders(
+        {"config.step.title": english}, {"config": {"step": {"title": translated}}}, "fr.json"
+    )
+    assert (errors == []) is passes
+
+
+def test_out_of_scope_placeholders_are_ignored() -> None:
+    """Out-of-scope keys are not in language files, so they are not compared."""
+    en = {"services.restart.name": "Restart {host}"}
+    assert _mod._check_placeholders(en, {"services": {"restart": {"name": "Redémarrer"}}}, "fr.json") == []
+
+
+# ---------------------------------------------------------------------------
 # Diacritic density — the cd0376a1 regression
 # ---------------------------------------------------------------------------
 
@@ -232,6 +266,13 @@ def test_gate_fails_on_a_de_accented_language(gate, capsys: pytest.CaptureFixtur
     stripped = {"config": {"step": {"user": {"title": "Configurer", "description": "Saisissez l'adresse a utiliser"}}}}
     assert gate(_STRINGS_FIXTURE, {"en": _STRINGS_FIXTURE, "fr": stripped}) == 1
     assert "diacritic density" in capsys.readouterr().out
+
+
+def test_gate_fails_on_a_changed_placeholder(gate, capsys: pytest.CaptureFixture[str]) -> None:
+    strings = {"config": {"step": {"user": {"title": "Set up", "description": "Enter the {host}"}}}}
+    fr = {"config": {"step": {"user": {"title": "Configurer", "description": "Saisissez l'adresse {hote}"}}}}
+    assert gate(strings, {"en": strings, "fr": fr}) == 1
+    assert "placeholders differ from English" in capsys.readouterr().out
 
 
 def test_absent_strings_file_fails_loudly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:

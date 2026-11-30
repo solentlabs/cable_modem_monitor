@@ -145,7 +145,8 @@ visible by reading the diff.
 - Use formal but approachable tone
 - Match Home Assistant's existing terminology for your language
 - Keep error messages helpful and actionable
-- Preserve placeholders like `{manufacturer}`, `{variant}` and `{error}`
+- Preserve placeholders like `{manufacturer}`, `{variant}` and `{error}`,
+  spelled exactly; the checker fails on any difference
 - Test that the JSON is valid before submitting
 
 ## For Developers
@@ -179,9 +180,12 @@ Glossary](#translation-glossary) for terms that must be used). When a user
 reports a bad translation, fix the string **and** add a glossary entry, so the
 correction survives the next translation pass instead of being overwritten.
 
-The checker enforces all three rules: `en.json` matches `strings.json`,
-every language covers the in-scope keys and nothing beyond them, and no
-language holds a value identical to English.
+The checker enforces four rules: `en.json` matches `strings.json`,
+every language covers the in-scope keys and nothing beyond them, no
+language holds a value identical to English, and every translation keeps
+the English string's placeholders. Home Assistant drops a translation
+whose placeholders differ and shows English, with only a log line to
+show for it.
 
 That last check is what catches an untranslated string. A key holding
 English text is worse than a missing key — a missing key falls back to
