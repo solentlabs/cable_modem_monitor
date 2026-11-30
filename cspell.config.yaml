@@ -430,6 +430,7 @@ words:
   - yamls
 
   # Dev tools / Python packages and builtins
+  - Weblate
   - altinstall
   - antipattern
   - antipatterns
@@ -722,6 +723,9 @@ words:
   - tmpclaude
 
   # Spec/doc vocabulary (incl. British spellings)
+  - prefilter
+  - undercount
+  - unexpressible
   - pageref
   - KEYSIZEBITS
   - Mencrypt

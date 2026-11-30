@@ -164,7 +164,19 @@ translating them.
    option, or exception message), translate it in all other language files.
    Keep out-of-scope strings (such as service and entity names) in the
    English files only
-4. Run `python3 scripts/dev/check-translations-sync.py`
+4. Run `python3 scripts/dev/check-translations-sync.py`. It lists every
+   in-scope English string added, changed or removed since the languages
+   were last translated, with the old and new text
+5. When every language is updated, run it again with `--refresh` and
+   commit the updated `scripts/dev/translations-source.json` with the
+   translations. The refresh writes nothing while any other check fails.
+   An English edit that needs no translation change, such as punctuation,
+   still needs a refresh; the snapshot diff shows the decision in review
+
+For a changed English string, edit each language's existing translation
+only as far as the English changed. Keep its wording and the glossary
+terms: native speakers' corrections live in those strings, and a fresh
+translation would overwrite them.
 
 > **Translate only the keys that changed. Never regenerate a whole language
 > file.** This is the single most important rule here, and it is written in
@@ -180,17 +192,19 @@ Glossary](#translation-glossary) for terms that must be used). When a user
 reports a bad translation, fix the string **and** add a glossary entry, so the
 correction survives the next translation pass instead of being overwritten.
 
-The checker enforces four rules: `en.json` matches `strings.json`,
+The checker enforces five rules: `en.json` matches `strings.json`,
 every language covers the in-scope keys and nothing beyond them, no
-language holds a value identical to English, and every translation keeps
-the English string's placeholders. Home Assistant drops a translation
-whose placeholders differ and shows English, with only a log line to
-show for it.
+language holds a value identical to English, every translation keeps
+the English string's placeholders, and the English matches the snapshot
+it was last translated from. Home Assistant drops a translation whose
+placeholders differ and shows English, with only a log line to show
+for it.
 
-That last check is what catches an untranslated string. A key holding
-English text is worse than a missing key — a missing key falls back to
-English cleanly, while an English value inside `de.json` is presented to
-the user *as German*, and nothing downstream can tell it is wrong.
+The identical-to-English check is what catches an untranslated string.
+A key holding English text is worse than a missing key — a missing key
+falls back to English cleanly, while an English value inside `de.json`
+is presented to the user *as German*, and nothing downstream can tell
+it is wrong.
 
 If a string is genuinely identical in a target language — a product name,
 or a loanword like `Password` in Italian or `Variant` in Dutch — add it to

@@ -2,9 +2,9 @@
 
 strings.json is the source of truth for a HA custom component and
 translations/*.json is what the UI renders. Drift shows users raw key
-names. Four distinct failures are gated: structural drift, values left
-identical to English, placeholders that differ from English, and silent
-de-accenting.
+names. Five distinct failures are gated: structural drift, values left
+identical to English, placeholders that differ from English, English
+changed since the languages were translated, and silent de-accenting.
 
 That last one is why this script matters most. In cd0376a1, regenerating
 the locale files stripped accents wholesale — French diacritic density
@@ -14,7 +14,7 @@ rather than "is correct". The density floors exist to catch exactly that
 collapse, and until now nothing proved they still fire.
 
 Coverage breakdown per docs/CODE_REVIEW.md § Test File Standards:
-- The six pure checkers — table-driven and behavioural on small dicts.
+- The seven pure checkers — table-driven and behavioural on small dicts.
 - ``main`` — behavioural, with the module's path constants pointed at a
   tmp_path tree.
 - Guard cases (_ALLOW_IDENTICAL, out-of-scope keys, unlisted locales)
@@ -23,6 +23,7 @@ Coverage breakdown per docs/CODE_REVIEW.md § Test File Standards:
 
 # cspell:ignore Vérifiez Verifiez réessayez reessayez adresse tard Configurer
 # cspell:ignore Saisissez utiliser Redémarrer immédiatement ééééééééé
+# cspell:ignore Choisissez puis Utilisez accolades modele modèle hote
 
 from __future__ import annotations
 
@@ -181,6 +182,49 @@ def test_out_of_scope_placeholders_are_ignored() -> None:
 
 
 # ---------------------------------------------------------------------------
+# English snapshot — a changed English string must reach every language
+# ---------------------------------------------------------------------------
+
+
+_SNAP = {"config.step.title": "Set up", "config.step.description": "Enter the address"}
+
+# fmt: off
+SNAPSHOT_DRIFT = [
+    pytest.param({**_SNAP, "config.step.title": "Set up the modem"},  "changed", id="changed"),
+    pytest.param({**_SNAP, "config.error.timeout": "Timed out"},      "added",   id="added"),
+    pytest.param({"config.step.title": "Set up"},                     "removed", id="removed"),
+]
+# fmt: on
+
+
+def test_unchanged_english_passes_the_snapshot() -> None:
+    assert _mod._check_snapshot(dict(_SNAP), dict(_SNAP)) == []
+
+
+@pytest.mark.parametrize(("english", "kind"), SNAPSHOT_DRIFT)
+def test_english_drift_from_the_snapshot_is_reported(english: dict[str, str], kind: str) -> None:
+    """Live counterpart: any difference names the key and how it moved."""
+    errors = _mod._check_snapshot(english, dict(_SNAP))
+    assert errors and kind in errors[0]
+
+
+def test_changed_english_shows_old_and_new_text() -> None:
+    """The translator needs both to update the existing wording, not replace it."""
+    errors = _mod._check_snapshot({**_SNAP, "config.step.title": "Set up the modem"}, dict(_SNAP))
+    assert "was: 'Set up'" in errors[0] and "now: 'Set up the modem'" in errors[0]
+
+
+def test_missing_snapshot_is_reported() -> None:
+    assert _mod._check_snapshot(dict(_SNAP), None) != []
+
+
+def test_english_in_scope_excludes_untranslated_sections() -> None:
+    """Services stay English, so editing them never asks for translations."""
+    en = {"config.step.title": "Set up", "services.restart.name": "Restart"}
+    assert _mod._english_in_scope(en) == {"config.step.title": "Set up"}
+
+
+# ---------------------------------------------------------------------------
 # Diacritic density — the cd0376a1 regression
 # ---------------------------------------------------------------------------
 
@@ -231,7 +275,9 @@ def test_out_of_scope_text_does_not_prop_up_density() -> None:
 def gate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Point the module's path constants at a throwaway component tree."""
 
-    def _build(strings: dict, languages: dict[str, dict]) -> int:
+    def _build(
+        strings: dict, languages: dict[str, dict], snapshot: dict | None = None, argv: list[str] | None = None
+    ) -> int:
         strings_path = tmp_path / "strings.json"
         strings_path.write_text(json.dumps(strings), encoding="utf-8")
         trans_dir = tmp_path / "translations"
@@ -240,7 +286,12 @@ def gate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
             (trans_dir / f"{locale}.json").write_text(json.dumps(body), encoding="utf-8")
         monkeypatch.setattr(_mod, "_STRINGS", strings_path)
         monkeypatch.setattr(_mod, "_TRANSLATIONS_DIR", trans_dir)
-        return _mod.main()
+        snapshot_path = tmp_path / "translations-source.json"
+        if snapshot is None:
+            snapshot = _mod._english_in_scope(_mod._extract_strings(strings))
+        snapshot_path.write_text(json.dumps(snapshot), encoding="utf-8")
+        monkeypatch.setattr(_mod, "_SNAPSHOT", snapshot_path)
+        return _mod.main(argv)
 
     return _build
 
@@ -275,6 +326,38 @@ def test_gate_fails_on_a_changed_placeholder(gate, capsys: pytest.CaptureFixture
     assert "placeholders differ from English" in capsys.readouterr().out
 
 
+_STRINGS_EDITED = {
+    "config": {"step": {"user": {"title": "Set up", "description": "Enter the modem address"}}},
+    "services": {"restart": {"name": "Restart"}},
+}
+_OLD_ENGLISH = {"config.step.user.title": "Set up", "config.step.user.description": "Enter the address"}
+
+
+def test_gate_fails_when_english_changed_since_translation(gate, capsys: pytest.CaptureFixture[str]) -> None:
+    """The 7407d11f shape: English edited, every language left on the old text."""
+    assert gate(_STRINGS_EDITED, {"en": _STRINGS_EDITED, "fr": _FR_GOOD}, snapshot=_OLD_ENGLISH) == 1
+    assert "English changed since the languages were translated" in capsys.readouterr().out
+
+
+def test_refresh_records_english_when_everything_else_passes(gate, tmp_path: Path) -> None:
+    assert (
+        gate(_STRINGS_EDITED, {"en": _STRINGS_EDITED, "fr": _FR_GOOD}, snapshot=_OLD_ENGLISH, argv=["--refresh"]) == 0
+    )
+    recorded = json.loads((tmp_path / "translations-source.json").read_text(encoding="utf-8"))
+    assert recorded["config.step.user.description"] == "Enter the modem address"
+    assert "services.restart.name" not in recorded
+
+
+def test_refresh_refuses_while_another_check_fails(gate, tmp_path: Path) -> None:
+    """A refresh means every language is complete, so a failing tree is not recorded."""
+    untranslated = {"config": {"step": {"user": {"title": "Configurer", "description": "Enter the modem address"}}}}
+    assert (
+        gate(_STRINGS_EDITED, {"en": _STRINGS_EDITED, "fr": untranslated}, snapshot=_OLD_ENGLISH, argv=["--refresh"])
+        == 1
+    )
+    assert json.loads((tmp_path / "translations-source.json").read_text(encoding="utf-8")) == _OLD_ENGLISH
+
+
 def test_absent_strings_file_fails_loudly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """A missing strings.json means the gate verified nothing, so exit 2."""
     monkeypatch.setattr(_mod, "_STRINGS", tmp_path / "absent.json")
@@ -299,6 +382,8 @@ def test_component_paths_are_anchored_to_the_repo_root() -> None:
     assert _mod._STRINGS.is_absolute()
     assert _mod._STRINGS.is_file()
     assert _mod._TRANSLATIONS_DIR.is_dir()
+    assert _mod._SNAPSHOT.is_absolute()
+    assert _mod._SNAPSHOT.is_file()
 
 
 # ---------------------------------------------------------------------------
