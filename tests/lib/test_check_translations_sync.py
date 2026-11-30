@@ -62,6 +62,7 @@ SCOPE = [
     pytest.param("config.step.user.title",  True,  id="config-in-scope"),
     pytest.param("options.step.init.data",  True,  id="options-in-scope"),
     pytest.param("selector.confirm.options.yes", True, id="selector-in-scope"),
+    pytest.param("issues.catalog_changed.title", True, id="issues-in-scope"),
     pytest.param("services.restart.name",   False, id="services-out-of-scope"),
     pytest.param("entity.sensor.name",      False, id="entity-out-of-scope"),
 ]
@@ -108,6 +109,14 @@ def test_missing_in_scope_keys_are_reported() -> None:
     assert any("missing" in e for e in errors)
 
 
+def test_leftover_in_scope_keys_are_reported() -> None:
+    """A key removed from English but left in a language would otherwise pass a refresh."""
+    keys = _mod._extract_keys({"config": {"step": {"user": {"title": "T"}}}})
+    trans = {"config": {"step": {"user": {"title": "Titre"}, "gone": {"title": "Ancien"}}}}
+    errors = _mod._check_scope(keys, trans, "fr.json")
+    assert any("no longer has" in e and "config.step.gone" in e for e in errors)
+
+
 def test_out_of_scope_keys_are_reported() -> None:
     """A language file carrying services/ defeats HA's per-key fallback."""
     keys = _mod._extract_keys({"config": {"step": {"title": "T"}}})
@@ -143,7 +152,7 @@ def test_allowlist_does_not_swallow_other_identical_values() -> None:
 
 
 def test_out_of_scope_identical_values_are_ignored() -> None:
-    """Services stay English by design, so matching English is correct there."""
+    """Sections outside the translated scope stay English, so matching English is correct there."""
     en = {"services.restart.name": "Restart"}
     assert _mod._check_translated(en, {"services": {"restart": {"name": "Restart"}}}, "fr.json") == []
 
@@ -168,7 +177,7 @@ PLACEHOLDERS = [
 
 @pytest.mark.parametrize(("english", "translated", "passes"), PLACEHOLDERS)
 def test_check_placeholders(english: str, translated: str, passes: bool) -> None:
-    """Same comparison as Home Assistant's _validate_placeholders."""
+    """Same comparison as Home Assistant's _validate_placeholders; unparseable fails, as current HA drops it."""
     errors = _mod._check_placeholders(
         {"config.step.title": english}, {"config": {"step": {"title": translated}}}, "fr.json"
     )
@@ -219,7 +228,7 @@ def test_missing_snapshot_is_reported() -> None:
 
 
 def test_english_in_scope_excludes_untranslated_sections() -> None:
-    """Services stay English, so editing them never asks for translations."""
+    """English outside the translated scope is not snapshotted, so editing it asks for no translations."""
     en = {"config.step.title": "Set up", "services.restart.name": "Restart"}
     assert _mod._english_in_scope(en) == {"config.step.title": "Set up"}
 

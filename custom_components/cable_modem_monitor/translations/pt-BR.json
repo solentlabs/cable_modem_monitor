@@ -182,6 +182,22 @@
       "unknown_model": "Modem configurado não encontrado no catálogo."
     }
   },
+  "issues": {
+    "custom_config_catalog_changed": {
+      "title": "Configuração do projeto alterada para {title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Mudar para a configuração do projeto",
+            "description": "{title} usa uma configuração de modem personalizada, e a configuração do projeto para este modem mudou desde que você o configurou.\n\nEnviar testa a configuração do projeto uma vez no seu modem. Se o teste passar, o modem muda para ela e recebe as correções futuras. Se falhar, sua configuração personalizada continua em uso e o relatório fica no log do Home Assistant."
+          }
+        },
+        "error": {
+          "catalog_test_failed": "A configuração do projeto falhou no seu modem. Sua configuração personalizada continua em uso; o relatório fica no log do Home Assistant."
+        }
+      }
+    }
+  },
   "selector": {
     "manufacturer": {
       "options": {

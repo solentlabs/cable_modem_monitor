@@ -6,14 +6,14 @@ translations/*.json (runtime). If they drift apart, labels show as raw
 key names in the UI.
 
 Translated scope covers the config and options flows, their selectors,
-and exception messages an action or setup raises. Everything else
+exception messages an action or setup raises, and repair issues. Everything else
 relies on Home Assistant's per-key fallback to English. See
 docs/TRANSLATION_GUIDE.md for why.
 
 Checks:
 - translations/en.json must be an exact copy of strings.json
 - Other languages must cover every in-scope key, and must not carry
-  keys outside the translated scope
+  keys outside the translated scope or keys strings.json no longer has
 - Other languages must not hold a value identical to English, which is
   the signature of a key added to satisfy this hook and never actually
   translated. Genuinely identical strings go in _ALLOW_IDENTICAL.
@@ -24,11 +24,12 @@ Checks:
   languages were last translated from. A changed English string fails
   until its translations are updated and the snapshot is refreshed with
   --refresh, which writes only when every other check passes.
+- Each language listed in _MIN_DIACRITIC_DENSITY must keep its accents
+  above that floor.
 
 Exit codes:
 - 0: All files in sync
-- 1: Structural drift, untranslated values, or English changed since
-  the snapshot
+- 1: A check failed, or --refresh was refused because one did
 - 2: Cannot check — strings.json or translations/ is missing
 
 2 is deliberately not 0. Collapsing "couldn't check" into "passed"
@@ -53,7 +54,7 @@ _SNAPSHOT = Path(__file__).resolve().parent / "translations-source.json"
 
 # Sections carried by every language file. strings.json and en.json hold
 # more than this; other languages deliberately do not.
-_TRANSLATED_SCOPE = ("config", "options", "selector", "exceptions")
+_TRANSLATED_SCOPE = ("config", "options", "selector", "exceptions", "issues")
 
 # English values that may legitimately appear untranslated in any
 # language: the product name, and loanwords that are spelled the same
@@ -155,6 +156,14 @@ def _check_scope(strings_keys: set[str], trans: dict[str, Any], name: str) -> li
         errors.append(
             f"  {name}: carries {len(out_of_scope)} keys outside the translated scope ({', '.join(top)})\n"
             f"    Fix: remove those sections — Home Assistant falls back to English per key"
+        )
+
+    leftover = {k for k in actual if _in_scope(k)} - expected
+    if leftover:
+        shown = ", ".join(sorted(leftover)[:3])
+        errors.append(
+            f"  {name}: carries {len(leftover)} keys strings.json no longer has (e.g., {shown})\n"
+            f"    Fix: remove them, as the English was removed"
         )
     return errors
 

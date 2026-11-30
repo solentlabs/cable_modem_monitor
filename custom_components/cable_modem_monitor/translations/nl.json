@@ -182,6 +182,22 @@
       "unknown_model": "Geconfigureerde modem niet gevonden in de catalogus."
     }
   },
+  "issues": {
+    "custom_config_catalog_changed": {
+      "title": "Projectconfiguratie gewijzigd voor {title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Overschakelen naar de projectconfiguratie",
+            "description": "{title} gebruikt een eigen modemconfiguratie, en de projectconfiguratie voor dit modem is gewijzigd sinds je het hebt ingesteld.\n\nVerzenden test de projectconfiguratie één keer op je modem. Slaagt de test, dan schakelt het modem ernaar over en krijgt het toekomstige verbeteringen. Mislukt hij, dan blijft je eigen configuratie in gebruik en staat het rapport in het Home Assistant-logboek."
+          }
+        },
+        "error": {
+          "catalog_test_failed": "De projectconfiguratie werkte niet op je modem. Je eigen configuratie blijft in gebruik; het rapport staat in het Home Assistant-logboek."
+        }
+      }
+    }
+  },
   "selector": {
     "manufacturer": {
       "options": {

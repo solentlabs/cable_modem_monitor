@@ -1,10 +1,10 @@
 """Entity display-name regression guard.
 
 Locks the user-visible name of every entity both platforms create. Entity
-names stay untranslated (docs/TRANSLATION_GUIDE.md § Translated Scope Is
-Deliberately Limited). Names are what users see in dashboards, history,
-and automations, so a silent change here is a user-facing regression even
-though entity IDs stay stable via the registry.
+names stay untranslated (docs/TRANSLATION_GUIDE.md § Translated Scope).
+Names are what users see in dashboards, history, and automations, so a
+silent change here is a user-facing regression even though entity IDs
+stay stable via the registry.
 
 ``_display_name`` mirrors Home Assistant's resolution for static names: an
 explicit ``_attr_name`` wins, otherwise the ``translation_key`` is resolved

@@ -61,6 +61,7 @@ ignoreWords:
   - Boby
   - squatto
   - hajekj
+  - jepharaujo
   - dvcm
   - Dsensors
   # German example heading in the link-checker slug tests
@@ -73,6 +74,9 @@ ignoreWords:
   - fehlgeschlagen
   - Kanalbenennung
   - módem
+  - Número
+  - Detectar
+  - automaticamente
   # Source citations in catalog modem.yaml: publication name, Dutch product name
   - Telecompaper
   - zwart
@@ -569,6 +573,7 @@ words:
   - glyphicons
 
   # British / alternate spellings (used in comments and docs)
+  - customisation
   - recognise
   - initialiser
   - analyser

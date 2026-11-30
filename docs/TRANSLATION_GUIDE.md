@@ -24,59 +24,91 @@ Languages are selected based on [Home Assistant user demographics](https://analy
 ## File Structure
 
 ```text
-custom_components/cable_modem_monitor/translations/
-├── en.json              # Source of truth (English)
-├── de.json              # German
-├── nl.json              # Dutch
-├── fr.json              # French
-├── zh-Hans.json         # Chinese (Simplified)
-├── it.json              # Italian
-├── es.json              # Spanish
-├── pl.json              # Polish
-├── sv.json              # Swedish
-├── ru.json              # Russian
-├── pt-BR.json           # Portuguese (Brazil)
-└── uk.json              # Ukrainian
+custom_components/cable_modem_monitor/
+├── strings.json             # English source: edit this one
+└── translations/
+    ├── en.json              # Exact copy of strings.json: the English Home Assistant reads
+    ├── de.json              # German
+    ├── nl.json              # Dutch
+    ├── fr.json              # French
+    ├── zh-Hans.json         # Chinese (Simplified)
+    ├── it.json              # Italian
+    ├── es.json              # Spanish
+    ├── pl.json              # Polish
+    ├── sv.json              # Swedish
+    ├── ru.json              # Russian
+    ├── pt-BR.json           # Portuguese (Brazil)
+    └── uk.json              # Ukrainian
 ```
 
-## How Home Assistant Uses These Files
+Each file is named with a code from Home Assistant's own list,
+`homeassistant/generated/languages.py`; it loads no other name. Any BCP 47
+code, which its docs ask for, is not enough: `zh-CN.json` never loaded
+from v3.9.0 until it was renamed `zh-Hans.json`.
+`tests/components/test_translation_files.py` rejects any other name.
 
-Home Assistant automatically loads the appropriate translation file based on the user's language setting. The translation files contain strings for:
+## How It Fits Together
 
-- **Config flow**: Setup wizard titles, descriptions, field labels, and error messages
-- **Options flow**: Settings page titles, descriptions, and field labels
-- **Selector options**: Labels for fixed choices in setup dropdowns and radio lists
-- **Exception messages**: errors an action or setup raises (`exceptions` in `strings.json`)
+**In the code.** Code refers to text by key: a `translation_key` on
+selectors, raised exceptions and repair issues, plus
+`description_placeholders` or `translation_placeholders` for values known
+only at runtime. Text the code builds itself is not translated.
 
-### Translated Scope Is Deliberately Limited
+**In the files.** `strings.json` holds the English and is copied
+verbatim to `translations/en.json`. Each other language carries only the
+translated sections, written by LLM passes over changed keys and
+corrected by contributors, both using the
+[glossary](#translation-glossary) terms.
 
-The translated scope covers config and options flows, their selector
-labels, and exception messages. Home Assistant shows these four surfaces
-in English:
+**Before a commit.** `scripts/dev/check-translations-sync.py` runs as a
+pre-commit hook and in CI and enforces the rules under
+[Adding or Changing Strings](#adding-or-changing-strings). Tests in
+`tests/components/` cover the code side: no English dropdown labels in
+code (`test_selector_translations.py`), placeholders passed match those
+the strings use (`test_translation_placeholders.py`), and every file name
+is one Home Assistant loads (`test_translation_files.py`). hassfest is
+the authority on the structure and key format of `strings.json`; see
+[Validating with hassfest](#validating-with-hassfest).
 
-- **Repair issues** and their fix flows (`issues` in `strings.json`)
-- **Service (action) names and descriptions**
-- **Entity names** — sensors, buttons, and their per-channel variants
-- **Persistent notifications** — the text is built in Python, not in
-  `strings.json`
+**At runtime.** Home Assistant loads `en.json`, then lays the user's
+language over it, key by key:
 
-This is a maintenance decision, not an oversight. Home Assistant falls
-back to English per key, so an untranslated surface degrades cleanly.
-The config and options flows are a small, stable set that a user meets
-once during setup, which is where translation earns the most and costs
-the least. Exception messages are a handful of keys a user reads when
-an action fails, and Home Assistant's Gold tier requires them. Entity
-names in particular are dominated by per-channel sensors whose text is
-mostly standardized technical vocabulary (`DS`, `QAM`, `SNR`, channel
-numbers) that is not translated in any language — localizing them would
-change roughly one word in five while adding hundreds of strings to
-maintain in every language, forever.
+- a missing key shows the English
+- a translation whose placeholders differ from the English is dropped
+  and the English shown, with an error logged. Current Home Assistant
+  also drops one it cannot parse (2025.1 keeps it); the checker fails
+  both
+- a missing language file is logged only at DEBUG, and the whole
+  integration shows English
+
+The translated sections are:
+
+- **Config flow**: setup titles, descriptions, field labels and errors
+- **Options flow**: the Configure page
+- **Selector options**: fixed choices in setup dropdowns and radio lists
+- **Exception messages**: errors an action or setup raises
+- **Repair issues**: the issue and its fix flow
+
+### Translated Scope
+
+The goal is every user-facing surface except entity names and icons.
+Two surfaces are outside the translated scope today: **service
+(action) names and descriptions**, and **persistent notifications**,
+whose text is built in Python rather than kept in `strings.json`.
+
+Entity names stay English because in 8 of our 11 other languages, those
+in `NATIVE_ENTITY_IDS` (`homeassistant/generated/languages.py`), Home
+Assistant builds a new entity's ID from its translated name. A German
+install would get German IDs instead of the ones
+[ENTITY_MODEL_SPEC.md § Entity Prefix](../custom_components/cable_modem_monitor/docs/ENTITY_MODEL_SPEC.md#entity-prefix)
+defines, such as `sensor.cable_modem_status`, breaking examples,
+blueprints and dashboards that use them.
 
 Entity icons follow from this. Home Assistant's `icons.json` keys
 entity icons by translation key, and untranslated entities have none,
 so icons are set in Python with `_attr_icon`.
 
-`strings.json` and `translations/en.json` still carry every section,
+`strings.json` and `translations/en.json` carry every section,
 including services. Only the other language files are scope-limited.
 
 ## For Translators
@@ -127,6 +159,9 @@ to get wrong. An empty section means no ruling has been needed yet.
 | es | modem | módem | Accented; `modem` is a common de-accenting error |
 | fr | modem | modem | Unaccented in French, unlike Spanish |
 | it | is (as in "is correct") | è | `e` means "and" — dropping the accent inverts the meaning |
+| pt-BR | Channel Number | Número do canal | Option name set in #240; help text names it exactly |
+| pt-BR | Channel ID | ID do canal | Option name set in #240 |
+| pt-BR | Auto-detect | Detectar automaticamente | Option name set in #240 |
 
 ### Accent Integrity
 
@@ -136,9 +171,9 @@ here, not a cosmetic one. If a legitimate change lowers a language's
 density, update the floor in that script deliberately rather than
 working around the check.
 
-Two languages cannot be protected this way: **Dutch** uses no diacritics
-in this content, and **Italian** uses very few. Damage to those is only
-visible by reading the diff.
+**Dutch** uses no diacritics in this content, so it has no floor, and
+**Italian** uses so few that its floor is weak. Damage to those two is
+only visible by reading the diff.
 
 ### Translation Quality Guidelines
 
@@ -147,7 +182,8 @@ visible by reading the diff.
 - Keep error messages helpful and actionable
 - Preserve placeholders like `{manufacturer}`, `{variant}` and `{error}`,
   spelled exactly; the checker fails on any difference
-- Test that the JSON is valid before submitting
+- Run `python3 scripts/dev/check-translations-sync.py` before submitting;
+  it also fails on a file that is not valid JSON
 
 ## For Developers
 
@@ -161,21 +197,21 @@ translating them.
 1. Add the string to `strings.json`
 2. Copy `strings.json` over `translations/en.json` — they must match exactly
 3. If the string is **in scope** (config flow, options flow, selector
-   option, or exception message), translate it in all other language files.
-   Keep out-of-scope strings (such as service and entity names) in the
+   option, exception message or repair issue), translate it in all other
+   language files. Keep out-of-scope strings, such as services, in the
    English files only
 4. Run `python3 scripts/dev/check-translations-sync.py`. It lists every
    in-scope English string added, changed or removed since the languages
    were last translated, with the old and new text
-5. When every language is updated, run it again with `--refresh` and
-   commit the updated `scripts/dev/translations-source.json` with the
-   translations. The refresh writes nothing while any other check fails.
-   An English edit that needs no translation change, such as punctuation,
-   still needs a refresh; the snapshot diff shows the decision in review
+5. When every language is updated, run it with `--refresh` and commit
+   `scripts/dev/translations-source.json` with the translations. The
+   refresh writes nothing while another check fails. An English edit
+   needing no translation change, such as punctuation, still needs a
+   refresh, which the snapshot diff shows in review
 
 For a changed English string, edit each language's existing translation
 only as far as the English changed. Keep its wording and the glossary
-terms: native speakers' corrections live in those strings, and a fresh
+terms: contributors' corrections live in those strings, and a fresh
 translation would overwrite them.
 
 > **Translate only the keys that changed. Never regenerate a whole language
@@ -192,13 +228,12 @@ Glossary](#translation-glossary) for terms that must be used). When a user
 reports a bad translation, fix the string **and** add a glossary entry, so the
 correction survives the next translation pass instead of being overwritten.
 
-The checker enforces five rules: `en.json` matches `strings.json`,
-every language covers the in-scope keys and nothing beyond them, no
-language holds a value identical to English, every translation keeps
-the English string's placeholders, and the English matches the snapshot
-it was last translated from. Home Assistant drops a translation whose
-placeholders differ and shows English, with only a log line to show
-for it.
+The checker enforces these rules: `en.json` matches `strings.json`;
+every language covers the in-scope keys and carries no others; no
+language holds a value identical to English; every translation keeps
+the English string's placeholders; the English matches the snapshot it
+was last translated from; and no language falls below its accent floor
+(see [Accent Integrity](#accent-integrity)).
 
 The identical-to-English check is what catches an untranslated string.
 A key holding English text is worse than a missing key — a missing key
@@ -222,26 +257,41 @@ translated option names when the field's help text refers to them.
 
 ### Adding a New Language
 
-1. Copy `en.json` to `{language_code}.json`
-2. Remove any sections outside the translated scope (see above) — keep
-   `config`, `options`, `selector` and `exceptions`
-3. Translate all remaining string values
-4. Test the integration with Home Assistant in that language
-5. Run `python3 scripts/dev/check-translations-sync.py`
-6. Submit a PR
+1. Copy `en.json` to a file named with the language's Home Assistant
+   code (see [File Structure](#file-structure)), such as `pt-BR.json` or
+   `zh-Hans.json`
+2. Remove the sections outside the translated scope — keep `config`,
+   `options`, `selector`, `exceptions` and `issues`
+3. Translate every remaining string, using Home Assistant's own terms
+   for that language
+4. Add the language to `_MIN_DIACRITIC_DENSITY` in the checker, at about
+   half its density: non-ASCII characters per 1000 characters of its
+   translated strings, as `_check_diacritics` counts them. Skip this for
+   a language with no diacritics in this content, as Dutch has none
+5. Add it to [Supported Languages](#supported-languages), and add
+   glossary rows for terms that are easy to get wrong. A loanword spelled
+   as in English goes in `_ALLOW_IDENTICAL`
+6. Run `python3 scripts/dev/check-translations-sync.py`. A new language
+   changes no English, so the snapshot needs no refresh
+7. Set Home Assistant to the language and walk through
+   [Testing Translations](#testing-translations), then submit a PR
 
-### Validating JSON
+### Validating with hassfest
+
+hassfest is Home Assistant's validator and runs in CI. To run it locally
+with Docker, from the repository root:
 
 ```bash
-# Check all translation files are valid JSON
-for f in custom_components/cable_modem_monitor/translations/*.json; do
-  python3 -c "import json; json.load(open('$f'))" && echo "OK: $f"
-done
+docker run --rm -v "$PWD"://github/workspace ghcr.io/home-assistant/hassfest
 ```
+
+It reports `Invalid integrations: 0` when the files pass.
 
 ### JSON Structure
 
-The translation files follow Home Assistant's [translation format](https://developers.home-assistant.io/docs/internationalization/core/):
+The files follow Home Assistant's
+[translation format](https://contributors.home-assistant.io/core/integrations/translations/).
+The translated sections look like this:
 
 ```json
 {
@@ -261,6 +311,20 @@ The translation files follow Home Assistant's [translation format](https://devel
     "step": {
       "init": { ... }
     }
+  },
+  "issues": {
+    "<issue_key>": {
+      "title": "...",
+      "fix_flow": { "step": { ... }, "error": { ... } }
+    }
+  },
+  "selector": {
+    "<translation_key>": {
+      "options": { "<value>": "..." }
+    }
+  },
+  "exceptions": {
+    "<translation_key>": { "message": "..." }
   }
 }
 ```

@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Setup dropdowns are translated (#239, #240).** The fixed choices on
+  the setup screens (the manufacturer list's "All" and "Auto-detect", the
+  detection confirm step, entity prefix and channel naming) show in each
+  supported language. The manufacturer and channel naming help text
+  names each choice as its dropdown shows it. Contributed by
+  @jepharaujo, who found the gap while correcting the Portuguese help
+  text in #239.
+- **The "Project config changed" repair is translated.** The repair issue
+  and its fix step show in every supported language.
+- **Translation checks for contributors.** The translation check fails
+  when a translation's placeholders differ from the English, or when
+  English text changes without its translations. Tests reject a setup
+  dropdown with English labels in code, and code passing placeholders
+  its strings do not use.
+
 ### Fixed
 
 - **Chinese (Simplified) translations now load.** The file was named

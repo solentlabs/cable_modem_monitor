@@ -182,6 +182,22 @@
       "unknown_model": "Le modem configuré est introuvable dans le catalogue."
     }
   },
+  "issues": {
+    "custom_config_catalog_changed": {
+      "title": "Configuration du projet modifiée pour {title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Passer à la configuration du projet",
+            "description": "{title} utilise une configuration de modem personnalisée, et la configuration du projet pour ce modem a changé depuis que vous l'avez configuré.\n\nValider teste une fois la configuration du projet sur votre modem. Si le test réussit, le modem passe à celle-ci et reçoit les corrections futures. S'il échoue, votre configuration personnalisée reste utilisée et le rapport se trouve dans le journal de Home Assistant."
+          }
+        },
+        "error": {
+          "catalog_test_failed": "La configuration du projet a échoué sur votre modem. Votre configuration personnalisée reste utilisée ; le rapport se trouve dans le journal de Home Assistant."
+        }
+      }
+    }
+  },
   "selector": {
     "manufacturer": {
       "options": {
