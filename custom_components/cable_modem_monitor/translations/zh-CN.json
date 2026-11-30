@@ -11,7 +11,7 @@
       },
       "manufacturer": {
         "title": "Cable Modem Monitor",
-        "description": "选择制造商、选择「全部」，或选择「Auto-detect」在网络中查找您的调制解调器。",
+        "description": "请选择制造商或选择「全部」。要在网络中查找您的调制解调器，请选择「自动检测」。",
         "data": {
           "manufacturer": "制造商"
         }
@@ -27,7 +27,7 @@
         "data_description": {
           "model": "从列表中选择您的调制解调器型号。",
           "entity_prefix": "将型号名称或 IP 添加到实体 ID。监控多个调制解调器时必填。",
-          "channel_identity": "信道编号根据调制解调器中的行位置命名实体（重启后保持稳定）。信道 ID 使用 DOCSIS 信道 ID（与 ISP 诊断一致，但重启后可能改变）。"
+          "channel_identity": "「信道编号（推荐）」按信道在调制解调器表格中的位置为实体命名（重启后保持稳定）。「信道 ID（DOCSIS）」使用 DOCSIS 信道 ID（与运营商诊断信息一致，但重启后可能改变）。"
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "选择第一项继续。第二项列出搜索中其他可能的匹配项，第三项打开完整的制造商列表。",
           "entity_prefix": "将型号名称或 IP 添加到实体 ID。监控多个调制解调器时必填。",
-          "channel_identity": "信道编号根据调制解调器中的行位置命名实体（重启后保持稳定）。信道 ID 使用 DOCSIS 信道 ID（与 ISP 诊断一致，但重启后可能改变）。"
+          "channel_identity": "「信道编号（推荐）」按信道在调制解调器表格中的位置为实体命名（重启后保持稳定）。「信道 ID（DOCSIS）」使用 DOCSIS 信道 ID（与运营商诊断信息一致，但重启后可能改变）。"
         }
       },
       "detect_pick": {
@@ -97,7 +97,7 @@
         "data_description": {
           "model": "从列表中选择您的调制解调器型号。",
           "entity_prefix": "将型号名称或 IP 添加到实体 ID。监控多个调制解调器时必填。",
-          "channel_identity": "信道编号根据调制解调器中的行位置命名实体（重启后保持稳定）。信道 ID 使用 DOCSIS 信道 ID（与 ISP 诊断一致，但重启后可能改变）。"
+          "channel_identity": "「信道编号（推荐）」按信道在调制解调器表格中的位置为实体命名（重启后保持稳定）。「信道 ID（DOCSIS）」使用 DOCSIS 信道 ID（与运营商诊断信息一致，但重启后可能改变）。"
         }
       },
       "no_match": {
@@ -180,6 +180,34 @@
     },
     "abort": {
       "unknown_model": "在目录中未找到已配置的调制解调器。"
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "全部",
+        "auto_detect": "自动检测"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "是，这是我的调制解调器",
+        "others": "否，显示其他可能匹配的型号",
+        "manual": "否，我要手动选择"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "默认",
+        "model": "型号",
+        "ip": "IP 地址"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "信道编号（推荐）",
+        "id": "信道 ID（DOCSIS）"
+      }
     }
   },
   "exceptions": {

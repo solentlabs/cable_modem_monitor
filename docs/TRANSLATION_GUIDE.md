@@ -45,13 +45,14 @@ Home Assistant automatically loads the appropriate translation file based on the
 
 - **Config flow**: Setup wizard titles, descriptions, field labels, and error messages
 - **Options flow**: Settings page titles, descriptions, and field labels
+- **Selector options**: Labels for fixed choices in setup dropdowns and radio lists
 - **Exception messages**: errors an action or setup raises (`exceptions` in `strings.json`)
 
 ### Translated Scope Is Deliberately Limited
 
-Only the config and options flows and the exception messages are
-translated. Four things are explicitly **out of scope** and stay
-English:
+The translated scope covers config and options flows, their selector
+labels, and exception messages. Home Assistant shows these four surfaces
+in English:
 
 - **Repair issues** and their fix flows (`issues` in `strings.json`)
 - **Service (action) names and descriptions**
@@ -158,10 +159,10 @@ translating them.
 
 1. Add the string to `strings.json`
 2. Copy `strings.json` over `translations/en.json` — they must match exactly
-3. If the string is **in scope** (config or options flow, or an exception
-   message), translate it in all other language files. If it is out of
-   scope (a service or entity name), do nothing — the other files should
-   not carry it at all
+3. If the string is **in scope** (config flow, options flow, selector
+   option, or exception message), translate it in all other language files.
+   Keep out-of-scope strings (such as service and entity names) in the
+   English files only
 4. Run `python3 scripts/dev/check-translations-sync.py`
 
 > **Translate only the keys that changed. Never regenerate a whole language
@@ -191,11 +192,21 @@ If a string is genuinely identical in a target language — a product name,
 or a loanword like `Password` in Italian or `Variant` in Dutch — add it to
 `_ALLOW_IDENTICAL` in the checker rather than inventing a translation.
 
+### Translating Selector Options
+
+For a setup select field with fixed choices, set `translation_key` on its
+`SelectSelectorConfig` and put each label under
+`selector.<translation_key>.options.<value>` in `strings.json` and the
+language files. Keep the option values used by the flow stable. If the
+field also contains manufacturer names from the catalog, pass each name
+as its label and let Home Assistant use it directly. Use the exact
+translated option names when the field's help text refers to them.
+
 ### Adding a New Language
 
 1. Copy `en.json` to `{language_code}.json`
 2. Remove any sections outside the translated scope (see above) — keep
-   `config`, `options` and `exceptions`
+   `config`, `options`, `selector` and `exceptions`
 3. Translate all remaining string values
 4. Test the integration with Home Assistant in that language
 5. Run `python3 scripts/dev/check-translations-sync.py`

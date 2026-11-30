@@ -27,7 +27,7 @@
         "data_description": {
           "model": "Select your modem model from the list.",
           "entity_prefix": "Adds model name or IP to entity IDs. Required when monitoring multiple modems.",
-          "channel_identity": "Channel Number names entities after the modem's row position (stable across reboots). Channel ID uses the DOCSIS Channel ID (matches ISP diagnostics but can change on reboot)."
+          "channel_identity": "'Channel Number (recommended)' names entities by the channel's position in the modem table (stable across reboots). 'Channel ID (DOCSIS)' uses the DOCSIS channel ID (matches ISP diagnostics but can change on reboot)."
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "Choose the first option to continue. The second lists the other likely matches from the search, and the third opens the full manufacturer list.",
           "entity_prefix": "Adds model name or IP to entity IDs. Required when monitoring multiple modems.",
-          "channel_identity": "Channel Number names entities after the modem's row position (stable across reboots). Channel ID uses the DOCSIS Channel ID (matches ISP diagnostics but can change on reboot)."
+          "channel_identity": "'Channel Number (recommended)' names entities by the channel's position in the modem table (stable across reboots). 'Channel ID (DOCSIS)' uses the DOCSIS channel ID (matches ISP diagnostics but can change on reboot)."
         }
       },
       "detect_pick": {
@@ -97,7 +97,7 @@
         "data_description": {
           "model": "Select your modem model from the list.",
           "entity_prefix": "Adds model name or IP to entity IDs. Required when monitoring multiple modems.",
-          "channel_identity": "Channel Number names entities after the modem's row position (stable across reboots). Channel ID uses the DOCSIS Channel ID (matches ISP diagnostics but can change on reboot)."
+          "channel_identity": "'Channel Number (recommended)' names entities by the channel's position in the modem table (stable across reboots). 'Channel ID (DOCSIS)' uses the DOCSIS channel ID (matches ISP diagnostics but can change on reboot)."
         }
       },
       "no_match": {
@@ -283,6 +283,34 @@
         "error": {
           "catalog_test_failed": "The project's config failed against your modem. Your custom config stays in use; the report is in the Home Assistant log."
         }
+      }
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "All",
+        "auto_detect": "Auto-detect"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "Yes, this is my modem",
+        "others": "No, show other likely matches",
+        "manual": "No, I'll choose manually"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "Default",
+        "model": "Model",
+        "ip": "IP Address"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "Channel Number (recommended)",
+        "id": "Channel ID (DOCSIS)"
       }
     }
   },

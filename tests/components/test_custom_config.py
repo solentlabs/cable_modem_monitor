@@ -242,7 +242,9 @@ async def _reach_custom_config_step(hass: HomeAssistant) -> Any:
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], user_input={"next_step_id": "custom_config_start"}
     )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input={"manufacturer": "__all__"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input={"manufacturer": "all_manufacturers"}
+    )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], user_input={"model": "Solent Labs/TPS-2000", "entity_prefix": "none"}
     )

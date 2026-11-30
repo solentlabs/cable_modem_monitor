@@ -11,7 +11,7 @@
       },
       "manufacturer": {
         "title": "Kabelmodem Monitor",
-        "description": "Selecteer een fabrikant, kies 'Alle' of kies 'Auto-detect' om je modem op het netwerk te zoeken.",
+        "description": "Selecteer een fabrikant of kies 'Alle'. Met 'Automatisch detecteren' kun je je modem op het netwerk zoeken.",
         "data": {
           "manufacturer": "Fabrikant"
         }
@@ -27,7 +27,7 @@
         "data_description": {
           "model": "Selecteer uw modemmodel uit de lijst.",
           "entity_prefix": "Voegt modelnaam of IP toe aan Entity ID's. Vereist bij het monitoren van meerdere modems.",
-          "channel_identity": "Kanaalnummer benoemt entiteiten op basis van de rijpositie in de modem (blijft stabiel na herstarts). Kanaal-ID gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
+          "channel_identity": "'Kanaalnummer (aanbevolen)' benoemt entiteiten op basis van de positie van het kanaal in de tabel van de modem (blijft stabiel na herstarts). 'Kanaal-ID (DOCSIS)' gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "Kies de eerste optie om door te gaan. De tweede toont andere waarschijnlijke resultaten van de zoekopdracht en de derde opent de volledige lijst met fabrikanten.",
           "entity_prefix": "Voegt modelnaam of IP toe aan Entity ID's. Vereist bij het monitoren van meerdere modems.",
-          "channel_identity": "Kanaalnummer benoemt entiteiten op basis van de rijpositie in de modem (blijft stabiel na herstarts). Kanaal-ID gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
+          "channel_identity": "'Kanaalnummer (aanbevolen)' benoemt entiteiten op basis van de positie van het kanaal in de tabel van de modem (blijft stabiel na herstarts). 'Kanaal-ID (DOCSIS)' gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
         }
       },
       "detect_pick": {
@@ -97,7 +97,7 @@
         "data_description": {
           "model": "Selecteer uw modemmodel uit de lijst.",
           "entity_prefix": "Voegt modelnaam of IP toe aan Entity ID's. Vereist bij het monitoren van meerdere modems.",
-          "channel_identity": "Kanaalnummer benoemt entiteiten op basis van de rijpositie in de modem (blijft stabiel na herstarts). Kanaal-ID gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
+          "channel_identity": "'Kanaalnummer (aanbevolen)' benoemt entiteiten op basis van de positie van het kanaal in de tabel van de modem (blijft stabiel na herstarts). 'Kanaal-ID (DOCSIS)' gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
         }
       },
       "no_match": {
@@ -180,6 +180,34 @@
     },
     "abort": {
       "unknown_model": "Geconfigureerde modem niet gevonden in de catalogus."
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "Alle",
+        "auto_detect": "Automatisch detecteren"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "Ja, dit is mijn modem",
+        "others": "Nee, toon andere waarschijnlijke matches",
+        "manual": "Nee, ik kies handmatig"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "Standaard",
+        "model": "Modelnaam",
+        "ip": "IP-adres"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "Kanaalnummer (aanbevolen)",
+        "id": "Kanaal-ID (DOCSIS)"
+      }
     }
   },
   "exceptions": {

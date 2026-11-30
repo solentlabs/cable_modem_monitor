@@ -11,7 +11,7 @@
       },
       "manufacturer": {
         "title": "Kabelmodem-monitor",
-        "description": "Välj en tillverkare, välj 'Alla' eller välj 'Auto-detect' för att leta efter ditt modem i nätverket.",
+        "description": "Välj en tillverkare eller alternativet ”Alla”. Välj ”Identifiera automatiskt” om du vill söka efter modemet i nätverket.",
         "data": {
           "manufacturer": "Tillverkare"
         }
@@ -27,7 +27,7 @@
         "data_description": {
           "model": "Välj din modemmodell från listan.",
           "entity_prefix": "Lägger till modellnamn eller IP till Entity ID:n. Krävs vid övervakning av flera modem.",
-          "channel_identity": "Kanalnummer namnger entiteter efter modemets radposition (stabilt mellan omstarter). Kanal-ID använder DOCSIS kanal-ID (matchar internetleverantörens diagnostik men kan ändras vid omstart)."
+          "channel_identity": "”Kanalnummer (rekommenderas)” namnger entiteter efter kanalens position i modemets tabell (stabil vid omstart). ”Kanal-ID (DOCSIS)” använder kanalens DOCSIS-ID (matchar leverantörens diagnostik men kan ändras vid omstart)."
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "Välj det första alternativet för att fortsätta. Det andra visar andra sannolika träffar från sökningen och det tredje öppnar hela tillverkarlistan.",
           "entity_prefix": "Lägger till modellnamn eller IP till Entity ID:n. Krävs vid övervakning av flera modem.",
-          "channel_identity": "Kanalnummer namnger entiteter efter modemets radposition (stabilt mellan omstarter). Kanal-ID använder DOCSIS kanal-ID (matchar internetleverantörens diagnostik men kan ändras vid omstart)."
+          "channel_identity": "”Kanalnummer (rekommenderas)” namnger entiteter efter kanalens position i modemets tabell (stabil vid omstart). ”Kanal-ID (DOCSIS)” använder kanalens DOCSIS-ID (matchar leverantörens diagnostik men kan ändras vid omstart)."
         }
       },
       "detect_pick": {
@@ -97,7 +97,7 @@
         "data_description": {
           "model": "Välj din modemmodell från listan.",
           "entity_prefix": "Lägger till modellnamn eller IP till Entity ID:n. Krävs vid övervakning av flera modem.",
-          "channel_identity": "Kanalnummer namnger entiteter efter modemets radposition (stabilt mellan omstarter). Kanal-ID använder DOCSIS kanal-ID (matchar internetleverantörens diagnostik men kan ändras vid omstart)."
+          "channel_identity": "”Kanalnummer (rekommenderas)” namnger entiteter efter kanalens position i modemets tabell (stabil vid omstart). ”Kanal-ID (DOCSIS)” använder kanalens DOCSIS-ID (matchar leverantörens diagnostik men kan ändras vid omstart)."
         }
       },
       "no_match": {
@@ -180,6 +180,34 @@
     },
     "abort": {
       "unknown_model": "Konfigurerat modem hittades inte i katalogen."
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "Alla",
+        "auto_detect": "Identifiera automatiskt"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "Ja, det här är mitt modem",
+        "others": "Nej, visa andra sannolika träffar",
+        "manual": "Nej, jag väljer manuellt"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "Standard",
+        "model": "Modell",
+        "ip": "IP-adress"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "Kanalnummer (rekommenderas)",
+        "id": "Kanal-ID (DOCSIS)"
+      }
     }
   },
   "exceptions": {

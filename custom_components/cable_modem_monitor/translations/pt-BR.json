@@ -11,7 +11,7 @@
       },
       "manufacturer": {
         "title": "Monitor de Modem a Cabo",
-        "description": "Selecione um fabricante, escolha 'Todos' ou escolha 'Auto-detect' para procurar seu modem na rede.",
+        "description": "Selecione um fabricante ou escolha 'Todos'. Para procurar seu modem na rede, escolha 'Detectar automaticamente'.",
         "data": {
           "manufacturer": "Fabricante"
         }
@@ -27,7 +27,7 @@
         "data_description": {
           "model": "Selecione o modelo do seu modem na lista.",
           "entity_prefix": "Adiciona o nome do modelo ou IP aos Entity IDs. Necessário ao monitorar múltiplos modems.",
-          "channel_identity": "\"Channel Number (recommended)\" usa a posição do canal na tabela do modem para nomear as entidades (a posição se mantém após reinicializações). \"Channel ID (DOCSIS)\" usa o identificador do canal DOCSIS que aparece nos diagnósticos do provedor e pode mudar após uma reinicialização."
+          "channel_identity": "'Número do canal (recomendado)' usa a posição do canal na tabela do modem para nomear as entidades (permanece estável após reinicializações). 'ID do canal (DOCSIS)' usa o identificador DOCSIS do canal (corresponde ao diagnóstico do provedor, mas pode mudar ao reiniciar)."
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "Escolha a primeira opção para continuar. A segunda mostra outras correspondências prováveis da busca e a terceira abre a lista completa de fabricantes.",
           "entity_prefix": "Adiciona o nome do modelo ou IP aos Entity IDs. Necessário ao monitorar múltiplos modems.",
-          "channel_identity": "\"Channel Number (recommended)\" usa a posição do canal na tabela do modem para nomear as entidades (a posição se mantém após reinicializações). \"Channel ID (DOCSIS)\" usa o identificador do canal DOCSIS que aparece nos diagnósticos do provedor e pode mudar após uma reinicialização."
+          "channel_identity": "'Número do canal (recomendado)' usa a posição do canal na tabela do modem para nomear as entidades (permanece estável após reinicializações). 'ID do canal (DOCSIS)' usa o identificador DOCSIS do canal (corresponde ao diagnóstico do provedor, mas pode mudar ao reiniciar)."
         }
       },
       "detect_pick": {
@@ -97,7 +97,7 @@
         "data_description": {
           "model": "Selecione o modelo do seu modem na lista.",
           "entity_prefix": "Adiciona o nome do modelo ou IP aos Entity IDs. Necessário ao monitorar múltiplos modems.",
-          "channel_identity": "\"Channel Number (recommended)\" usa a posição do canal na tabela do modem para nomear as entidades (a posição se mantém após reinicializações). \"Channel ID (DOCSIS)\" usa o identificador do canal DOCSIS que aparece nos diagnósticos do provedor e pode mudar após uma reinicialização."
+          "channel_identity": "'Número do canal (recomendado)' usa a posição do canal na tabela do modem para nomear as entidades (permanece estável após reinicializações). 'ID do canal (DOCSIS)' usa o identificador DOCSIS do canal (corresponde ao diagnóstico do provedor, mas pode mudar ao reiniciar)."
         }
       },
       "no_match": {
@@ -180,6 +180,34 @@
     },
     "abort": {
       "unknown_model": "Modem configurado não encontrado no catálogo."
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "Todos",
+        "auto_detect": "Detectar automaticamente"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "Sim, este é o meu modem",
+        "others": "Não, mostrar outros resultados prováveis",
+        "manual": "Não, vou escolher manualmente"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "Padrão",
+        "model": "Modelo",
+        "ip": "Endereço IP"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "Número do canal (recomendado)",
+        "id": "ID do canal (DOCSIS)"
+      }
     }
   },
   "exceptions": {
