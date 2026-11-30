@@ -112,6 +112,10 @@ def _problems(sources: dict[str, str], strings: dict[str, Any], runtime: dict[st
             where = f"{file}:{call.lineno}"
             if functions.get(call) in runtime:
                 continue
+            name = getattr(call.func, "attr", None) or getattr(call.func, "id", None)
+            if name in _NOTIFY_CALLS and file != "notifications.py":
+                problems.extend(_check_common(where, name, call, keywords, strings, filled))
+                continue
             paths = _targets(file, classes.get(call, ""), call, keywords, strings)
             if not paths and passed is not None:
                 problems.append(f"{where}: passes placeholders for a step or key the test cannot resolve")
@@ -121,6 +125,32 @@ def _problems(sources: dict[str, str], strings: dict[str, Any], runtime: dict[st
         if not any(path == f or path.startswith(f + ".") for f in filled):
             problems.append(f"{path}: has placeholders but no call fills them")
     return problems
+
+
+# The notification helpers and the common keys each call fills; notifications.py implements them.
+_NOTIFY_CALLS = {"async_notify": ("_title", "_message"), "async_common_text": ("",)}
+
+
+def _check_common(
+    where: str, name: str, call: ast.Call, keywords: dict[str, ast.expr], strings: dict[str, Any], filled: set[str]
+) -> list[str]:
+    """Compare a notification call's placeholders with those of the common strings it renders."""
+    key = _literal(call.args[1]) if len(call.args) > 1 else None
+    if key is None:
+        return [f"{where}: a notification key the test cannot resolve"]
+    keys = [key + suffix for suffix in _NOTIFY_CALLS[name]]
+    common = strings.get("common", {})
+    if missing := [k for k in keys if k not in common]:
+        return [f"{where}: common.{missing[0]} is not in strings.json"]
+    filled.update(f"common.{k}" for k in keys)
+    used: set[str] = set().union(*(_placeholders(common[k]) for k in keys))
+    passed = keywords.get("placeholders", call.args[2] if len(call.args) > 2 else None)
+    if passed is not None and not (isinstance(passed, ast.Dict) and all(_literal(k) for k in passed.keys)):
+        return [f"{where}: placeholders built at runtime; pass a literal dict"]
+    given = {k for k in (_literal(k) for k in passed.keys) if k} if isinstance(passed, ast.Dict) else set()
+    if given != used:
+        return [f"{where}: common.{key} uses {sorted(used)}, code passes {sorted(given)}"]
+    return []
 
 
 def _check_call(where: str, path: str, passed: ast.expr | None, strings: dict[str, Any], filled: set[str]) -> list[str]:
@@ -166,6 +196,7 @@ def test_code_passes_the_placeholders_its_strings_use() -> None:
 
 _STRINGS_FIXTURE = {
     "config": {"step": {"model": {"description": "Pick a {manufacturer} model"}}},
+    "common": {"done_title": "Done [{model}]", "done_message": "{model} finished."},
     "exceptions": {"failed": {"message": "Failed: {error}"}},
     "issues": {},
 }
@@ -189,6 +220,14 @@ VIOLATIONS = [
 
 
 VIOLATIONS += [
+    pytest.param(
+        'await async_notify(h, "done", notification_id=n, placeholders={"name": m})',
+        "common.done uses ['model']",
+        id="notification-renamed",
+    ),
+    pytest.param(
+        'await async_notify(h, "gone", notification_id=n)', "common.gone_title is not in", id="notification-unknown"
+    ),
     pytest.param(
         'raise ConfigEntryNotReady(translation_domain=D, translation_key="missing")',
         "not in strings.json",
@@ -225,6 +264,7 @@ def test_matching_calls_pass() -> None:
     """Guard case: matching dicts, in any order, report nothing."""
     calls = (
         'self.async_show_form(step_id="model", description_placeholders={"manufacturer": m})\n        '
+        'await async_notify(h, "done", notification_id=n, placeholders={"model": m})\n        '
         'raise HomeAssistantError(translation_domain=D, translation_key="failed", '
         'translation_placeholders={"error": e})'
     )

@@ -34,6 +34,7 @@ from .const import (
     VERSION,
 )
 from .custom_config import build_report, catalog_sync_action
+from .notifications import async_notify
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -86,17 +87,11 @@ async def async_sync_with_catalog(hass: HomeAssistant, entry: ConfigEntry) -> No
         _drop_custom_config(hass, entry)
         ir.async_delete_issue(hass, DOMAIN, _issue_id(entry))
         _LOGGER.info("Custom config for %s matches the catalog file; now following the catalog", entry.title)
-        await hass.services.async_call(
-            "persistent_notification",
-            "create",
-            {
-                "title": "Cable Modem Monitor: Custom config retired",
-                "message": (
-                    f"The project's config for **{entry.title}** now matches your custom config, "
-                    "so this modem follows the project's config from now on and gets its future fixes."
-                ),
-                "notification_id": f"cable_modem_monitor_custom_config_{entry.entry_id}",
-            },
+        await async_notify(
+            hass,
+            "custom_config_retired",
+            notification_id=f"cable_modem_monitor_custom_config_{entry.entry_id}",
+            placeholders={"title": entry.title},
         )
         return
     if action == "repair":

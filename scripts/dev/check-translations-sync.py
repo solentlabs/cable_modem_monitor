@@ -6,7 +6,8 @@ translations/*.json (runtime). If they drift apart, labels show as raw
 key names in the UI.
 
 Translated scope is _TRANSLATED_SCOPE: config and options flows, their
-selectors, exception messages, repair issues and services (actions). A
+selectors, exception messages, repair issues, services (actions) and
+the persistent notifications in common. A
 section outside it stays in English only and relies on Home Assistant's
 per-key fallback. See docs/TRANSLATION_GUIDE.md for why.
 
@@ -54,7 +55,7 @@ _SNAPSHOT = Path(__file__).resolve().parent / "translations-source.json"
 
 # Sections every language file carries. A section outside this stays in
 # strings.json and en.json only.
-_TRANSLATED_SCOPE = ("config", "options", "selector", "exceptions", "issues", "services")
+_TRANSLATED_SCOPE = ("config", "options", "selector", "exceptions", "issues", "services", "common")
 
 # English values that may legitimately appear untranslated in any
 # language: the product name, and loanwords that are spelled the same
@@ -65,6 +66,7 @@ _ALLOW_IDENTICAL = frozenset(
         "Cable Modem Monitor",
         "Password",
         "Variant",
+        "no",  # es, it: the probe result "no" is the same word
     }
 )
 

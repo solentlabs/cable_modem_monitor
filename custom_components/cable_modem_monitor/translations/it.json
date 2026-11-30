@@ -349,5 +349,29 @@
     "config_load_failed_custom": {
       "message": "Impossibile caricare la configurazione del modem dalla configurazione personalizzata: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: modem online",
+    "onboarding_message": "{model} è online con {downstream} canali downstream e {upstream} canali upstream aggregati. Per aggiungere una scheda per questo modem, ricarica il browser, apri una dashboard, scegli \"Modifica la plancia\" → \"Aggiungi scheda\" e poi Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: modem online",
+    "onboarding_verify_message": "{model} è online con {downstream} canali downstream e {upstream} canali upstream aggregati. Per aggiungere una scheda per questo modem, ricarica il browser, apri una dashboard, scegli \"Modifica la plancia\" → \"Aggiungi scheda\" e poi Cable Modem.\n\nQuesto modello non è ancora stato confermato su hardware reale. Se i valori sembrano corretti, puoi aiutare a confermarlo: \"Scarica la diagnostica\" (Impostazioni > Dispositivi e servizi > Cable Modem Monitor > ...) e allega il file a una [issue Verify Working Modem]({verification_url}).",
+    "verification_title": "Cable Modem Monitor: aiuta a confermare il tuo modem",
+    "verification_message": "{model} non è ancora stato confermato su hardware reale. Se i valori sembrano corretti, puoi aiutare a confermarlo: \"Scarica la diagnostica\" (Impostazioni > Dispositivi e servizi > Cable Modem Monitor > ...) e allega il file a una [issue Verify Working Modem]({verification_url}).",
+    "lockout_title": "Cable Modem Monitor: il modem ha bloccato gli accessi",
+    "lockout_message": "{model} ha segnalato un blocco degli accessi, quindi il polling si è fermato. Attendi che il modem lo rimuova, oppure spegni e riaccendi il modem, poi ricarica l'integrazione per riprendere il polling. Se succede di nuovo, scarica la diagnostica (Impostazioni > Dispositivi e servizi > Cable Modem Monitor > ...) e apri una issue.",
+    "custom_config_retired_title": "Cable Modem Monitor: configurazione personalizzata dismessa",
+    "custom_config_retired_message": "La configurazione del progetto per **{title}** ora corrisponde alla tua configurazione personalizzata, quindi da ora questo modem segue la configurazione del progetto e ne riceve le correzioni future.",
+    "restart_sent_title": "Comando di riavvio inviato [{model}]",
+    "restart_sent_message": "Comando di riavvio di {model} inviato in {seconds} secondi.",
+    "restart_no_response_title": "Comando di riavvio inviato, nessuna risposta [{model}]",
+    "restart_no_response_message": "Comando di riavvio di {model} inviato in {seconds} secondi; il modem non ha risposto.",
+    "restart_failed_title": "Riavvio del modem non riuscito [{model}]",
+    "restart_failed_message": "Il riavvio di {model} non è stato inviato: {error}",
+    "reset_probed_title": "Ripristino delle entità completato",
+    "reset_probed_message": "Rimosse {count} entità e ricaricata l'integrazione.\n\nNuovo rilevamento dei test: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Ripristino delle entità completato",
+    "reset_skipped_message": "Rimosse {count} entità e ricaricata l'integrazione.\n\nNuovo rilevamento dei test saltato; i valori salvati sono stati mantenuti.",
+    "probe_yes": "sì",
+    "probe_no": "no"
   }
 }

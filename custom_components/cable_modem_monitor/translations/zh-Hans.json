@@ -349,5 +349,29 @@
     "config_load_failed_custom": {
       "message": "无法从自定义配置加载调制解调器配置：{error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor：调制解调器已上线",
+    "onboarding_message": "{model} 已上线，绑定了 {downstream} 个下行信道和 {upstream} 个上行信道。要为此调制解调器添加卡片，请刷新浏览器，打开一个仪表板，选择“编辑仪表盘”→“添加卡片”，然后选择 Cable Modem。",
+    "onboarding_verify_title": "Cable Modem Monitor：调制解调器已上线",
+    "onboarding_verify_message": "{model} 已上线，绑定了 {downstream} 个下行信道和 {upstream} 个上行信道。要为此调制解调器添加卡片，请刷新浏览器，打开一个仪表板，选择“编辑仪表盘”→“添加卡片”，然后选择 Cable Modem。\n\n此型号尚未在真实硬件上确认。如果读数看起来正确，您可以帮助确认：点击“下载诊断信息”（设置 > 设备与服务 > Cable Modem Monitor > ...），然后将文件附加到一个 [Verify Working Modem issue]({verification_url})。",
+    "verification_title": "Cable Modem Monitor：帮助确认您的调制解调器",
+    "verification_message": "{model} 尚未在真实硬件上确认。如果读数看起来正确，您可以帮助确认：点击“下载诊断信息”（设置 > 设备与服务 > Cable Modem Monitor > ...），然后将文件附加到一个 [Verify Working Modem issue]({verification_url})。",
+    "lockout_title": "Cable Modem Monitor：调制解调器已锁定登录",
+    "lockout_message": "{model} 报告了登录锁定，因此轮询已停止。请等待调制解调器解除锁定，或断电重启调制解调器，然后重新加载集成以恢复轮询。如果反复发生，请下载诊断信息（设置 > 设备与服务 > Cable Modem Monitor > ...）并提交 issue。",
+    "custom_config_retired_title": "Cable Modem Monitor：自定义配置已停用",
+    "custom_config_retired_message": "**{title}** 的项目配置现在与您的自定义配置一致，因此此调制解调器今后将使用项目配置，并获得其今后的修复。",
+    "restart_sent_title": "已发送重启命令 [{model}]",
+    "restart_sent_message": "{model} 的重启命令已在 {seconds} 秒内发送。",
+    "restart_no_response_title": "已发送重启命令，无响应 [{model}]",
+    "restart_no_response_message": "{model} 的重启命令已在 {seconds} 秒内发送；调制解调器没有响应。",
+    "restart_failed_title": "调制解调器重启失败 [{model}]",
+    "restart_failed_message": "{model} 的重启命令未发送：{error}",
+    "reset_probed_title": "实体重置完成",
+    "reset_probed_message": "已删除 {count} 个实体并重新加载集成。\n\n重新检测探测：ICMP={icmp}，HEAD={head}",
+    "reset_skipped_title": "实体重置完成",
+    "reset_skipped_message": "已删除 {count} 个实体并重新加载集成。\n\n已跳过重新检测探测；保留了已存储的值。",
+    "probe_yes": "是",
+    "probe_no": "否"
   }
 }

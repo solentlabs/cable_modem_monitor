@@ -349,5 +349,29 @@
     "config_load_failed_custom": {
       "message": "Não foi possível carregar a configuração do modem a partir da configuração personalizada: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: modem online",
+    "onboarding_message": "{model} está online com {downstream} canais downstream e {upstream} canais upstream agregados. Para adicionar um cartão para este modem, atualize o navegador, abra um painel, escolha \"Editar dashboard\" → \"Adicionar cartão\" e depois Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: modem online",
+    "onboarding_verify_message": "{model} está online com {downstream} canais downstream e {upstream} canais upstream agregados. Para adicionar um cartão para este modem, atualize o navegador, abra um painel, escolha \"Editar dashboard\" → \"Adicionar cartão\" e depois Cable Modem.\n\nEste modelo ainda não foi confirmado em hardware real. Se as leituras parecerem certas, você pode ajudar a confirmá-lo: \"Fazer download dos diagnósticos\" (Configurações > Dispositivos e serviços > Cable Modem Monitor > ...) e anexe o arquivo a uma [issue Verify Working Modem]({verification_url}).",
+    "verification_title": "Cable Modem Monitor: ajude a confirmar seu modem",
+    "verification_message": "{model} ainda não foi confirmado em hardware real. Se as leituras parecerem certas, você pode ajudar a confirmá-lo: \"Fazer download dos diagnósticos\" (Configurações > Dispositivos e serviços > Cable Modem Monitor > ...) e anexe o arquivo a uma [issue Verify Working Modem]({verification_url}).",
+    "lockout_title": "Cable Modem Monitor: o modem bloqueou os logins",
+    "lockout_message": "{model} informou um bloqueio de login, então a consulta parou. Espere o modem liberar, ou desligue e ligue o modem, e depois recarregue a integração para retomar a consulta. Se continuar acontecendo, faça download dos diagnósticos (Configurações > Dispositivos e serviços > Cable Modem Monitor > ...) e abra uma issue.",
+    "custom_config_retired_title": "Cable Modem Monitor: configuração personalizada aposentada",
+    "custom_config_retired_message": "A configuração do projeto para **{title}** agora corresponde à sua configuração personalizada, então a partir de agora este modem segue a configuração do projeto e recebe as correções futuras dela.",
+    "restart_sent_title": "Comando de reinício enviado [{model}]",
+    "restart_sent_message": "Comando de reinício de {model} enviado em {seconds} segundos.",
+    "restart_no_response_title": "Comando de reinício enviado, sem resposta [{model}]",
+    "restart_no_response_message": "Comando de reinício de {model} enviado em {seconds} segundos; o modem não respondeu.",
+    "restart_failed_title": "Falha ao reiniciar o modem [{model}]",
+    "restart_failed_message": "O reinício de {model} não foi enviado: {error}",
+    "reset_probed_title": "Redefinição de entidades concluída",
+    "reset_probed_message": "{count} entidades removidas e integração recarregada.\n\nNova detecção dos testes: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Redefinição de entidades concluída",
+    "reset_skipped_message": "{count} entidades removidas e integração recarregada.\n\nNova detecção dos testes ignorada; os valores salvos foram mantidos.",
+    "probe_yes": "sim",
+    "probe_no": "não"
   }
 }

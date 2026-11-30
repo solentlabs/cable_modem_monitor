@@ -349,5 +349,29 @@
     "config_load_failed_custom": {
       "message": "Det gick inte att läsa in modemkonfigurationen från den egna konfigurationen: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: Modemet är online",
+    "onboarding_message": "{model} är online med {downstream} sammanslagna nedströms- och {upstream} sammanslagna uppströmskanaler. Lägg till ett kort för det här modemet: uppdatera webbläsaren, öppna en instrumentpanel, välj ”Redigera kontrollpanel” → ”Lägg till kort” och sedan Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: Modemet är online",
+    "onboarding_verify_message": "{model} är online med {downstream} sammanslagna nedströms- och {upstream} sammanslagna uppströmskanaler. Lägg till ett kort för det här modemet: uppdatera webbläsaren, öppna en instrumentpanel, välj ”Redigera kontrollpanel” → ”Lägg till kort” och sedan Cable Modem.\n\nDen här modellen har inte bekräftats på riktig hårdvara än. Om värdena ser rätt ut kan du hjälpa till att bekräfta den: ”Ladda ner diagnostikdata” (Inställningar > Enheter och tjänster > Cable Modem Monitor > ...) och bifoga filen till ett [Verify Working Modem-ärende]({verification_url}).",
+    "verification_title": "Cable Modem Monitor: Hjälp till att bekräfta ditt modem",
+    "verification_message": "{model} har inte bekräftats på riktig hårdvara än. Om värdena ser rätt ut kan du hjälpa till att bekräfta den: ”Ladda ner diagnostikdata” (Inställningar > Enheter och tjänster > Cable Modem Monitor > ...) och bifoga filen till ett [Verify Working Modem-ärende]({verification_url}).",
+    "lockout_title": "Cable Modem Monitor: Modemet har spärrat inloggningar",
+    "lockout_message": "{model} rapporterade en inloggningsspärr, så pollningen har stoppats. Vänta tills modemet häver den, eller starta om modemet genom att bryta strömmen, och ladda sedan om integrationen för att återuppta pollningen. Om det händer igen, ladda ner diagnostikdata (Inställningar > Enheter och tjänster > Cable Modem Monitor > ...) och öppna ett ärende.",
+    "custom_config_retired_title": "Cable Modem Monitor: Egen konfiguration avvecklad",
+    "custom_config_retired_message": "Projektets konfiguration för **{title}** stämmer nu med din egen konfiguration, så det här modemet följer från och med nu projektets konfiguration och får dess framtida korrigeringar.",
+    "restart_sent_title": "Omstartskommando skickat [{model}]",
+    "restart_sent_message": "Omstartskommando för {model} skickat på {seconds} sekunder.",
+    "restart_no_response_title": "Omstartskommando skickat, inget svar [{model}]",
+    "restart_no_response_message": "Omstartskommando för {model} skickat på {seconds} sekunder; modemet svarade inte.",
+    "restart_failed_title": "Omstart av modem misslyckades [{model}]",
+    "restart_failed_message": "Omstarten av {model} skickades inte: {error}",
+    "reset_probed_title": "Återställning av entiteter klar",
+    "reset_probed_message": "Tog bort {count} entiteter och laddade om integrationen.\n\nNy identifiering av tester: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Återställning av entiteter klar",
+    "reset_skipped_message": "Tog bort {count} entiteter och laddade om integrationen.\n\nNy identifiering av tester hoppades över; de sparade värdena behölls.",
+    "probe_yes": "ja",
+    "probe_no": "nej"
   }
 }

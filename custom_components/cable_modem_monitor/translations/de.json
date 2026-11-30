@@ -349,5 +349,29 @@
     "config_load_failed_custom": {
       "message": "Modemkonfiguration aus der eigenen Konfiguration konnte nicht geladen werden: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: Modem ist online",
+    "onboarding_message": "{model} ist mit {downstream} gebündelten Downstream- und {upstream} gebündelten Upstream-Kanälen online. Um eine Karte für dieses Modem hinzuzufügen, lade deinen Browser neu, öffne ein Dashboard, wähle „Dashboard bearbeiten“ → „Karte hinzufügen“ und dann Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: Modem ist online",
+    "onboarding_verify_message": "{model} ist mit {downstream} gebündelten Downstream- und {upstream} gebündelten Upstream-Kanälen online. Um eine Karte für dieses Modem hinzuzufügen, lade deinen Browser neu, öffne ein Dashboard, wähle „Dashboard bearbeiten“ → „Karte hinzufügen“ und dann Cable Modem.\n\nDieses Modell wurde noch nicht auf echter Hardware bestätigt. Wenn die Werte stimmen, kannst du bei der Bestätigung helfen: „Diagnosedaten herunterladen“ (Einstellungen > Geräte & Dienste > Cable Modem Monitor > ...) und die Datei an ein [Verify Working Modem-Issue]({verification_url}) anhängen.",
+    "verification_title": "Cable Modem Monitor: Hilf, dein Modem zu bestätigen",
+    "verification_message": "{model} wurde noch nicht auf echter Hardware bestätigt. Wenn die Werte stimmen, kannst du bei der Bestätigung helfen: „Diagnosedaten herunterladen“ (Einstellungen > Geräte & Dienste > Cable Modem Monitor > ...) und die Datei an ein [Verify Working Modem-Issue]({verification_url}) anhängen.",
+    "lockout_title": "Cable Modem Monitor: Modem hat Anmeldungen gesperrt",
+    "lockout_message": "{model} hat eine Anmeldesperre gemeldet, daher wurde die Abfrage gestoppt. Warte, bis das Modem sie aufhebt, oder starte das Modem stromlos neu, und lade dann die Integration neu, um die Abfrage fortzusetzen. Wenn es wieder passiert, lade die Diagnosedaten herunter (Einstellungen > Geräte & Dienste > Cable Modem Monitor > ...) und eröffne ein Issue.",
+    "custom_config_retired_title": "Cable Modem Monitor: Eigene Konfiguration abgelöst",
+    "custom_config_retired_message": "Die Projektkonfiguration für **{title}** stimmt jetzt mit deiner eigenen Konfiguration überein. Dieses Modem folgt daher ab jetzt der Projektkonfiguration und erhält ihre künftigen Korrekturen.",
+    "restart_sent_title": "Neustart-Befehl gesendet [{model}]",
+    "restart_sent_message": "Neustart-Befehl für {model} in {seconds} Sekunden gesendet.",
+    "restart_no_response_title": "Neustart-Befehl gesendet, keine Antwort [{model}]",
+    "restart_no_response_message": "Neustart-Befehl für {model} in {seconds} Sekunden gesendet; das Modem hat nicht geantwortet.",
+    "restart_failed_title": "Modem-Neustart fehlgeschlagen [{model}]",
+    "restart_failed_message": "Der Neustart von {model} wurde nicht ausgelöst: {error}",
+    "reset_probed_title": "Entitäten zurückgesetzt",
+    "reset_probed_message": "{count} Entitäten entfernt und die Integration neu geladen.\n\nErneute Erkennung der Tests: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Entitäten zurückgesetzt",
+    "reset_skipped_message": "{count} Entitäten entfernt und die Integration neu geladen.\n\nErneute Erkennung der Tests übersprungen; die gespeicherten Werte wurden beibehalten.",
+    "probe_yes": "ja",
+    "probe_no": "nein"
   }
 }

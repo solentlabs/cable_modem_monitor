@@ -349,5 +349,29 @@
     "config_load_failed_custom": {
       "message": "Failed to load modem configuration from custom config: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: Modem online",
+    "onboarding_message": "{model} is online with {downstream} downstream and {upstream} upstream bonded channels. To add a card for this modem, refresh your browser, open a dashboard, choose Edit → Add card, and pick Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: Modem online",
+    "onboarding_verify_message": "{model} is online with {downstream} downstream and {upstream} upstream bonded channels. To add a card for this modem, refresh your browser, open a dashboard, choose Edit → Add card, and pick Cable Modem.\n\nThis model has not been confirmed on real hardware yet. If the readings look right, you can help confirm it: Download diagnostics (Settings > Devices & Services > Cable Modem Monitor > ...) and attach the file to a [Verify Working Modem issue]({verification_url}).",
+    "verification_title": "Cable Modem Monitor: Help confirm your modem",
+    "verification_message": "{model} has not been confirmed on real hardware yet. If the readings look right, you can help confirm it: Download diagnostics (Settings > Devices & Services > Cable Modem Monitor > ...) and attach the file to a [Verify Working Modem issue]({verification_url}).",
+    "lockout_title": "Cable Modem Monitor: Modem locked out logins",
+    "lockout_message": "{model} reported a login lockout, so polling has stopped. Wait for the modem to clear it, or power cycle the modem, then reload the integration to resume polling. If it keeps happening, download diagnostics (Settings > Devices & Services > Cable Modem Monitor > ...) and open an issue.",
+    "custom_config_retired_title": "Cable Modem Monitor: Custom config retired",
+    "custom_config_retired_message": "The project's config for **{title}** now matches your custom config, so this modem follows the project's config from now on and gets its future fixes.",
+    "restart_sent_title": "Restart Command Sent [{model}]",
+    "restart_sent_message": "{model} restart command dispatched in {seconds} seconds.",
+    "restart_no_response_title": "Restart Command Sent, No Response [{model}]",
+    "restart_no_response_message": "{model} restart command sent in {seconds} seconds; the modem did not answer.",
+    "restart_failed_title": "Modem Restart Failed [{model}]",
+    "restart_failed_message": "{model} restart did not dispatch: {error}",
+    "reset_probed_title": "Entity Reset Complete",
+    "reset_probed_message": "Removed {count} entities and reloaded the integration.\n\nProbe re-detection: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Entity Reset Complete",
+    "reset_skipped_message": "Removed {count} entities and reloaded the integration.\n\nProbe re-detection skipped; the stored values were kept.",
+    "probe_yes": "yes",
+    "probe_no": "no"
   }
 }

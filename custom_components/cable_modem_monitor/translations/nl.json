@@ -349,5 +349,29 @@
     "config_load_failed_custom": {
       "message": "Modemconfiguratie uit de eigen configuratie kon niet worden geladen: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: Modem is online",
+    "onboarding_message": "{model} is online met {downstream} gebundelde downstream- en {upstream} gebundelde upstreamkanalen. Om een kaart voor deze modem toe te voegen, ververs je browser, open een dashboard, kies 'Wijzig dashboard' → 'Kaart toevoegen' en kies Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: Modem is online",
+    "onboarding_verify_message": "{model} is online met {downstream} gebundelde downstream- en {upstream} gebundelde upstreamkanalen. Om een kaart voor deze modem toe te voegen, ververs je browser, open een dashboard, kies 'Wijzig dashboard' → 'Kaart toevoegen' en kies Cable Modem.\n\nDit model is nog niet bevestigd op echte hardware. Kloppen de waarden, dan kun je helpen het te bevestigen: 'Download diagnostieken' (Instellingen > Apparaten en diensten > Cable Modem Monitor > ...) en voeg het bestand toe aan een [Verify Working Modem-issue]({verification_url}).",
+    "verification_title": "Cable Modem Monitor: Help je modem te bevestigen",
+    "verification_message": "{model} is nog niet bevestigd op echte hardware. Kloppen de waarden, dan kun je helpen het te bevestigen: 'Download diagnostieken' (Instellingen > Apparaten en diensten > Cable Modem Monitor > ...) en voeg het bestand toe aan een [Verify Working Modem-issue]({verification_url}).",
+    "lockout_title": "Cable Modem Monitor: Modem heeft aanmeldingen geblokkeerd",
+    "lockout_message": "{model} meldde een aanmeldblokkade, dus het pollen is gestopt. Wacht tot de modem die opheft, of herstart de modem door de stroom eraf te halen, en herlaad daarna de integratie om het pollen te hervatten. Gebeurt het vaker, download dan de diagnostieken (Instellingen > Apparaten en diensten > Cable Modem Monitor > ...) en open een issue.",
+    "custom_config_retired_title": "Cable Modem Monitor: Eigen configuratie vervangen",
+    "custom_config_retired_message": "De projectconfiguratie voor **{title}** komt nu overeen met je eigen configuratie, dus deze modem volgt voortaan de projectconfiguratie en krijgt de toekomstige verbeteringen.",
+    "restart_sent_title": "Herstartopdracht verzonden [{model}]",
+    "restart_sent_message": "Herstartopdracht voor {model} verzonden in {seconds} seconden.",
+    "restart_no_response_title": "Herstartopdracht verzonden, geen antwoord [{model}]",
+    "restart_no_response_message": "Herstartopdracht voor {model} verzonden in {seconds} seconden; de modem antwoordde niet.",
+    "restart_failed_title": "Herstart van modem mislukt [{model}]",
+    "restart_failed_message": "Herstart van {model} niet verzonden: {error}",
+    "reset_probed_title": "Entiteiten opnieuw ingesteld",
+    "reset_probed_message": "{count} entiteiten verwijderd en de integratie herladen.\n\nTests opnieuw gedetecteerd: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Entiteiten opnieuw ingesteld",
+    "reset_skipped_message": "{count} entiteiten verwijderd en de integratie herladen.\n\nOpnieuw detecteren van tests overgeslagen; de opgeslagen waarden zijn behouden.",
+    "probe_yes": "ja",
+    "probe_no": "nee"
   }
 }

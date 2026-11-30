@@ -349,5 +349,29 @@
     "config_load_failed_custom": {
       "message": "Nie udało się wczytać konfiguracji modemu z własnej konfiguracji: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: modem online",
+    "onboarding_message": "{model} jest online z {downstream} połączonymi kanałami downstream i {upstream} połączonymi kanałami upstream. Aby dodać kartę dla tego modemu, odśwież przeglądarkę, otwórz pulpit, wybierz „Edytuj panel” → „Dodaj kartę”, a potem Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: modem online",
+    "onboarding_verify_message": "{model} jest online z {downstream} połączonymi kanałami downstream i {upstream} połączonymi kanałami upstream. Aby dodać kartę dla tego modemu, odśwież przeglądarkę, otwórz pulpit, wybierz „Edytuj panel” → „Dodaj kartę”, a potem Cable Modem.\n\nTen model nie został jeszcze potwierdzony na prawdziwym sprzęcie. Jeśli odczyty wyglądają dobrze, możesz pomóc go potwierdzić: „Pobierz diagnostykę” (Ustawienia > Urządzenia oraz usługi > Cable Modem Monitor > ...) i dołącz plik do [zgłoszenia Verify Working Modem]({verification_url}).",
+    "verification_title": "Cable Modem Monitor: pomóż potwierdzić swój modem",
+    "verification_message": "{model} nie został jeszcze potwierdzony na prawdziwym sprzęcie. Jeśli odczyty wyglądają dobrze, możesz pomóc go potwierdzić: „Pobierz diagnostykę” (Ustawienia > Urządzenia oraz usługi > Cable Modem Monitor > ...) i dołącz plik do [zgłoszenia Verify Working Modem]({verification_url}).",
+    "lockout_title": "Cable Modem Monitor: modem zablokował logowanie",
+    "lockout_message": "{model} zgłosił blokadę logowania, więc odpytywanie zostało zatrzymane. Poczekaj, aż modem ją zdejmie, lub wyłącz i włącz modem, a potem przeładuj integrację, aby wznowić odpytywanie. Jeśli to się powtarza, pobierz diagnostykę (Ustawienia > Urządzenia oraz usługi > Cable Modem Monitor > ...) i utwórz zgłoszenie.",
+    "custom_config_retired_title": "Cable Modem Monitor: własna konfiguracja wycofana",
+    "custom_config_retired_message": "Konfiguracja projektu dla **{title}** jest teraz zgodna z twoją własną konfiguracją, więc od teraz ten modem korzysta z konfiguracji projektu i otrzymuje jej przyszłe poprawki.",
+    "restart_sent_title": "Wysłano polecenie restartu [{model}]",
+    "restart_sent_message": "Polecenie restartu {model} wysłano w {seconds} s.",
+    "restart_no_response_title": "Wysłano polecenie restartu, brak odpowiedzi [{model}]",
+    "restart_no_response_message": "Polecenie restartu {model} wysłano w {seconds} s; modem nie odpowiedział.",
+    "restart_failed_title": "Restart modemu nie powiódł się [{model}]",
+    "restart_failed_message": "Restart {model} nie został wysłany: {error}",
+    "reset_probed_title": "Reset encji zakończony",
+    "reset_probed_message": "Usunięto encje ({count}) i przeładowano integrację.\n\nPonowne wykrycie testów: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Reset encji zakończony",
+    "reset_skipped_message": "Usunięto encje ({count}) i przeładowano integrację.\n\nPominięto ponowne wykrycie testów; zachowano zapisane wartości.",
+    "probe_yes": "tak",
+    "probe_no": "nie"
   }
 }

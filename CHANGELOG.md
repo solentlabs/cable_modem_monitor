@@ -29,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and fields in every supported language. Where a description names a
   Home Assistant button or menu, it uses that language's Home Assistant
   label.
+- **Notifications are translated.** The modem-online, confirm-your-modem,
+  login-lockout, custom-config, restart and entity-reset notifications
+  show in the language Home Assistant's server is set to.
 - **Translation checks for contributors.** The translation check fails
   when a translation's placeholders differ from the English, or when
   English text changes without its translations. Tests reject a setup

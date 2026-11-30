@@ -1447,6 +1447,11 @@ twice for a single poll of missing data, while an ID-mode channel reassignment,
 the case it was built for, can leave them unchanged. Defaulting identity mode to
 channel number addressed the latter (#197).
 
+Every notification's title and message are `common` strings in
+`strings.json`, created through `notifications.async_notify` in the
+server's language
+([TRANSLATION_GUIDE.md § Translating Persistent Notifications](../../../docs/TRANSLATION_GUIDE.md#translating-persistent-notifications)).
+
 ### Channel bond onboarding
 
 The data coordinator fires one persistent notification per config entry, the

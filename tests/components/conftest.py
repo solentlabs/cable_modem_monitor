@@ -6,11 +6,12 @@ All fixtures return realistic but deterministic data for reproducible tests.
 
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from homeassistant import config_entries
@@ -325,6 +326,28 @@ def mock_health_monitor(mock_health_info: HealthInfo) -> MagicMock:
 # ---------------------------------------------------------------------------
 # HA integration fixtures
 # ---------------------------------------------------------------------------
+
+
+_COMMON_EN = json.loads(
+    (Path(__file__).resolve().parents[2] / "custom_components/cable_modem_monitor/strings.json").read_text(
+        encoding="utf-8"
+    )
+)["common"]
+
+
+@pytest.fixture
+def english_notification_text() -> Iterator[None]:
+    """Serve notification text as HA's loader would on an English server, for tests whose hass is a mock.
+
+    A MagicMock hass cannot load translation files; test_notifications.py
+    covers the real loader.
+    """
+    flat = {f"component.{DOMAIN}.common.{key}": text for key, text in _COMMON_EN.items()}
+    with patch(
+        "custom_components.cable_modem_monitor.notifications.async_get_translations",
+        AsyncMock(return_value=flat),
+    ):
+        yield
 
 
 @pytest.fixture

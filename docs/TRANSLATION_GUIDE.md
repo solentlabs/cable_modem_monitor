@@ -52,9 +52,10 @@ from v3.9.0 until it was renamed `zh-Hans.json`.
 **In the code.** Code refers to text by key: a `translation_key` on
 selectors, raised exceptions and repair issues, plus
 `description_placeholders` or `translation_placeholders` for values known
-only at runtime. Text the code builds itself is not translated, except
-the variant dropdown's labels (see
-[Translating Selector Options](#translating-selector-options)).
+only at runtime. The variant dropdown's labels and the persistent
+notifications are built in code from translated strings (see
+[Translating Selector Options](#translating-selector-options) and
+[Translating Persistent Notifications](#translating-persistent-notifications)).
 
 **In the files.** `strings.json` holds the English and is copied
 verbatim to `translations/en.json`. Each other language carries only the
@@ -92,13 +93,13 @@ The translated sections are:
 - **Repair issues**: the issue and its fix flow
 - **Services (actions)**: names, descriptions and fields in the action
   editor
+- **Persistent notifications**: in `common`, see
+  [Translating Persistent Notifications](#translating-persistent-notifications)
 
 ### Translated Scope
 
 The goal is every user-facing surface except entity names and icons.
-One surface is outside the translated scope today: **persistent
-notifications**, whose text is built in Python rather than kept in
-`strings.json`.
+The dashboard card's settings form and titles are still English.
 
 Entity names stay English because in 8 of our 11 other languages, those
 in `NATIVE_ENTITY_IDS` (`homeassistant/generated/languages.py`), Home
@@ -269,6 +270,16 @@ them. The flow builds each label itself, taking the login type from
 back to Core's English. Home Assistant does not tell a flow the viewer's
 language, so these labels follow the server's language.
 
+### Translating Persistent Notifications
+
+Each notification `<key>` has `<key>_title` and `<key>_message` strings
+in `common`. Code creates it with
+`async_notify(hass, "<key>", notification_id=..., placeholders={...})`
+from `notifications.py`, passing the placeholders as a literal dict so
+`test_translation_placeholders.py` can check them. Home Assistant stores a
+notification as created and never learns the viewer's language, so the
+text follows the server's language.
+
 ### Adding a New Language
 
 1. Copy `en.json` to a file named with the language's Home Assistant
@@ -338,6 +349,10 @@ The translated sections look like this:
   },
   "exceptions": {
     "<translation_key>": { "message": "..." }
+  },
+  "common": {
+    "<key>_title": "...",
+    "<key>_message": "..."
   }
 }
 ```
