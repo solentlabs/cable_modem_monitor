@@ -325,6 +325,22 @@
         "bearer": "Вхід через JSON",
         "json_sjcl": "Вхід через JSON (SJCL)"
       }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Модем",
+        "include_status_card": "Картка стану",
+        "include_downstream_power": "Потужність downstream",
+        "include_downstream_snr": "SNR downstream",
+        "include_downstream_frequency": "Частота downstream",
+        "include_upstream_power": "Потужність upstream",
+        "include_upstream_frequency": "Частота upstream",
+        "include_errors": "Суми помилок",
+        "include_error_rates": "Частота помилок",
+        "include_latency": "Затримка",
+        "graph_hours": "Години графіка",
+        "short_titles": "Короткі заголовки"
+      }
     }
   },
   "exceptions": {

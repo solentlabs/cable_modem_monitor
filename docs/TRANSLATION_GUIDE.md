@@ -88,7 +88,8 @@ The translated sections are:
 
 - **Config flow**: setup titles, descriptions, field labels and errors
 - **Options flow**: the Configure page
-- **Selector options**: fixed choices in setup dropdowns and radio lists
+- **Selector options**: fixed choices in setup dropdowns and radio lists,
+  and the dashboard card's settings form labels
 - **Exception messages**: errors an action or setup raises
 - **Repair issues**: the issue and its fix flow
 - **Services (actions)**: names, descriptions and fields in the action
@@ -98,8 +99,13 @@ The translated sections are:
 
 ### Translated Scope
 
-The goal is every user-facing surface except entity names and icons.
-The dashboard card's settings form and titles are still English.
+Every user-facing surface is translated except entity names and icons,
+and the dashboard card's own content. The card's settings form follows
+the viewer's language (`selector.card_field`). Its graph titles and row
+names stay English: they name the same sensors in the same technical
+vocabulary as the entity names. Its messages stay English with the
+content. Home Assistant gives the card-picker description and the
+editor's setup errors no translation lookup.
 
 Entity names stay English because in 8 of our 11 other languages, those
 in `NATIVE_ENTITY_IDS` (`homeassistant/generated/languages.py`), Home
@@ -279,6 +285,15 @@ from `notifications.py`, passing the placeholders as a literal dict so
 `test_translation_placeholders.py` can check them. Home Assistant stores a
 notification as created and never learns the viewer's language, so the
 text follows the server's language.
+
+### Translating the Card's Settings Form
+
+The dashboard card's form labels are `selector.card_field.options.<field>`,
+one per field in the card's `getConfigForm` schema. The card's
+`computeLabel` reads them through Home Assistant's `localize` and falls
+back to its `LABELS`, which must equal the English in `strings.json`
+(`test_editor_label_fallbacks_match_the_translated_labels`). A new field
+needs both.
 
 ### Adding a New Language
 

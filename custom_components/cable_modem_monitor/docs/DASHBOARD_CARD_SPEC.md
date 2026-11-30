@@ -164,6 +164,12 @@ it in memory only.
   edit cannot drop the key. The form is accepted only if the harness
   check below passes; one card author reports `getConfigForm` unreliable
   for custom cards (air-quality-card v2.6.1).
+- **Language.** `computeLabel` takes each label from HA's `localize`,
+  falling back to the card's English. The card loads its labels
+  (`selector.card_field` in `strings.json`) with
+  `hass.loadBackendTranslation`, so they follow the viewer's language.
+  The layout's titles and row names stay English
+  (TRANSLATION_GUIDE.md § Translated Scope).
 - **YAML-only keys.** `channel_label`, `channel_grouping` and
   `status_card_exclude` are accepted in the card YAML and absent from the
   editor, matching the action's form (HA_ADAPTER_SPEC.md § Services).

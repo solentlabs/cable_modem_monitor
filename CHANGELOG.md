@@ -32,6 +32,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Notifications are translated.** The modem-online, confirm-your-modem,
   login-lockout, custom-config, restart and entity-reset notifications
   show in the language Home Assistant's server is set to.
+- **The Cable Modem card's settings form is translated.** Its field
+  labels show in each viewer's own language. The card's graph titles and
+  row names stay English, like the entity names they describe.
 - **Translation checks for contributors.** The translation check fails
   when a translation's placeholders differ from the English, or when
   English text changes without its translations. Tests reject a setup

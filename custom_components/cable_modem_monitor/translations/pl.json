@@ -325,6 +325,22 @@
         "bearer": "Logowanie JSON",
         "json_sjcl": "Logowanie JSON (SJCL)"
       }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Modem",
+        "include_status_card": "Karta stanu",
+        "include_downstream_power": "Moc downstream",
+        "include_downstream_snr": "SNR downstream",
+        "include_downstream_frequency": "Częstotliwość downstream",
+        "include_upstream_power": "Moc upstream",
+        "include_upstream_frequency": "Częstotliwość upstream",
+        "include_errors": "Sumy błędów",
+        "include_error_rates": "Częstości błędów",
+        "include_latency": "Opóźnienie",
+        "graph_hours": "Godziny wykresu",
+        "short_titles": "Krótkie tytuły"
+      }
     }
   },
   "exceptions": {

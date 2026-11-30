@@ -325,6 +325,22 @@
         "bearer": "Connexion JSON",
         "json_sjcl": "Connexion JSON (SJCL)"
       }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Modem",
+        "include_status_card": "Carte d'état",
+        "include_downstream_power": "Puissance descendante",
+        "include_downstream_snr": "SNR descendant",
+        "include_downstream_frequency": "Fréquence descendante",
+        "include_upstream_power": "Puissance montante",
+        "include_upstream_frequency": "Fréquence montante",
+        "include_errors": "Totaux d'erreurs",
+        "include_error_rates": "Taux d'erreurs",
+        "include_latency": "Latence",
+        "graph_hours": "Heures de graphique",
+        "short_titles": "Titres courts"
+      }
     }
   },
   "exceptions": {

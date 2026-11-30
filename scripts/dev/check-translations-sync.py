@@ -67,6 +67,7 @@ _ALLOW_IDENTICAL = frozenset(
         "Password",
         "Variant",
         "no",  # es, it: the probe result "no" is the same word
+        "Modem",  # the card form's modem field, the same word in most languages
     }
 )
 

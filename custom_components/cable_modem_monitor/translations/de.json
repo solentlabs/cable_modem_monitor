@@ -325,6 +325,22 @@
         "bearer": "JSON-Anmeldung",
         "json_sjcl": "JSON-Anmeldung (SJCL)"
       }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Modem",
+        "include_status_card": "Statuskarte",
+        "include_downstream_power": "Downstream-Leistung",
+        "include_downstream_snr": "Downstream-SNR",
+        "include_downstream_frequency": "Downstream-Frequenz",
+        "include_upstream_power": "Upstream-Leistung",
+        "include_upstream_frequency": "Upstream-Frequenz",
+        "include_errors": "Fehlersummen",
+        "include_error_rates": "Fehlerraten",
+        "include_latency": "Latenz",
+        "graph_hours": "Diagrammstunden",
+        "short_titles": "Kurze Titel"
+      }
     }
   },
   "exceptions": {

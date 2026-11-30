@@ -325,6 +325,22 @@
         "bearer": "Login JSON",
         "json_sjcl": "Login JSON (SJCL)"
       }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Modem",
+        "include_status_card": "Cartão de status",
+        "include_downstream_power": "Potência downstream",
+        "include_downstream_snr": "SNR downstream",
+        "include_downstream_frequency": "Frequência downstream",
+        "include_upstream_power": "Potência upstream",
+        "include_upstream_frequency": "Frequência upstream",
+        "include_errors": "Totais de erros",
+        "include_error_rates": "Taxas de erros",
+        "include_latency": "Latência",
+        "graph_hours": "Horas do gráfico",
+        "short_titles": "Títulos curtos"
+      }
     }
   },
   "exceptions": {

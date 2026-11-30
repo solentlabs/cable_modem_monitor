@@ -6,6 +6,7 @@ with the builders in test_services.py; here only the transport is checked.
 
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -159,3 +160,13 @@ def test_editor_fields_match_the_generator_schema() -> None:
             assert literals[default] == schema_keys[name].default(), name
         else:
             assert name == "device_id", f"{name} has no default in the form"
+
+
+def test_editor_label_fallbacks_match_the_translated_labels() -> None:
+    """The form's English fallback labels are strings.json selector.card_field, under the key the card asks for."""
+    source = (_FRONTEND / CARD_MODULE).read_text()
+    block = source[source.index("const LABELS = {") : source.index("};", source.index("const LABELS = {"))]
+    fallbacks = dict(re.findall(r'(\w+): "([^"]+)"', block))
+    strings = json.loads((_FRONTEND.parents[1] / "strings.json").read_text(encoding="utf-8"))
+    assert fallbacks == strings["selector"]["card_field"]["options"]
+    assert 'LABEL_KEY = "component.cable_modem_monitor.selector.card_field.options."' in source

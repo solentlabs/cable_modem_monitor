@@ -325,6 +325,22 @@
         "bearer": "Inicio de sesión JSON",
         "json_sjcl": "Inicio de sesión JSON (SJCL)"
       }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Módem",
+        "include_status_card": "Tarjeta de estado",
+        "include_downstream_power": "Potencia de bajada",
+        "include_downstream_snr": "SNR de bajada",
+        "include_downstream_frequency": "Frecuencia de bajada",
+        "include_upstream_power": "Potencia de subida",
+        "include_upstream_frequency": "Frecuencia de subida",
+        "include_errors": "Totales de errores",
+        "include_error_rates": "Tasas de errores",
+        "include_latency": "Latencia",
+        "graph_hours": "Horas del gráfico",
+        "short_titles": "Títulos cortos"
+      }
     }
   },
   "exceptions": {

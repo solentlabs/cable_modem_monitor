@@ -325,6 +325,22 @@
         "bearer": "JSON-inloggning",
         "json_sjcl": "JSON-inloggning (SJCL)"
       }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Modem",
+        "include_status_card": "Statuskort",
+        "include_downstream_power": "Nedströmseffekt",
+        "include_downstream_snr": "Nedströms-SNR",
+        "include_downstream_frequency": "Nedströmsfrekvens",
+        "include_upstream_power": "Uppströmseffekt",
+        "include_upstream_frequency": "Uppströmsfrekvens",
+        "include_errors": "Feltotaler",
+        "include_error_rates": "Felfrekvenser",
+        "include_latency": "Latens",
+        "graph_hours": "Diagramtimmar",
+        "short_titles": "Korta titlar"
+      }
     }
   },
   "exceptions": {

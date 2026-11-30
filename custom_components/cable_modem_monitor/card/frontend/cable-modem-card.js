@@ -16,6 +16,10 @@ const RETRY_MS = 30000;
 // carries one keeps the YAML editor, so a form edit never drops it.
 const YAML_ONLY_KEYS = ["channel_label", "channel_grouping", "status_card_exclude"];
 
+// Form labels in English: the fallback while the translated ones load from
+// strings.json selector.card_field (TRANSLATION_GUIDE.md § Translating the
+// Card's Settings Form).
+const LABEL_KEY = "component.cable_modem_monitor.selector.card_field.options.";
 const LABELS = {
   device_id: "Modem",
   include_status_card: "Status card",
@@ -53,7 +57,7 @@ class CableModemCard extends HTMLElement {
         { name: "graph_hours", default: 24, selector: { number: { min: 1, max: 168, mode: "box" } } },
         { name: "short_titles", default: true, selector: { boolean: {} } },
       ],
-      computeLabel: (field) => LABELS[field.name],
+      computeLabel: (field, localize) => (localize && localize(LABEL_KEY + field.name)) || LABELS[field.name],
       assertConfig: (config) => {
         const present = YAML_ONLY_KEYS.filter((key) => key in config);
         if (present.length) {
@@ -74,6 +78,7 @@ class CableModemCard extends HTMLElement {
     this._loading = false;
     this._reload = false;
     this._retryAt = 0;
+    this._labelsRequested = false;
   }
 
   setConfig(config) {
@@ -94,6 +99,11 @@ class CableModemCard extends HTMLElement {
 
   set hass(hass) {
     this._hass = hass;
+    if (!this._labelsRequested && hass.loadBackendTranslation) {
+      // Loads the form labels in the viewer's language for computeLabel's localize.
+      this._labelsRequested = true;
+      hass.loadBackendTranslation("selector", "cable_modem_monitor").catch(() => {});
+    }
     if (this._child) {
       this._child.hass = hass;
     }

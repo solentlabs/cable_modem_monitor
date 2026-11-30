@@ -325,6 +325,22 @@
         "bearer": "JSON 登录",
         "json_sjcl": "JSON 登录（SJCL）"
       }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "调制解调器",
+        "include_status_card": "状态卡片",
+        "include_downstream_power": "下行功率",
+        "include_downstream_snr": "下行 SNR",
+        "include_downstream_frequency": "下行频率",
+        "include_upstream_power": "上行功率",
+        "include_upstream_frequency": "上行频率",
+        "include_errors": "错误总数",
+        "include_error_rates": "错误率",
+        "include_latency": "延迟",
+        "graph_hours": "图表小时数",
+        "short_titles": "简短标题"
+      }
     }
   },
   "exceptions": {
