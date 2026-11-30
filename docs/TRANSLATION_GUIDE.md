@@ -10,7 +10,7 @@ This guide explains how Cable Modem Monitor handles internationalization (i18n) 
 | de | German | ✓ |
 | nl | Dutch | ✓ |
 | fr | French | ✓ |
-| zh-CN | Chinese (Simplified) | ✓ |
+| zh-Hans | Chinese (Simplified) | ✓ |
 | it | Italian | ✓ |
 | es | Spanish | ✓ |
 | pl | Polish | ✓ |
@@ -29,7 +29,7 @@ custom_components/cable_modem_monitor/translations/
 ├── de.json              # German
 ├── nl.json              # Dutch
 ├── fr.json              # French
-├── zh-CN.json           # Chinese (Simplified)
+├── zh-Hans.json         # Chinese (Simplified)
 ├── it.json              # Italian
 ├── es.json              # Spanish
 ├── pl.json              # Polish

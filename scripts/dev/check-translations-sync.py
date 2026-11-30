@@ -93,7 +93,7 @@ _MIN_DIACRITIC_DENSITY = {
     "ru": 400.0,
     "sv": 15.0,
     "uk": 400.0,
-    "zh-CN": 350.0,
+    "zh-Hans": 350.0,
 }
 
 

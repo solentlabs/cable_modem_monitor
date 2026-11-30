@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Chinese (Simplified) translations now load.** The file was named
+  `zh-CN.json`, a language code Home Assistant never asks for (it uses
+  `zh-Hans`), so since v3.9.0 Chinese users saw every setup and error
+  message in English. The file is now `zh-Hans.json`, and a test checks
+  that every translation file is named for a language Home Assistant
+  loads.
+
 ## [3.14.15-beta.10] - 2026-11-28
 
 ### Added
