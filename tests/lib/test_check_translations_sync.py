@@ -59,6 +59,7 @@ def test_extract_strings_returns_only_leaf_values() -> None:
 SCOPE = [
     pytest.param("config.step.user.title",  True,  id="config-in-scope"),
     pytest.param("options.step.init.data",  True,  id="options-in-scope"),
+    pytest.param("selector.confirm.options.yes", True, id="selector-in-scope"),
     pytest.param("services.restart.name",   False, id="services-out-of-scope"),
     pytest.param("entity.sensor.name",      False, id="entity-out-of-scope"),
 ]
@@ -67,7 +68,7 @@ SCOPE = [
 
 @pytest.mark.parametrize(("path", "expected"), SCOPE)
 def test_in_scope(path: str, expected: bool) -> None:
-    """Only config and options are translated; the rest falls back to English."""
+    """Only the declared scope is translated."""
     assert _mod._in_scope(path) is expected
 
 
@@ -267,3 +268,14 @@ def test_component_paths_are_anchored_to_the_repo_root() -> None:
 def test_committed_translations_are_in_sync() -> None:
     """What the pre-commit hook runs, against the real component."""
     assert _mod.main() == 0
+
+
+@pytest.mark.parametrize("path", sorted(_mod._TRANSLATIONS_DIR.glob("*.json")), ids=lambda path: path.stem)
+def test_selector_help_uses_displayed_option_labels(path: Path) -> None:
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    steps = catalog["config"]["step"]
+    selectors = catalog["selector"]
+    assert all(label in steps["manufacturer"]["description"] for label in selectors["manufacturer"]["options"].values())
+    for step in ("model", "detect_confirm", "detect_pick"):
+        description = steps[step]["data_description"]["channel_identity"]
+        assert all(label in description for label in selectors["channel_identity"]["options"].values())

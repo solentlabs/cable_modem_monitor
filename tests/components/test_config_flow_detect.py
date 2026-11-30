@@ -15,11 +15,13 @@ from unittest.mock import MagicMock, patch
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers.translation import async_get_translations
 from solentlabs.cable_modem_monitor_core.catalog_manager import ModemSummary
 from solentlabs.cable_modem_monitor_core.detection import Candidate, Detection, Observation, PageMatch, Reply
 from solentlabs.cable_modem_monitor_core.orchestration.events import DetectionChosen
 
 from custom_components.cable_modem_monitor.config_flow_detect import code_span, describe_observations, plan_detection
+from custom_components.cable_modem_monitor.const import DOMAIN
 
 from .conftest import FAKE_CATALOG, MOCK_SINGLE_VARIANT, MOCK_VALIDATION_RESULT, start_add_modem
 
@@ -87,14 +89,18 @@ async def _start(hass: HomeAssistant, detections: list[Detection]) -> Any:
     ):
         result: Any = await start_add_modem(hass)
         return await hass.config_entries.flow.async_configure(
-            result["flow_id"], user_input={"manufacturer": "__detect__"}
+            result["flow_id"], user_input={"manufacturer": "auto_detect"}
         )
 
 
-def _options(result: Any, field: str) -> list[dict[str, str]]:
+def _selector_config(result: Any, field: str) -> dict[str, Any]:
     schema = result["data_schema"].schema
     key = next(k for k in schema if k == field)
-    return list(schema[key].config["options"])
+    return schema[key].serialize()["selector"]["select"]
+
+
+def _options(result: Any, field: str) -> list[dict[str, str]]:
+    return list(_selector_config(result, field)["options"])
 
 
 async def test_auto_detect_is_the_second_step_1a_option(hass: HomeAssistant):
@@ -102,8 +108,23 @@ async def test_auto_detect_is_the_second_step_1a_option(hass: HomeAssistant):
     with patch(f"{_CF}.load_modem_catalog", return_value=CATALOG):
         result: Any = await start_add_modem(hass)
 
-    values = [o["value"] for o in _options(result, "manufacturer")]
-    assert values[:2] == ["__all__", "__detect__"]
+    manufacturer = _selector_config(result, "manufacturer")
+    assert manufacturer["translation_key"] == "manufacturer"
+    assert [option["value"] for option in manufacturer["options"]] == [
+        "all_manufacturers",
+        "auto_detect",
+        "Acme",
+        "Zeta",
+    ]
+    assert manufacturer["options"][2:] == [{"value": "Acme", "label": "Acme"}, {"value": "Zeta", "label": "Zeta"}]
+    labels = await async_get_translations(hass, "pt-BR", "selector", [DOMAIN])
+    prefix = f"component.{DOMAIN}.selector.{manufacturer['translation_key']}.options."
+    assert [labels.get(prefix + option["value"], option["label"]) for option in manufacturer["options"]] == [
+        "Todos",
+        "Detectar automaticamente",
+        "Acme",
+        "Zeta",
+    ]
 
 
 async def test_detect_runs_in_an_executor_thread(hass: HomeAssistant):
@@ -119,7 +140,7 @@ async def test_detect_runs_in_an_executor_thread(hass: HomeAssistant):
         patch(f"{_CF}.detect", fake_detect),
     ):
         result: Any = await start_add_modem(hass)
-        await hass.config_entries.flow.async_configure(result["flow_id"], user_input={"manufacturer": "__detect__"})
+        await hass.config_entries.flow.async_configure(result["flow_id"], user_input={"manufacturer": "auto_detect"})
 
     assert len(threads) == 1
     assert threads[0] is not threading.main_thread()
@@ -233,7 +254,7 @@ async def test_nothing_identified_lands_on_the_manufacturer_step_with_the_host_c
             hass, result["flow_id"], {"model": "Zeta/Z1", "entity_prefix": "none", "channel_identity": "number"}
         )
 
-    assert values == ["__all__", "Acme", "Zeta"]
+    assert values == ["all_manufacturers", "Acme", "Zeta"]
     assert _host_default(result) == "192.168.0.1"
     assert [(e.outcome, e.host, e.selected) for e in _chosen(log_event)] == [("no_match", "192.168.0.1", None)]
 
@@ -286,10 +307,10 @@ async def test_choose_manually_goes_straight_to_step_1a_with_the_host_carried(ha
         result: Any = await _start(hass, [_detection("192.168.0.1", models=[M1])])
         result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input={"choice": "manual"})
         assert result.get("step_id") == "manufacturer"
-        assert "__detect__" not in [o["value"] for o in _options(result, "manufacturer")]
+        assert "auto_detect" not in [o["value"] for o in _options(result, "manufacturer")]
 
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], user_input={"manufacturer": "__all__"}
+            result["flow_id"], user_input={"manufacturer": "all_manufacturers"}
         )
         result = await _confirm(
             hass, result["flow_id"], {"model": "Acme/M2", "entity_prefix": "none", "channel_identity": "number"}
@@ -430,11 +451,11 @@ async def test_a_failed_sweep_lands_on_manual_selection(hass: HomeAssistant):
     ):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], user_input={"manufacturer": "__detect__"}
+            result["flow_id"], user_input={"manufacturer": "auto_detect"}
         )
 
     assert result.get("step_id") == "manufacturer"
-    assert "__detect__" not in [o["value"] for o in _options(result, "manufacturer")]
+    assert "auto_detect" not in [o["value"] for o in _options(result, "manufacturer")]
     assert [(e.outcome, e.host, e.selected) for e in _chosen(log_event)] == [("no_match", None, None)]
 
 
@@ -458,9 +479,15 @@ def _detection_with_tier_2(
 async def test_confirm_offers_three_ways_to_answer(hass: HomeAssistant):
     result: Any = await _start(hass, [_d(H1, models=[M1])])
 
-    options = [o["value"] for o in _options(result, "choice")]
+    for field, translation_key, values in (
+        ("choice", "confirm", ["yes", "others", "manual"]),
+        ("entity_prefix", "entity_prefix", ["none", "model", "ip"]),
+        ("channel_identity", "channel_identity", ["number", "id"]),
+    ):
+        config = _selector_config(result, field)
+        assert config["translation_key"] == translation_key
+        assert config["options"] == values
     key: Any = next(k for k in result["data_schema"].schema if k == "choice")
-    assert options == ["yes", "others", "manual"]
     assert key.default() == "yes"
 
 
@@ -491,5 +518,5 @@ async def test_other_likely_matches_with_none_left_opens_the_manufacturer_step(h
         )
 
     assert result.get("step_id") == "manufacturer"
-    assert "__detect__" not in [o["value"] for o in _options(result, "manufacturer")]
+    assert "auto_detect" not in [o["value"] for o in _options(result, "manufacturer")]
     assert [(e.outcome, e.host, e.selected) for e in _chosen(log_event)] == [("rejected", H2, None)]

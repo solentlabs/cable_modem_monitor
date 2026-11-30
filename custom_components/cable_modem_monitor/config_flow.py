@@ -95,10 +95,10 @@ from .lib.host_validation import parse_host_input
 _LOGGER = logging.getLogger(__name__)
 
 # Sentinel value for the "All manufacturers" option
-_ALL_MANUFACTURERS = "__all__"
+_ALL_MANUFACTURERS = "all_manufacturers"
 
 # Sentinel value for the "Auto-detect" option (CONFIG_FLOW_SPEC § Auto-detect)
-_AUTO_DETECT = "__detect__"
+_AUTO_DETECT = "auto_detect"
 
 # Values of the confirm page's three-way choice (CONFIG_FLOW_SPEC § Auto-detect)
 _CONFIRM_YES = "yes"
@@ -300,11 +300,12 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
             self._selected_manufacturer = user_input["manufacturer"]
             return await self.async_step_model()
 
-        options = [selector.SelectOptionDict(value=_ALL_MANUFACTURERS, label="All")] + [
+        # Home Assistant translates the sentinels and keeps catalog names as labels.
+        options = [selector.SelectOptionDict(value=_ALL_MANUFACTURERS, label=_ALL_MANUFACTURERS)] + [
             selector.SelectOptionDict(value=m, label=m) for m in get_manufacturers(self._summaries)
         ]
         if not self._detect_attempted:
-            options.insert(1, selector.SelectOptionDict(value=_AUTO_DETECT, label="Auto-detect"))
+            options.insert(1, selector.SelectOptionDict(value=_AUTO_DETECT, label=_AUTO_DETECT))
 
         return self.async_show_form(
             step_id="manufacturer",
@@ -313,6 +314,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
                     vol.Required("manufacturer"): selector.SelectSelector(
                         selector.SelectSelectorConfig(
                             options=options,
+                            translation_key="manufacturer",
                             mode=selector.SelectSelectorMode.DROPDOWN,
                         )
                     ),
@@ -386,16 +388,20 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
     def _prefix_identity_fields(self) -> dict[Any, Any]:
         """Entity prefix and channel identity fields, shared by Step 1b and the Auto-detect pages."""
         prefix_options = _build_prefix_options(self.hass)
-        identity_options = [
-            selector.SelectOptionDict(value=ChannelIdentity.NUMBER, label="Channel Number (recommended)"),
-            selector.SelectOptionDict(value=ChannelIdentity.ID, label="Channel ID (DOCSIS)"),
-        ]
         return {
-            vol.Required(CONF_ENTITY_PREFIX, default=prefix_options[0]["value"]): selector.SelectSelector(
-                selector.SelectSelectorConfig(options=prefix_options, mode=selector.SelectSelectorMode.DROPDOWN)
+            vol.Required(CONF_ENTITY_PREFIX, default=prefix_options[0]): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=prefix_options,
+                    translation_key=CONF_ENTITY_PREFIX,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
             ),
             vol.Required(CONF_CHANNEL_IDENTITY, default=ChannelIdentity.NUMBER): selector.SelectSelector(
-                selector.SelectSelectorConfig(options=identity_options, mode=selector.SelectSelectorMode.DROPDOWN)
+                selector.SelectSelectorConfig(
+                    options=[ChannelIdentity.NUMBER, ChannelIdentity.ID],
+                    translation_key=CONF_CHANNEL_IDENTITY,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
             ),
         }
 
@@ -538,11 +544,8 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
                 {
                     vol.Required("choice", default=_CONFIRM_YES): selector.SelectSelector(
                         selector.SelectSelectorConfig(
-                            options=[
-                                selector.SelectOptionDict(value=_CONFIRM_YES, label="Yes, this is my modem"),
-                                selector.SelectOptionDict(value=_CONFIRM_OTHERS, label="No, show other likely matches"),
-                                selector.SelectOptionDict(value=_CONFIRM_MANUAL, label="No, I'll choose manually"),
-                            ],
+                            options=[_CONFIRM_YES, _CONFIRM_OTHERS, _CONFIRM_MANUAL],
+                            translation_key="confirm",
                             mode=selector.SelectSelectorMode.LIST,
                         )
                     ),
@@ -1390,7 +1393,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
 # =============================================================================
 
 
-def _build_prefix_options(hass: HomeAssistant) -> list[selector.SelectOptionDict]:
+def _build_prefix_options(hass: HomeAssistant) -> list[EntityPrefix]:
     """Build entity prefix dropdown based on existing entries.
 
     ``none`` (Default) is only available when no other entry already uses it.
@@ -1399,16 +1402,9 @@ def _build_prefix_options(hass: HomeAssistant) -> list[selector.SelectOptionDict
     none_in_use = any(e.data.get(CONF_ENTITY_PREFIX) == EntityPrefix.NONE for e in existing)
 
     if none_in_use or existing:
-        return [
-            selector.SelectOptionDict(value=EntityPrefix.MODEL, label="Model"),
-            selector.SelectOptionDict(value=EntityPrefix.IP, label="IP Address"),
-        ]
+        return [EntityPrefix.MODEL, EntityPrefix.IP]
 
-    return [
-        selector.SelectOptionDict(value=EntityPrefix.NONE, label="Default"),
-        selector.SelectOptionDict(value=EntityPrefix.MODEL, label="Model"),
-        selector.SelectOptionDict(value=EntityPrefix.IP, label="IP Address"),
-    ]
+    return [EntityPrefix.NONE, EntityPrefix.MODEL, EntityPrefix.IP]
 
 
 def _build_reauth_schema(

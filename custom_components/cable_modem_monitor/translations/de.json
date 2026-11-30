@@ -11,7 +11,7 @@
       },
       "manufacturer": {
         "title": "Kabelmodem-Monitor",
-        "description": "Wähle einen Hersteller, wähle 'Alle' oder wähle 'Auto-detect', um dein Modem im Netzwerk zu suchen.",
+        "description": "Wähle einen Hersteller oder 'Alle'. Mit 'Automatisch erkennen' suchst du dein Modem im Netzwerk.",
         "data": {
           "manufacturer": "Hersteller"
         }
@@ -27,7 +27,7 @@
         "data_description": {
           "model": "Wähle dein Modemmodell aus der Liste.",
           "entity_prefix": "Fügt Modellname oder IP zu Entity IDs hinzu. Erforderlich bei Überwachung mehrerer Modems.",
-          "channel_identity": "Kanalnummer benennt Entitäten nach der Zeilenposition im Modem (bleibt über Neustarts hinweg stabil). Kanal-ID verwendet die DOCSIS-Kanal-ID (entspricht der ISP-Diagnose, kann sich bei einem Neustart aber ändern)."
+          "channel_identity": "'Kanalnummer (empfohlen)' benennt Entitäten nach der Position des Kanals in der Modemtabelle (bleibt nach einem Neustart stabil). 'Kanal-ID (DOCSIS)' verwendet die DOCSIS-Kanal-ID (stimmt mit den Diagnosedaten des Anbieters überein, kann sich aber bei einem Neustart ändern)."
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "Wähle die erste Option, um fortzufahren. Die zweite zeigt weitere wahrscheinliche Treffer der Suche, die dritte öffnet die vollständige Herstellerliste.",
           "entity_prefix": "Fügt Modellname oder IP zu Entity IDs hinzu. Erforderlich bei Überwachung mehrerer Modems.",
-          "channel_identity": "Kanalnummer benennt Entitäten nach der Zeilenposition im Modem (bleibt über Neustarts hinweg stabil). Kanal-ID verwendet die DOCSIS-Kanal-ID (entspricht der ISP-Diagnose, kann sich bei einem Neustart aber ändern)."
+          "channel_identity": "'Kanalnummer (empfohlen)' benennt Entitäten nach der Position des Kanals in der Modemtabelle (bleibt nach einem Neustart stabil). 'Kanal-ID (DOCSIS)' verwendet die DOCSIS-Kanal-ID (stimmt mit den Diagnosedaten des Anbieters überein, kann sich aber bei einem Neustart ändern)."
         }
       },
       "detect_pick": {
@@ -97,7 +97,7 @@
         "data_description": {
           "model": "Wähle dein Modemmodell aus der Liste.",
           "entity_prefix": "Fügt Modellname oder IP zu Entity IDs hinzu. Erforderlich bei Überwachung mehrerer Modems.",
-          "channel_identity": "Kanalnummer benennt Entitäten nach der Zeilenposition im Modem (bleibt über Neustarts hinweg stabil). Kanal-ID verwendet die DOCSIS-Kanal-ID (entspricht der ISP-Diagnose, kann sich bei einem Neustart aber ändern)."
+          "channel_identity": "'Kanalnummer (empfohlen)' benennt Entitäten nach der Position des Kanals in der Modemtabelle (bleibt nach einem Neustart stabil). 'Kanal-ID (DOCSIS)' verwendet die DOCSIS-Kanal-ID (stimmt mit den Diagnosedaten des Anbieters überein, kann sich aber bei einem Neustart ändern)."
         }
       },
       "no_match": {
@@ -180,6 +180,34 @@
     },
     "abort": {
       "unknown_model": "Konfiguriertes Modem nicht im Katalog gefunden."
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "Alle",
+        "auto_detect": "Automatisch erkennen"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "Ja, das ist mein Modem",
+        "others": "Nein, andere wahrscheinliche Treffer anzeigen",
+        "manual": "Nein, ich wähle manuell"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "Standard",
+        "model": "Modell",
+        "ip": "IP-Adresse"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "Kanalnummer (empfohlen)",
+        "id": "Kanal-ID (DOCSIS)"
+      }
     }
   },
   "exceptions": {
