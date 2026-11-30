@@ -102,7 +102,7 @@
       },
       "no_match": {
         "title": "Nie rozpoznano modemu",
-        "description": "Auto-detect nie rozpoznał modemu. Może to oznaczać, że nie jest jeszcze obsługiwany.\n\nCo odpowiedziało:\n\n{observed}\n\nWybierz następnie modem samodzielnie. Zobacz [listę obsługiwanych modemów]({catalog_url}) lub [zgłoś prośbę o obsługę swojego modemu]({request_url})."
+        "description": "Opcja „Wykryj automatycznie” nie rozpoznała modemu. Może to oznaczać, że nie jest jeszcze obsługiwany.\n\nCo odpowiedziało:\n\n| Adres | Odpowiedź | Serwer | Tytuł | WWW-Authenticate | Pole hasła |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nWybierz następnie modem samodzielnie. Zobacz [listę obsługiwanych modemów]({catalog_url}) lub [zgłoś prośbę o obsługę swojego modemu]({request_url})."
       }
     },
     "error": {
@@ -223,6 +223,19 @@
       "options": {
         "number": "Numer kanału (zalecany)",
         "id": "Identyfikator kanału (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Brak autentykacji",
+        "basic": "Autentykacja Basic",
+        "form": "Logowanie przez formularz",
+        "form_cbn": "Logowanie przez formularz CBN",
+        "form_nonce": "Logowanie przez formularz (Nonce)",
+        "form_pbkdf2": "Logowanie przez formularz (PBKDF2)",
+        "form_sjcl": "Logowanie przez formularz (SJCL)",
+        "bearer": "Logowanie JSON",
+        "json_sjcl": "Logowanie JSON (SJCL)"
       }
     }
   },

@@ -102,7 +102,7 @@
       },
       "no_match": {
         "title": "未能识别调制解调器",
-        "description": "Auto-detect 未能识别您的调制解调器。这可能意味着它尚未受支持。\n\n响应内容：\n\n{observed}\n\n接下来请手动选择您的调制解调器。查看[支持的调制解调器列表]({catalog_url})，或[申请支持您的调制解调器]({request_url})。"
+        "description": "“自动检测”未能识别您的调制解调器。这可能意味着它尚未受支持。\n\n响应内容：\n\n| 地址 | 响应 | 服务器 | 标题 | WWW-Authenticate | 密码字段 |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\n接下来请手动选择您的调制解调器。查看[支持的调制解调器列表]({catalog_url})，或[申请支持您的调制解调器]({request_url})。"
       }
     },
     "error": {
@@ -223,6 +223,19 @@
       "options": {
         "number": "信道编号（推荐）",
         "id": "信道 ID（DOCSIS）"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "无需认证",
+        "basic": "Basic 认证",
+        "form": "表单登录",
+        "form_cbn": "表单登录 CBN",
+        "form_nonce": "表单登录（Nonce）",
+        "form_pbkdf2": "表单登录（PBKDF2）",
+        "form_sjcl": "表单登录（SJCL）",
+        "bearer": "JSON 登录",
+        "json_sjcl": "JSON 登录（SJCL）"
       }
     }
   },

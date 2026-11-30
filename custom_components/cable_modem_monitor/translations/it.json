@@ -102,7 +102,7 @@
       },
       "no_match": {
         "title": "Modem non identificato",
-        "description": "Auto-detect non ha identificato il modem. Può significare che non è ancora supportato.\n\nCosa ha risposto:\n\n{observed}\n\nScegli poi il modem manualmente. Consulta l'[elenco dei modem supportati]({catalog_url}) oppure [richiedi il supporto per il tuo modem]({request_url})."
+        "description": "\"Rileva automaticamente\" non ha identificato il modem. Può significare che non è ancora supportato.\n\nCosa ha risposto:\n\n| Indirizzo | Risposta | Server | Titolo | WWW-Authenticate | Campo password |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nScegli poi il modem manualmente. Consulta l'[elenco dei modem supportati]({catalog_url}) oppure [richiedi il supporto per il tuo modem]({request_url})."
       }
     },
     "error": {
@@ -223,6 +223,19 @@
       "options": {
         "number": "Numero canale (consigliato)",
         "id": "ID canale (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Nessuna autenticazione",
+        "basic": "Autenticazione Basic",
+        "form": "Accesso tramite modulo",
+        "form_cbn": "Accesso tramite modulo CBN",
+        "form_nonce": "Accesso tramite modulo (Nonce)",
+        "form_pbkdf2": "Accesso tramite modulo (PBKDF2)",
+        "form_sjcl": "Accesso tramite modulo (SJCL)",
+        "bearer": "Accesso JSON",
+        "json_sjcl": "Accesso JSON (SJCL)"
       }
     }
   },

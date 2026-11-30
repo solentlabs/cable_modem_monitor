@@ -102,7 +102,7 @@
       },
       "no_match": {
         "title": "Modem niet herkend",
-        "description": "Auto-detect heeft je modem niet herkend. Dat kan betekenen dat het nog niet wordt ondersteund.\n\nWat er antwoordde:\n\n{observed}\n\nKies hierna zelf je modem. Bekijk de [lijst met ondersteunde modems]({catalog_url}) of [vraag ondersteuning aan voor je modem]({request_url})."
+        "description": "\"Automatisch detecteren\" heeft je modem niet herkend. Dat kan betekenen dat het nog niet wordt ondersteund.\n\nWat er antwoordde:\n\n| Adres | Antwoord | Server | Titel | WWW-Authenticate | Wachtwoordveld |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nKies hierna zelf je modem. Bekijk de [lijst met ondersteunde modems]({catalog_url}) of [vraag ondersteuning aan voor je modem]({request_url})."
       }
     },
     "error": {
@@ -223,6 +223,19 @@
       "options": {
         "number": "Kanaalnummer (aanbevolen)",
         "id": "Kanaal-ID (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Geen authenticatie",
+        "basic": "Basic-authenticatie",
+        "form": "Formulieraanmelding",
+        "form_cbn": "Formulieraanmelding CBN",
+        "form_nonce": "Formulieraanmelding (Nonce)",
+        "form_pbkdf2": "Formulieraanmelding (PBKDF2)",
+        "form_sjcl": "Formulieraanmelding (SJCL)",
+        "bearer": "JSON-aanmelding",
+        "json_sjcl": "JSON-aanmelding (SJCL)"
       }
     }
   },

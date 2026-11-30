@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   text in #239.
 - **The "Project config changed" repair is translated.** The repair issue
   and its fix step show in every supported language.
+- **The last English on the setup screens is translated.** The login
+  types in the variant list (Form Login, No Authentication and the like)
+  show in the language Home Assistant's server is set to. The page shown
+  when Auto-detect finds no modem lists what answered in a translated
+  table and names Auto-detect as its dropdown does. Protocol names such
+  as HNAP and URL Token stay as they are.
 - **Translation checks for contributors.** The translation check fails
   when a translation's placeholders differ from the English, or when
   English text changes without its translations. Tests reject a setup

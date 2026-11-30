@@ -102,7 +102,7 @@
       },
       "no_match": {
         "title": "Modem non identifié",
-        "description": "Auto-detect n'a pas identifié votre modem. Cela peut signifier qu'il n'est pas encore pris en charge.\n\nCe qui a répondu :\n\n{observed}\n\nChoisissez ensuite votre modem vous-même. Consultez la [liste des modems pris en charge]({catalog_url}) ou [demandez la prise en charge de votre modem]({request_url})."
+        "description": "« Détecter automatiquement » n'a pas identifié votre modem. Cela peut signifier qu'il n'est pas encore pris en charge.\n\nCe qui a répondu :\n\n| Adresse | Réponse | Serveur | Titre | WWW-Authenticate | Champ de mot de passe |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nChoisissez ensuite votre modem vous-même. Consultez la [liste des modems pris en charge]({catalog_url}) ou [demandez la prise en charge de votre modem]({request_url})."
       }
     },
     "error": {
@@ -223,6 +223,19 @@
       "options": {
         "number": "Numéro de canal (recommandé)",
         "id": "ID de canal (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Aucune authentification",
+        "basic": "Authentification Basic",
+        "form": "Connexion par formulaire",
+        "form_cbn": "Connexion par formulaire CBN",
+        "form_nonce": "Connexion par formulaire (Nonce)",
+        "form_pbkdf2": "Connexion par formulaire (PBKDF2)",
+        "form_sjcl": "Connexion par formulaire (SJCL)",
+        "bearer": "Connexion JSON",
+        "json_sjcl": "Connexion JSON (SJCL)"
       }
     }
   },

@@ -52,7 +52,9 @@ from v3.9.0 until it was renamed `zh-Hans.json`.
 **In the code.** Code refers to text by key: a `translation_key` on
 selectors, raised exceptions and repair issues, plus
 `description_placeholders` or `translation_placeholders` for values known
-only at runtime. Text the code builds itself is not translated.
+only at runtime. Text the code builds itself is not translated, except
+the variant dropdown's labels (see
+[Translating Selector Options](#translating-selector-options)).
 
 **In the files.** `strings.json` holds the English and is copied
 verbatim to `translations/en.json`. Each other language carries only the
@@ -139,9 +141,10 @@ Keep these terms unchanged:
 - Cable Modem Monitor
 - Home Assistant
 - DOCSIS
-- HNAP
 - IP address formats (192.168.100.1)
 - Technical terms: ping, HTTP, VPN, WiFi
+- Login scheme and protocol names: HNAP, JSON-RPC, URL Token, Basic,
+  CBN, Nonce, PBKDF2, SJCL, and the `WWW-Authenticate` header
 
 ## Translation Glossary
 
@@ -254,6 +257,12 @@ language files. Keep the option values used by the flow stable. If the
 field also contains manufacturer names from the catalog, pass each name
 as its label and let Home Assistant use it directly. Use the exact
 translated option names when the field's help text refers to them.
+
+The variant dropdown's options are catalog entries, so no key can name
+them. The flow builds each label itself, taking the login type from
+`selector.auth_strategy` through `async_auth_strategy_labels` and falling
+back to Core's English. Home Assistant does not tell a flow the viewer's
+language, so these labels follow the server's language.
 
 ### Adding a New Language
 

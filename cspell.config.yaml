@@ -73,6 +73,8 @@ ignoreWords:
   - Authentifizierung
   - fehlgeschlagen
   - Kanalbenennung
+  - Formular
+  - Keine
   - módem
   - Número
   - Detectar
@@ -728,6 +730,8 @@ words:
   - tmpclaude
 
   # Spec/doc vocabulary (incl. British spellings)
+  - dedup
+  - unasserted
   - prefilter
   - undercount
   - unexpressible

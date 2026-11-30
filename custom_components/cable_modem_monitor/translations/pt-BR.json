@@ -102,7 +102,7 @@
       },
       "no_match": {
         "title": "Modem não identificado",
-        "description": "O Auto-detect não identificou seu modem. Isso pode significar que ele ainda não é compatível.\n\nO que respondeu:\n\n{observed}\n\nEscolha o seu modem manualmente a seguir. Consulte a [lista de modems compatíveis]({catalog_url}) ou [solicite suporte para o seu modem]({request_url})."
+        "description": "O \"Detectar automaticamente\" não identificou seu modem. Isso pode significar que ele ainda não é compatível.\n\nO que respondeu:\n\n| Endereço | Resposta | Servidor | Título | WWW-Authenticate | Campo de senha |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nEscolha o seu modem manualmente a seguir. Consulte a [lista de modems compatíveis]({catalog_url}) ou [solicite suporte para o seu modem]({request_url})."
       }
     },
     "error": {
@@ -223,6 +223,19 @@
       "options": {
         "number": "Número do canal (recomendado)",
         "id": "ID do canal (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Sem autenticação",
+        "basic": "Autenticação Basic",
+        "form": "Login por formulário",
+        "form_cbn": "Login por formulário CBN",
+        "form_nonce": "Login por formulário (Nonce)",
+        "form_pbkdf2": "Login por formulário (PBKDF2)",
+        "form_sjcl": "Login por formulário (SJCL)",
+        "bearer": "Login JSON",
+        "json_sjcl": "Login JSON (SJCL)"
       }
     }
   },

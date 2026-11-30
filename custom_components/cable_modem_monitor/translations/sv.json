@@ -102,7 +102,7 @@
       },
       "no_match": {
         "title": "Modemet identifierades inte",
-        "description": "Auto-detect identifierade inte ditt modem. Det kan betyda att det inte stöds ännu.\n\nVad som svarade:\n\n{observed}\n\nVälj ditt modem själv härnäst. Se [listan över modem som stöds]({catalog_url}) eller [begär stöd för ditt modem]({request_url})."
+        "description": "”Identifiera automatiskt” identifierade inte ditt modem. Det kan betyda att det inte stöds ännu.\n\nVad som svarade:\n\n| Adress | Svar | Server | Titel | WWW-Authenticate | Lösenordsfält |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nVälj ditt modem själv härnäst. Se [listan över modem som stöds]({catalog_url}) eller [begär stöd för ditt modem]({request_url})."
       }
     },
     "error": {
@@ -223,6 +223,19 @@
       "options": {
         "number": "Kanalnummer (rekommenderas)",
         "id": "Kanal-ID (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Ingen autentisering",
+        "basic": "Basic-autentisering",
+        "form": "Formulärinloggning",
+        "form_cbn": "Formulärinloggning CBN",
+        "form_nonce": "Formulärinloggning (Nonce)",
+        "form_pbkdf2": "Formulärinloggning (PBKDF2)",
+        "form_sjcl": "Formulärinloggning (SJCL)",
+        "bearer": "JSON-inloggning",
+        "json_sjcl": "JSON-inloggning (SJCL)"
       }
     }
   },

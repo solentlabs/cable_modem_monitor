@@ -44,9 +44,11 @@ from solentlabs.cable_modem_monitor_core.detection import detect
 from solentlabs.cable_modem_monitor_core.orchestration.events import DetectionChosen
 from solentlabs.cable_modem_monitor_core.orchestration.logging import log_event
 
-from .config_flow_detect import DetectionPlan, Tier1, markdown_literal, plan_detection
+from .config_flow_detect import NO_ANSWER_ROW, DetectionPlan, Tier1, markdown_literal, plan_detection
 from .config_flow_helpers import (
+    AUTH_STRATEGY_LABELS,
     CustomAttempt,
+    async_auth_strategy_labels,
     async_brand_icon_url,
     build_model_display_name,
     build_model_options,
@@ -218,6 +220,8 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
         self._selected_manufacturer: str = _ALL_MANUFACTURERS
         self._selected_summary: ModemSummary | None = None
         self._variants: list[VariantInfo] = []
+        # Auth labels for the variant picker, translated when variants load.
+        self._auth_labels: dict[str, str] = dict(AUTH_STRATEGY_LABELS)
         self._selected_variant: str | None = None
         # Human label of the selected variant, shown on the connection form
         # so the user can see which variant they are configuring (#176).
@@ -420,6 +424,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
             summary.path,
             summary.sibling_dirs or None,
         )
+        self._auth_labels = await async_auth_strategy_labels(self.hass)
 
         # Store entity prefix and channel identity for later; the host
         # default carries the address that answered detection, if any.
@@ -613,7 +618,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
         return self.async_show_form(
             step_id="no_match",
             description_placeholders={
-                "observed": plan.observed if plan else "-",
+                "observed": plan.observed if plan else NO_ANSWER_ROW,
                 "catalog_url": _CATALOG_MODEM_LIST_URL,
                 "request_url": _MODEM_REQUEST_URL,
             },
@@ -657,7 +662,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
 
     def _variant_options(self) -> list[selector.SelectOptionDict]:
         """Picker options with disambiguated labels (hw_version shown only to break ties)."""
-        labels = format_variant_labels(self._variants)
+        labels = format_variant_labels(self._variants, self._auth_labels)
         return [
             selector.SelectOptionDict(value=self._variant_key(v), label=label)
             for v, label in zip(self._variants, labels, strict=True)
@@ -682,7 +687,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
         """Record the chosen variant + its disambiguated label, and resolve restart creds off-loop."""
         self._selected_variant = variant.name
         self._selected_modem_dir = variant.path.parent
-        labels = format_variant_labels(self._variants)
+        labels = format_variant_labels(self._variants, self._auth_labels)
         self._selected_variant_label = next(lbl for v, lbl in zip(self._variants, labels, strict=True) if v is variant)
         await self._resolve_restart_credentials()
 

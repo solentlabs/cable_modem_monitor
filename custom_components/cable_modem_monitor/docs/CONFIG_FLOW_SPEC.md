@@ -209,8 +209,9 @@ asked for a host before detection.
 
 **No-match page.** Shown when nothing answers or the user rejects the
 confirm page. It says the modem was not identified,
-which can mean it is not supported, shows what each device answered
-(`Detection.observation`; `-` when nothing answered), and offers:
+which can mean it is not supported, shows what each device answered as a
+table, one row per address from `Detection.observation` and a row of `-`
+when nothing answered, and offers:
 
 - continue to manual selection (Step 1a without Auto-detect), host
   prefilled with the first address that answered, else the modem default;
@@ -232,23 +233,28 @@ any siblings. Flow proceeds directly to Step 3 with that config.
 Scans all directories, returns a combined flat list sorted with default variants
 first.
 
-**Display format:** Auth strategy label with hardware version qualifier when set.
-Hardware version is shown in parentheses — users can verify it against the sticker
-on the modem. Unconfirmed variants are marked with `*`.
+**Display format:** The login type, then the variant name in parentheses
+when the variant has one. Hardware version is added in parentheses only
+when two variants would otherwise show the same label. Unconfirmed
+variants are marked with `*`.
 
 ```text
 URL Token
-URL Token (v7)
 URL Token (v7) *
-HNAP (v6)
+HNAP (v2)
+HNAP (v3)
 Form Login CBN *
 ```
 
 The variant label comes from fields in each variant's YAML:
 
-- `auth.strategy` → mapped to user-facing label via `AUTH_STRATEGY_LABELS`
-- `hardware.hw_version` → shown in parentheses when present
+- `auth.strategy` → the login type: `selector.auth_strategy` in
+  `strings.json`, else Core's display name. Translated in the server's
+  language, as a flow does not know the viewer's
+  ([TRANSLATION_GUIDE.md § Translating Selector Options](../../../docs/TRANSLATION_GUIDE.md#translating-selector-options))
 - variant name (from filename stem) → shown in parentheses when present
+- `hardware.hw_version` → shown in parentheses only to tell apart two
+  otherwise identical labels (`format_variant_labels`)
 - `status` → `*` appended when `status != "confirmed"`
 
 **Composite variant keys:** To prevent collisions when multiple directories each

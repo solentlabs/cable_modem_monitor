@@ -102,7 +102,7 @@
       },
       "no_match": {
         "title": "Modem nicht erkannt",
-        "description": "Auto-detect hat dein Modem nicht erkannt. Das kann bedeuten, dass es noch nicht unterstützt wird.\n\nWas geantwortet hat:\n\n{observed}\n\nWähle dein Modem als Nächstes selbst aus. Siehe die [Liste der unterstützten Modems]({catalog_url}) oder [fordere Unterstützung für dein Modem an]({request_url})."
+        "description": "„Automatisch erkennen“ hat dein Modem nicht erkannt. Das kann bedeuten, dass es noch nicht unterstützt wird.\n\nWas geantwortet hat:\n\n| Adresse | Antwort | Server | Titel | WWW-Authenticate | Passwortfeld |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nWähle dein Modem als Nächstes selbst aus. Siehe die [Liste der unterstützten Modems]({catalog_url}) oder [fordere Unterstützung für dein Modem an]({request_url})."
       }
     },
     "error": {
@@ -223,6 +223,19 @@
       "options": {
         "number": "Kanalnummer (empfohlen)",
         "id": "Kanal-ID (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Keine Authentifizierung",
+        "basic": "Basic-Authentifizierung",
+        "form": "Formular-Anmeldung",
+        "form_cbn": "Formular-Anmeldung CBN",
+        "form_nonce": "Formular-Anmeldung (Nonce)",
+        "form_pbkdf2": "Formular-Anmeldung (PBKDF2)",
+        "form_sjcl": "Formular-Anmeldung (SJCL)",
+        "bearer": "JSON-Anmeldung",
+        "json_sjcl": "JSON-Anmeldung (SJCL)"
       }
     }
   },

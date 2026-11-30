@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import threading
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
@@ -20,7 +21,12 @@ from solentlabs.cable_modem_monitor_core.catalog_manager import ModemSummary
 from solentlabs.cable_modem_monitor_core.detection import Candidate, Detection, Observation, PageMatch, Reply
 from solentlabs.cable_modem_monitor_core.orchestration.events import DetectionChosen
 
-from custom_components.cable_modem_monitor.config_flow_detect import code_span, describe_observations, plan_detection
+from custom_components.cable_modem_monitor.config_flow_detect import (
+    NO_ANSWER_ROW,
+    code_span,
+    describe_observations,
+    plan_detection,
+)
 from custom_components.cable_modem_monitor.const import DOMAIN
 
 from .conftest import FAKE_CATALOG, MOCK_SINGLE_VARIANT, MOCK_VALIDATION_RESULT, start_add_modem
@@ -326,7 +332,7 @@ async def test_nothing_answered_logs_no_match_and_prefills_the_modem_default(has
     with patch(f"{_CF}.log_event") as log_event, patch(f"{_CF}.load_modem_catalog", return_value=CATALOG):
         result: Any = await _start(hass, [])
         assert result["step_id"] == "no_match"
-        assert result["description_placeholders"]["observed"] == "-"
+        assert result["description_placeholders"]["observed"] == NO_ANSWER_ROW
 
         result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input={})
         result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input={"manufacturer": "Zeta"})
@@ -393,10 +399,28 @@ def test_code_span_quotes_device_text(text: str, expected: str, case_id: str):
     assert code_span(text) == expected
 
 
-def test_describe_observations_lists_each_answering_address():
+def test_describe_observations_gives_one_data_row_per_answering_address():
+    """Cells only: the header row and every word are in strings.json."""
     text = describe_observations([_detection("192.168.100.1", models=[])])
 
-    assert text == "- `192.168.100.1`: http 200, Server: `micro_httpd`, Title: `Login`, password field"
+    assert text == "| `192.168.100.1` | http 200 | `micro_httpd` | `Login` |  | ✓ |"
+
+
+# fmt: off
+PIPE_CELLS = [
+    pytest.param("a|b",   "`a\\|b`",     id="pipe"),
+    pytest.param("a\\|b", "`a\\\\\\|b`", id="backslash-before-pipe"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(("server", "cell"), PIPE_CELLS)
+def test_describe_observations_escapes_every_pipe_in_device_text(server: str, cell: str):
+    """An unescaped ``|`` (after an even run of backslashes) would split its table cell."""
+    detection = _detection("192.168.100.1", models=[])
+    detection = replace(detection, observation=replace(OBSERVATION, server=server))
+
+    assert cell in describe_observations([detection])
 
 
 # -----------------------------------------------------------------------

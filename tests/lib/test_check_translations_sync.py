@@ -414,3 +414,11 @@ def test_selector_help_uses_displayed_option_labels(path: Path) -> None:
     for step in ("model", "detect_confirm", "detect_pick"):
         description = steps[step]["data_description"]["channel_identity"]
         assert all(label in description for label in selectors["channel_identity"]["options"].values())
+
+
+@pytest.mark.parametrize("path", sorted(_mod._TRANSLATIONS_DIR.glob("*.json")), ids=lambda path: path.stem)
+def test_no_match_page_names_auto_detect_as_its_dropdown_shows(path: Path) -> None:
+    """The no-match page opens by naming the Auto-detect option, so it must use the dropdown's label."""
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    label = catalog["selector"]["manufacturer"]["options"]["auto_detect"]
+    assert label in catalog["config"]["step"]["no_match"]["description"]

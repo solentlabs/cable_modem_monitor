@@ -102,7 +102,7 @@
       },
       "no_match": {
         "title": "Módem no identificado",
-        "description": "Auto-detect no identificó tu módem. Puede significar que aún no es compatible.\n\nLo que respondió:\n\n{observed}\n\nElige tu módem tú mismo a continuación. Consulta la [lista de módems compatibles]({catalog_url}) o [solicita compatibilidad para tu módem]({request_url})."
+        "description": "\"Detectar automáticamente\" no identificó tu módem. Puede significar que aún no es compatible.\n\nLo que respondió:\n\n| Dirección | Respuesta | Servidor | Título | WWW-Authenticate | Campo de contraseña |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nElige tu módem tú mismo a continuación. Consulta la [lista de módems compatibles]({catalog_url}) o [solicita compatibilidad para tu módem]({request_url})."
       }
     },
     "error": {
@@ -223,6 +223,19 @@
       "options": {
         "number": "Número de canal (recomendado)",
         "id": "ID de canal (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Sin autenticación",
+        "basic": "Autenticación Basic",
+        "form": "Inicio de sesión por formulario",
+        "form_cbn": "Inicio de sesión por formulario CBN",
+        "form_nonce": "Inicio de sesión por formulario (Nonce)",
+        "form_pbkdf2": "Inicio de sesión por formulario (PBKDF2)",
+        "form_sjcl": "Inicio de sesión por formulario (SJCL)",
+        "bearer": "Inicio de sesión JSON",
+        "json_sjcl": "Inicio de sesión JSON (SJCL)"
       }
     }
   },
