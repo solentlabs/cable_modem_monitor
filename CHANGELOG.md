@@ -41,6 +41,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   English text changes without its translations. Tests reject a setup
   dropdown with English labels in code, and code passing placeholders
   its strings do not use.
+- **The Arris TG1682G joins the catalog, awaiting verification (#241).**
+  It reads the same `status_cgi` and `vers_cgi` pages as the TM1602A, with
+  no login. No restart is declared.
+- **Arris S34 confirmed on hardware (#108).** Software
+  AT01.01.010.042324_S3.04.735, 32 downstream and 4 upstream channels
+  locked, restart confirmed.
 
 ### Fixed
 
