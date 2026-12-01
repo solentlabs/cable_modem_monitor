@@ -1595,7 +1595,7 @@ def test_card_watch_entities_offline_includes_status(
 
 
 def test_register_services() -> None:
-    """Registers all three services."""
+    """Registers all five services."""
     hass = MagicMock()
     async_register_services(hass)
 

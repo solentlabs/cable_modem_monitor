@@ -1,6 +1,6 @@
 """Dev tool implementations for Cable Modem Monitor.
 
-Contains the dashboard YAML generator and channel identity converter —
+Contains the dashboard card YAML generator and channel identity converter —
 the two developer-facing tools whose implementations are decoupled from
 service registration wiring.  Service registration lives in services.py,
 which imports the handler factories from here.
