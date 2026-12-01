@@ -109,8 +109,7 @@ def test_prefix_options_first_entry():
     hass = MagicMock()
     hass.config_entries.async_entries.return_value = []
     options = _build_prefix_options(hass)
-    values = [o["value"] for o in options]
-    assert "none" in values  # "Default" option
+    assert options == ["none", "model", "ip"]
 
 
 def test_prefix_options_none_in_use():
@@ -120,10 +119,7 @@ def test_prefix_options_none_in_use():
     existing.data = {"entity_prefix": "none"}
     hass.config_entries.async_entries.return_value = [existing]
     options = _build_prefix_options(hass)
-    values = [o["value"] for o in options]
-    assert "none" not in values
-    assert "model" in values
-    assert "ip" in values
+    assert options == ["model", "ip"]
 
 
 # -----------------------------------------------------------------------
@@ -225,7 +221,7 @@ async def test_step_model_selects_model_single_variant(hass: HomeAssistant):
         # Step 1a — select "All" manufacturers
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         # Step 1b — select model (single variant → skip variant step)
         result = await hass.config_entries.flow.async_configure(
@@ -260,7 +256,7 @@ async def test_step_variant_shown_for_multi_variant(hass: HomeAssistant):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         # Step 1b — select multi-variant modem (TPS-3000 has basic + form_nonce)
         result = await hass.config_entries.flow.async_configure(
@@ -290,7 +286,7 @@ async def test_step_variant_advances_to_connection(hass: HomeAssistant):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -328,7 +324,7 @@ async def test_step_connection_shows_form(hass: HomeAssistant):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -397,7 +393,7 @@ async def test_connection_form_shows_selected_variant(hass: HomeAssistant):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -435,7 +431,7 @@ async def test_single_variant_connection_still_populates_variant(hass: HomeAssis
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -476,7 +472,7 @@ async def test_full_flow_creates_entry(hass: HomeAssistant):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -550,7 +546,7 @@ async def test_full_flow_stores_setup_params(hass: HomeAssistant, setup_params: 
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -621,7 +617,7 @@ async def test_full_flow_sibling_variant_uses_sibling_modem_dir(hass: HomeAssist
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         # Step 1b — select TPS-3000 (has two transport variants)
         result = await hass.config_entries.flow.async_configure(
@@ -680,7 +676,7 @@ async def test_full_flow_get_only_modem_uses_default_cadence(hass: HomeAssistant
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -721,7 +717,7 @@ async def test_validation_connection_error_shows_form(hass: HomeAssistant):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -760,7 +756,7 @@ async def test_validation_auth_error(hass: HomeAssistant):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -844,7 +840,7 @@ async def test_connection_submit_returns_outcome_directly(
     ):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], user_input={"manufacturer": "__all__"}
+            result["flow_id"], user_input={"manufacturer": "all_manufacturers"}
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], user_input={"model": "Solent Labs/TPS-2000", "entity_prefix": "none"}
@@ -874,7 +870,9 @@ async def _drive_multi_variant_to_failure(hass: HomeAssistant, *, connection: di
     validate_connection patches open.
     """
     result: Any = await start_add_modem(hass)
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input={"manufacturer": "__all__"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input={"manufacturer": "all_manufacturers"}
+    )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], user_input={"model": "Solent Labs/TPS-3000", "entity_prefix": "none"}
     )
@@ -930,7 +928,7 @@ async def test_single_variant_failure_has_no_variant_switch(hass: HomeAssistant)
     ):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], user_input={"manufacturer": "__all__"}
+            result["flow_id"], user_input={"manufacturer": "all_manufacturers"}
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], user_input={"model": "Solent Labs/TPS-2000", "entity_prefix": "none"}
@@ -1030,7 +1028,7 @@ async def test_switch_to_credentialed_variant_rerenders_before_validating(hass: 
     ):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
-            result["flow_id"], user_input={"manufacturer": "__all__"}
+            result["flow_id"], user_input={"manufacturer": "all_manufacturers"}
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], user_input={"model": "Solent Labs/TPS-3000", "entity_prefix": "none"}
@@ -1616,7 +1614,7 @@ async def test_duplicate_entity_prefix_aborts(hass: HomeAssistant):
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -1689,7 +1687,7 @@ async def test_host_dedup_with_different_entity_prefix(
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
@@ -1770,7 +1768,7 @@ async def test_model_step_description_renders_catalog_link(hass: HomeAssistant, 
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
 
     assert result["step_id"] == "model"

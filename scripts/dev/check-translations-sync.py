@@ -5,24 +5,32 @@ HA custom components require strings.json (source of truth) and
 translations/*.json (runtime). If they drift apart, labels show as raw
 key names in the UI.
 
-Translated scope is deliberately limited to the config and options
-flows, the surface a user meets during setup, and the exception
-messages an action or setup raises. Everything else (services, and
-entity names if they are ever added) stays English and
-relies on Home Assistant's per-key fallback. See
-docs/TRANSLATION_GUIDE.md for why.
+Translated scope is _TRANSLATED_SCOPE: config and options flows, their
+selectors, exception messages, repair issues, services (actions) and
+the persistent notifications and dashboard card text in common. A
+section outside it stays in English only and relies on Home Assistant's
+per-key fallback. See docs/TRANSLATION_GUIDE.md for why.
 
 Checks:
 - translations/en.json must be an exact copy of strings.json
 - Other languages must cover every in-scope key, and must not carry
-  keys outside the translated scope
+  keys outside the translated scope or keys strings.json no longer has
 - Other languages must not hold a value identical to English, which is
   the signature of a key added to satisfy this hook and never actually
   translated. Genuinely identical strings go in _ALLOW_IDENTICAL.
+- Other languages must keep the English string's placeholders. Home
+  Assistant drops a translation whose placeholders differ and shows
+  English instead, without telling the user.
+- In-scope English must match translations-source.json, the English the
+  languages were last translated from. A changed English string fails
+  until its translations are updated and the snapshot is refreshed with
+  --refresh, which writes only when every other check passes.
+- Each language listed in _MIN_DIACRITIC_DENSITY must keep its accents
+  above that floor.
 
 Exit codes:
 - 0: All files in sync
-- 1: Structural drift or untranslated values detected
+- 1: A check failed, or --refresh was refused because one did
 - 2: Cannot check — strings.json or translations/ is missing
 
 2 is deliberately not 0. Collapsing "couldn't check" into "passed"
@@ -32,7 +40,9 @@ gate that wrongly passes generates no signal to correct it.
 
 from __future__ import annotations
 
+import argparse
 import json
+import string
 import sys
 from pathlib import Path
 from typing import Any
@@ -41,10 +51,11 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 _COMPONENT_DIR = _REPO_ROOT / "custom_components" / "cable_modem_monitor"
 _STRINGS = _COMPONENT_DIR / "strings.json"
 _TRANSLATIONS_DIR = _COMPONENT_DIR / "translations"
+_SNAPSHOT = Path(__file__).resolve().parent / "translations-source.json"
 
-# Sections carried by every language file. strings.json and en.json hold
-# more than this; other languages deliberately do not.
-_TRANSLATED_SCOPE = ("config", "options", "exceptions")
+# Sections every language file carries. A section outside this stays in
+# strings.json and en.json only.
+_TRANSLATED_SCOPE = ("config", "options", "selector", "exceptions", "issues", "services", "common")
 
 # English values that may legitimately appear untranslated in any
 # language: the product name, and loanwords that are spelled the same
@@ -55,6 +66,9 @@ _ALLOW_IDENTICAL = frozenset(
         "Cable Modem Monitor",
         "Password",
         "Variant",
+        "no",  # es, it: the probe result "no" is the same word
+        "Modem",  # the card form's modem field, the same word in most languages
+        "Status",  # de, nl, pt-BR, sv: the card's Status row is the same word
     }
 )
 
@@ -84,7 +98,7 @@ _MIN_DIACRITIC_DENSITY = {
     "ru": 400.0,
     "sv": 15.0,
     "uk": 400.0,
-    "zh-CN": 350.0,
+    "zh-Hans": 350.0,
 }
 
 
@@ -147,6 +161,14 @@ def _check_scope(strings_keys: set[str], trans: dict[str, Any], name: str) -> li
             f"  {name}: carries {len(out_of_scope)} keys outside the translated scope ({', '.join(top)})\n"
             f"    Fix: remove those sections — Home Assistant falls back to English per key"
         )
+
+    leftover = {k for k in actual if _in_scope(k)} - expected
+    if leftover:
+        shown = ", ".join(sorted(leftover)[:3])
+        errors.append(
+            f"  {name}: carries {len(leftover)} keys strings.json no longer has (e.g., {shown})\n"
+            f"    Fix: remove them, as the English was removed"
+        )
     return errors
 
 
@@ -168,6 +190,57 @@ def _check_translated(en_strings: dict[str, str], trans: dict[str, Any], name: s
     ]
 
 
+def _placeholders(value: str) -> set[str] | None:
+    """Placeholder names as Home Assistant parses them; None when unparseable."""
+    # Same parse as homeassistant/helpers/translation.py _validate_placeholders.
+    try:
+        return {field for _, field, _, _ in string.Formatter().parse(value) if field is not None}
+    except ValueError:
+        return None
+
+
+def _check_placeholders(en_strings: dict[str, str], trans: dict[str, Any], name: str) -> list[str]:
+    """Check each in-scope translation keeps the English placeholders."""
+    mismatched = [
+        path
+        for path, value in _extract_strings(trans).items()
+        if _in_scope(path) and path in en_strings and _placeholders(value) != _placeholders(en_strings[path])
+    ]
+    if not mismatched:
+        return []
+    shown = ", ".join(sorted(mismatched)[:3])
+    return [
+        f"  {name}: {len(mismatched)} value(s) whose placeholders differ from English (e.g., {shown})\n"
+        f"    Home Assistant drops these and shows the English string instead.\n"
+        f"    Fix: keep every {{placeholder}} from the English string, spelled exactly"
+    ]
+
+
+def _check_snapshot(english: dict[str, str], snapshot: dict[str, str] | None) -> list[str]:
+    """Check in-scope English still matches the English the languages were translated from."""
+    if snapshot is None:
+        return [f"  {_SNAPSHOT.name}: missing\n    Fix: translate every language, then run {_REFRESH}"]
+    lines: list[str] = []
+    for path in sorted(english.keys() | snapshot.keys()):
+        old, new = snapshot.get(path), english.get(path)
+        if old == new:
+            continue
+        if old is None:
+            lines.append(f"    added    {path}: {new!r}")
+        elif new is None:
+            lines.append(f"    removed  {path}: {old!r}")
+        else:
+            lines.append(f"    changed  {path}\n      was: {old!r}\n      now: {new!r}")
+    if not lines:
+        return []
+    return [
+        f"  English changed since the languages were translated ({len(lines)} key(s)):\n"
+        + "\n".join(lines)
+        + "\n    Fix: update each language's string only as far as the English changed,"
+        f"\n    keeping its existing wording and the glossary terms, then run {_REFRESH}"
+    ]
+
+
 def _check_diacritics(trans: dict[str, Any], locale: str, name: str) -> list[str]:
     """Check a language has not been silently de-accented."""
     floor = _MIN_DIACRITIC_DENSITY.get(locale)
@@ -186,20 +259,32 @@ def _check_diacritics(trans: dict[str, Any], locale: str, name: str) -> list[str
     ]
 
 
-def main() -> int:
-    """Compare strings.json against all translation files."""
-    if not _STRINGS.is_file():
-        print(f"ERROR: {_STRINGS} not found — this check verified nothing.", file=sys.stderr)
-        return 2
-    if not _TRANSLATIONS_DIR.is_dir():
-        print(f"ERROR: {_TRANSLATIONS_DIR} not found — this check verified nothing.", file=sys.stderr)
-        return 2
+_REFRESH = "python3 scripts/dev/check-translations-sync.py --refresh"
 
-    strings = json.loads(_STRINGS.read_text(encoding="utf-8"))
+
+def _english_in_scope(en_strings: dict[str, str]) -> dict[str, str]:
+    """The in-scope English strings, keyed by dotted path."""
+    return {path: value for path, value in en_strings.items() if _in_scope(path)}
+
+
+def _read_snapshot() -> dict[str, str] | None:
+    """The English the languages were last translated from, or None when absent."""
+    if not _SNAPSHOT.is_file():
+        return None
+    snapshot: dict[str, str] = json.loads(_SNAPSHOT.read_text(encoding="utf-8"))
+    return snapshot
+
+
+def _write_snapshot(english: dict[str, str]) -> None:
+    """Record the in-scope English the languages now match."""
+    _SNAPSHOT.write_text(json.dumps(english, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _check_language_files(strings: dict[str, Any]) -> list[str]:
+    """Run every per-file check against each translation file."""
     strings_keys = _extract_keys(strings)
     en_strings = _extract_strings(strings)
     errors: list[str] = []
-
     for trans_path in sorted(_TRANSLATIONS_DIR.glob("*.json")):
         trans = json.loads(trans_path.read_text(encoding="utf-8"))
         if trans_path.stem == "en":
@@ -209,8 +294,42 @@ def main() -> int:
             continue
         errors.extend(_check_scope(strings_keys, trans, trans_path.name))
         errors.extend(_check_translated(en_strings, trans, trans_path.name))
+        errors.extend(_check_placeholders(en_strings, trans, trans_path.name))
         errors.extend(_check_diacritics(trans, trans_path.stem, trans_path.name))
+    return errors
 
+
+def main(argv: list[str] | None = None) -> int:
+    """Compare strings.json against all translation files."""
+    parser = argparse.ArgumentParser(description="Verify translation files match strings.json.")
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="record the current English as translated; writes only when every other check passes",
+    )
+    args = parser.parse_args(argv or [])
+
+    if not _STRINGS.is_file():
+        print(f"ERROR: {_STRINGS} not found — this check verified nothing.", file=sys.stderr)
+        return 2
+    if not _TRANSLATIONS_DIR.is_dir():
+        print(f"ERROR: {_TRANSLATIONS_DIR} not found — this check verified nothing.", file=sys.stderr)
+        return 2
+
+    strings = json.loads(_STRINGS.read_text(encoding="utf-8"))
+    errors = _check_language_files(strings)
+    english = _english_in_scope(_extract_strings(strings))
+    if args.refresh:
+        if errors:
+            print("Not refreshed: fix these first, so the snapshot only records complete translations:")
+            for e in errors:
+                print(e)
+            return 1
+        _write_snapshot(english)
+        print(f"Refreshed {_SNAPSHOT.name}: {len(english)} English strings recorded as translated.")
+        return 0
+
+    errors.extend(_check_snapshot(english, _read_snapshot()))
     if errors:
         print("FAIL: translation files out of sync with strings.json:")
         for e in errors:
@@ -221,4 +340,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

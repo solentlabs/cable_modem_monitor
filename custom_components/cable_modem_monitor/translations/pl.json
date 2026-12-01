@@ -11,7 +11,7 @@
       },
       "manufacturer": {
         "title": "Monitor modemu kablowego",
-        "description": "Wybierz producenta, wybierz 'Wszystkie' albo wybierz 'Auto-detect', aby wyszukać modem w sieci.",
+        "description": "Wybierz producenta lub opcję „Wszyscy producenci”. Aby wyszukać modem w sieci, użyj opcji „Wykryj automatycznie”.",
         "data": {
           "manufacturer": "Producent"
         }
@@ -27,7 +27,7 @@
         "data_description": {
           "model": "Wybierz model modemu z listy.",
           "entity_prefix": "Dodaje nazwę modelu lub IP do Entity ID. Wymagane przy monitorowaniu wielu modemów.",
-          "channel_identity": "Numer kanału nazywa encje według pozycji wiersza w modemie (stabilne po ponownym uruchomieniu). Identyfikator kanału używa identyfikatora kanału DOCSIS (zgodny z diagnostyką dostawcy, ale może się zmienić po ponownym uruchomieniu)."
+          "channel_identity": "Opcja „Numer kanału (zalecany)” nadaje encjom nazwy według pozycji kanału w tabeli modemu (pozostaje ona taka sama po ponownym uruchomieniu). Opcja „Identyfikator kanału (DOCSIS)” korzysta z identyfikatora kanału DOCSIS (zgodnego z diagnostyką dostawcy, ale może on się zmienić po ponownym uruchomieniu)."
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "Wybierz pierwszą opcję, aby kontynuować. Druga pokazuje inne prawdopodobne wyniki wyszukiwania, a trzecia otwiera pełną listę producentów.",
           "entity_prefix": "Dodaje nazwę modelu lub IP do Entity ID. Wymagane przy monitorowaniu wielu modemów.",
-          "channel_identity": "Numer kanału nazywa encje według pozycji wiersza w modemie (stabilne po ponownym uruchomieniu). Identyfikator kanału używa identyfikatora kanału DOCSIS (zgodny z diagnostyką dostawcy, ale może się zmienić po ponownym uruchomieniu)."
+          "channel_identity": "Opcja „Numer kanału (zalecany)” nadaje encjom nazwy według pozycji kanału w tabeli modemu (pozostaje ona taka sama po ponownym uruchomieniu). Opcja „Identyfikator kanału (DOCSIS)” korzysta z identyfikatora kanału DOCSIS (zgodnego z diagnostyką dostawcy, ale może on się zmienić po ponownym uruchomieniu)."
         }
       },
       "detect_pick": {
@@ -97,12 +97,12 @@
         "data_description": {
           "model": "Wybierz model modemu z listy.",
           "entity_prefix": "Dodaje nazwę modelu lub IP do Entity ID. Wymagane przy monitorowaniu wielu modemów.",
-          "channel_identity": "Numer kanału nazywa encje według pozycji wiersza w modemie (stabilne po ponownym uruchomieniu). Identyfikator kanału używa identyfikatora kanału DOCSIS (zgodny z diagnostyką dostawcy, ale może się zmienić po ponownym uruchomieniu)."
+          "channel_identity": "Opcja „Numer kanału (zalecany)” nadaje encjom nazwy według pozycji kanału w tabeli modemu (pozostaje ona taka sama po ponownym uruchomieniu). Opcja „Identyfikator kanału (DOCSIS)” korzysta z identyfikatora kanału DOCSIS (zgodnego z diagnostyką dostawcy, ale może on się zmienić po ponownym uruchomieniu)."
         }
       },
       "no_match": {
         "title": "Nie rozpoznano modemu",
-        "description": "Auto-detect nie rozpoznał modemu. Może to oznaczać, że nie jest jeszcze obsługiwany.\n\nCo odpowiedziało:\n\n{observed}\n\nWybierz następnie modem samodzielnie. Zobacz [listę obsługiwanych modemów]({catalog_url}) lub [zgłoś prośbę o obsługę swojego modemu]({request_url})."
+        "description": "Opcja „Wykryj automatycznie” nie rozpoznała modemu. Może to oznaczać, że nie jest jeszcze obsługiwany.\n\nCo odpowiedziało:\n\n| Adres | Odpowiedź | Serwer | Tytuł | WWW-Authenticate | Pole hasła |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nWybierz następnie modem samodzielnie. Zobacz [listę obsługiwanych modemów]({catalog_url}) lub [zgłoś prośbę o obsługę swojego modemu]({request_url})."
       }
     },
     "error": {
@@ -176,10 +176,171 @@
       "custom_attempt_failed": "Test się nie powiódł. Otwórz dziennik Home Assistant i wyszukaj \"custom config report\": pokazuje każdy krok i odpowiedź modemu. Tutaj błąd logowania może wynikać z edytowanej konfiguracji, a nie tylko z nazwy użytkownika lub hasła.",
       "custom_yaml_invalid": "Konfiguracja modemu nie jest poprawnym YAML lub nie pasuje do formatu modem.yaml. Szczegóły są w raporcie własnej konfiguracji w dzienniku Home Assistant.",
       "scan_interval_out_of_range": "Wpisz 00:00:00, aby wyłączyć odpytywanie, lub czas od 30 sekund do 24 godzin.",
-      "health_check_interval_out_of_range": "Wpisz 00:00:00, aby wyłączyć kontrole stanu, lub czas od 10 sekund do 24 godzin."
+      "health_check_interval_out_of_range": "Wpisz 00:00:00, aby wyłączyć sprawdzanie dostępności, lub czas od 10 sekund do 24 godzin."
     },
     "abort": {
       "unknown_model": "Skonfigurowany modem nie został znaleziony w katalogu."
+    }
+  },
+  "services": {
+    "generate_dashboard_card": {
+      "name": "Wygeneruj kartę pulpitu",
+      "description": "Generuje YAML jednej karty Cable Modem Monitor. Naciśnij „Wykonaj akcję”, przewiń pod formularzem do sekcji „Odpowiedź”, skopiuj wiersze po yaml: |- i wklej je na pulpicie przez „Dodaj kartę” > „Według karty” > „Edytor konfiguracji YAML”.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Dla którego modemu wygenerować kartę. Domyślnie pierwszy skonfigurowany modem."
+        },
+        "include_status_card": {
+          "name": "Karta stanu",
+          "description": "Stan modemu, czas pracy, liczba kanałów i przycisk restartu."
+        },
+        "include_downstream_power": {
+          "name": "Wykres mocy w kierunku downstream",
+          "description": "Poziomy mocy wszystkich kanałów downstream."
+        },
+        "include_downstream_snr": {
+          "name": "Wykres SNR w kierunku downstream",
+          "description": "Stosunek sygnału do szumu wszystkich kanałów downstream."
+        },
+        "include_downstream_frequency": {
+          "name": "Wykres częstotliwości w kierunku downstream",
+          "description": "Częstotliwość wszystkich kanałów downstream."
+        },
+        "include_upstream_power": {
+          "name": "Wykres mocy w kierunku upstream",
+          "description": "Poziomy mocy wszystkich kanałów upstream."
+        },
+        "include_upstream_frequency": {
+          "name": "Wykres częstotliwości w kierunku upstream",
+          "description": "Częstotliwość wszystkich kanałów upstream."
+        },
+        "include_errors": {
+          "name": "Wykresy błędów",
+          "description": "Liczby błędów skorygowanych i nieskorygowanych (widok 7 dni)."
+        },
+        "include_error_rates": {
+          "name": "Wykresy częstości błędów",
+          "description": "Dodaje wykresy liczby błędów na minutę (błędy/min, widok 7 dni). Domyślnie wyłączone. Wartości wahają się między kolejnymi odpytaniami."
+        },
+        "include_latency": {
+          "name": "Wykres opóźnień",
+          "description": "Czasy odpowiedzi ping, TCP i HTTP (widok 6 godzin)."
+        },
+        "graph_hours": {
+          "name": "Historia wykresów (godziny)",
+          "description": "Liczba godzin historii dla wykresów mocy i SNR (błędy i opóźnienia mają stałe zakresy czasu)."
+        },
+        "short_titles": {
+          "name": "Używaj krótkich tytułów",
+          "description": "Krótki: 'Moc DS (dBmV)', długi: 'Poziomy mocy downstream (dBmV)'."
+        }
+      }
+    },
+    "request_refresh": {
+      "name": "Zażądaj odświeżenia",
+      "description": "Od razu odpytuje modem o dane, pomijając przerwę po błędach połączenia. Używaj w automatyzacjach, aby odświeżać dane modemu na żądanie."
+    },
+    "request_health_check": {
+      "name": "Zażądaj sprawdzenia dostępności",
+      "description": "Od razu uruchamia sprawdzenie dostępności (testy ICMP, TCP i HTTP). Działa tylko wtedy, gdy sprawdzanie dostępności jest włączone dla modemu."
+    },
+    "convert_channel_identity": {
+      "name": "Przekonwertuj nazewnictwo kanałów",
+      "description": "Zmienia nazwy statystyk recordera zgodnie z obecnym nazewnictwem kanałów po ponownym dodaniu integracji z drugim nazewnictwem. Modem musi być online.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Który modem przekonwertować. Domyślnie pierwszy skonfigurowany modem."
+        }
+      }
+    },
+    "orphaned_statistics": {
+      "name": "Osierocone statystyki",
+      "description": "Wyszukuje statystyki recordera z prefiksem tego modemu, które nie należą do żadnej encji, pozostawione po zmianie nazewnictwa kanałów, ponownym przypisaniu kanałów (tryb ID) lub zmianie prefiksu. Bez execute zwraca podgląd. Z execute: true usuwa ich statystyki długoterminowe; zapisaną historię stanów czyści sam recorder. Usunięcie jest trwałe.",
+      "fields": {
+        "device_id": {
+          "name": "Urządzenie",
+          "description": "Który modem sprawdzić. Domyślnie pierwszy skonfigurowany modem."
+        },
+        "execute": {
+          "name": "Wykonaj",
+          "description": "Ustaw na true, aby od razu usunąć statystyki długoterminowe każdego osieroconego ID. Domyślnie false (tylko podgląd). Usunięcie jest trwałe i nie można go cofnąć."
+        }
+      }
+    }
+  },
+  "issues": {
+    "custom_config_catalog_changed": {
+      "title": "Konfiguracja projektu zmieniona dla {title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Przełącz na konfigurację projektu",
+            "description": "{title} używa własnej konfiguracji modemu, a konfiguracja projektu dla tego modemu zmieniła się od czasu konfiguracji.\n\nZatwierdź testuje raz konfigurację projektu na twoim modemie. Jeśli test się powiedzie, modem przełączy się na nią i będzie otrzymywać przyszłe poprawki. Jeśli się nie powiedzie, nadal będzie używana twoja własna konfiguracja, a raport znajdziesz w dzienniku Home Assistant."
+          }
+        },
+        "error": {
+          "catalog_test_failed": "Konfiguracja projektu nie zadziałała na twoim modemie. Nadal używana jest twoja własna konfiguracja; raport znajdziesz w dzienniku Home Assistant."
+        }
+      }
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "Wszyscy producenci",
+        "auto_detect": "Wykryj automatycznie"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "Tak, to mój modem",
+        "others": "Nie, pokaż inne prawdopodobne dopasowania",
+        "manual": "Nie, wybiorę ręcznie"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "Domyślny",
+        "model": "Model modemu",
+        "ip": "Adres IP"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "Numer kanału (zalecany)",
+        "id": "Identyfikator kanału (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Brak autentykacji",
+        "basic": "Autentykacja Basic",
+        "form": "Logowanie przez formularz",
+        "form_cbn": "Logowanie przez formularz CBN",
+        "form_nonce": "Logowanie przez formularz (Nonce)",
+        "form_pbkdf2": "Logowanie przez formularz (PBKDF2)",
+        "form_sjcl": "Logowanie przez formularz (SJCL)",
+        "bearer": "Logowanie JSON",
+        "json_sjcl": "Logowanie JSON (SJCL)"
+      }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Modem",
+        "include_status_card": "Karta stanu",
+        "include_downstream_power": "Moc downstream",
+        "include_downstream_snr": "SNR downstream",
+        "include_downstream_frequency": "Częstotliwość downstream",
+        "include_upstream_power": "Moc upstream",
+        "include_upstream_frequency": "Częstotliwość upstream",
+        "include_errors": "Sumy błędów",
+        "include_error_rates": "Częstości błędów",
+        "include_latency": "Opóźnienie",
+        "graph_hours": "Godziny wykresu",
+        "short_titles": "Krótkie tytuły"
+      }
     }
   },
   "exceptions": {
@@ -204,5 +365,70 @@
     "config_load_failed_custom": {
       "message": "Nie udało się wczytać konfiguracji modemu z własnej konfiguracji: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: modem online",
+    "onboarding_message": "{model} jest online z {downstream} połączonymi kanałami downstream i {upstream} połączonymi kanałami upstream. Aby dodać kartę dla tego modemu, odśwież przeglądarkę, otwórz pulpit, wybierz „Edytuj panel” → „Dodaj kartę”, a potem Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: modem online",
+    "onboarding_verify_message": "{model} jest online z {downstream} połączonymi kanałami downstream i {upstream} połączonymi kanałami upstream. Aby dodać kartę dla tego modemu, odśwież przeglądarkę, otwórz pulpit, wybierz „Edytuj panel” → „Dodaj kartę”, a potem Cable Modem.\n\nTen model nie został jeszcze potwierdzony na prawdziwym sprzęcie. Jeśli odczyty wyglądają dobrze, możesz pomóc go potwierdzić: „Pobierz diagnostykę” (Ustawienia > Urządzenia oraz usługi > Cable Modem Monitor > ...) i dołącz plik do [zgłoszenia Verify Working Modem]({verification_url}).",
+    "verification_title": "Cable Modem Monitor: pomóż potwierdzić swój modem",
+    "verification_message": "{model} nie został jeszcze potwierdzony na prawdziwym sprzęcie. Jeśli odczyty wyglądają dobrze, możesz pomóc go potwierdzić: „Pobierz diagnostykę” (Ustawienia > Urządzenia oraz usługi > Cable Modem Monitor > ...) i dołącz plik do [zgłoszenia Verify Working Modem]({verification_url}).",
+    "lockout_title": "Cable Modem Monitor: modem zablokował logowanie",
+    "lockout_message": "{model} zgłosił blokadę logowania, więc odpytywanie zostało zatrzymane. Poczekaj, aż modem ją zdejmie, lub wyłącz i włącz modem, a potem przeładuj integrację, aby wznowić odpytywanie. Jeśli to się powtarza, pobierz diagnostykę (Ustawienia > Urządzenia oraz usługi > Cable Modem Monitor > ...) i utwórz zgłoszenie.",
+    "custom_config_retired_title": "Cable Modem Monitor: własna konfiguracja wycofana",
+    "custom_config_retired_message": "Konfiguracja projektu dla **{title}** jest teraz zgodna z twoją własną konfiguracją, więc od teraz ten modem korzysta z konfiguracji projektu i otrzymuje jej przyszłe poprawki.",
+    "restart_sent_title": "Wysłano polecenie restartu [{model}]",
+    "restart_sent_message": "Polecenie restartu {model} wysłano w {seconds} s.",
+    "restart_no_response_title": "Wysłano polecenie restartu, brak odpowiedzi [{model}]",
+    "restart_no_response_message": "Polecenie restartu {model} wysłano w {seconds} s; modem nie odpowiedział.",
+    "restart_failed_title": "Restart modemu nie powiódł się [{model}]",
+    "restart_failed_message": "Restart {model} nie został wysłany: {error}",
+    "reset_probed_title": "Reset encji zakończony",
+    "reset_probed_message": "Usunięto encje ({count}) i przeładowano integrację.\n\nPonowne wykrycie testów: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Reset encji zakończony",
+    "reset_skipped_message": "Usunięto encje ({count}) i przeładowano integrację.\n\nPominięto ponowne wykrycie testów; zachowano zapisane wartości.",
+    "probe_yes": "tak",
+    "probe_no": "nie",
+    "card_title_status": "Stan modemu kablowego",
+    "card_row_status": "Stan",
+    "card_row_docsis_status": "Stan DOCSIS",
+    "card_row_software_version": "Wersja oprogramowania",
+    "card_row_uptime": "Czas pracy",
+    "card_row_last_boot": "Ostatnie uruchomienie",
+    "card_row_downstream_channel_count": "Liczba kanałów downstream",
+    "card_row_upstream_channel_count": "Liczba kanałów upstream",
+    "card_row_total_corrected": "Łącznie poprawionych błędów",
+    "card_row_total_uncorrected": "Łącznie niepoprawionych błędów",
+    "card_restart_name": "Uruchom ponownie modem",
+    "card_restart_confirmation": "Spowoduje to ponowne uruchomienie modemu i chwilowe rozłączenie internetu.",
+    "card_title_ds_power": "Poziomy mocy downstream {type} (dBmV)",
+    "card_title_ds_power_short": "Moc DS {type} (dBmV)",
+    "card_title_ds_snr": "Stosunek sygnału do szumu downstream {type} (dB)",
+    "card_title_ds_snr_short": "SNR DS {type} (dB)",
+    "card_title_ds_freq": "Częstotliwość downstream {type}",
+    "card_title_ds_freq_short": "Częstotliwość DS {type}",
+    "card_title_us_power": "Poziomy mocy upstream {type} (dBmV)",
+    "card_title_us_power_short": "Moc US {type} (dBmV)",
+    "card_title_us_freq": "Częstotliwość upstream {type}",
+    "card_title_us_freq_short": "Częstotliwość US {type}",
+    "card_title_corrected": "Poprawione błędy (łącznie)",
+    "card_title_corrected_short": "Poprawione błędy",
+    "card_title_uncorrected": "Niepoprawione błędy (łącznie)",
+    "card_title_uncorrected_short": "Niepoprawione błędy",
+    "card_title_corrected_rate": "Częstość poprawionych błędów (błędy/min)",
+    "card_title_corrected_rate_short": "Częstość poprawionych błędów",
+    "card_title_uncorrected_rate": "Częstość niepoprawionych błędów (błędy/min)",
+    "card_title_uncorrected_rate_short": "Częstość niepoprawionych błędów",
+    "card_label_corrected_count": "Liczba poprawionych błędów",
+    "card_label_uncorrected_count": "Liczba niepoprawionych błędów",
+    "card_label_corrected_rate": "Częstość poprawionych błędów",
+    "card_label_uncorrected_rate": "Częstość niepoprawionych błędów",
+    "card_title_latency": "Opóźnienie",
+    "card_title_error_totals": "Sumy błędów",
+    "card_no_error_total": "Wpis katalogu dla tego modemu nie deklaruje sumy błędów, więc czujniki błędów dla poszczególnych kanałów są dostępne, ale suma nie jest obliczana.",
+    "card_channel": "Kanał {channel}",
+    "card_yaml_title": "Karta Cable Modem",
+    "card_yaml_paste": "Wklej na pulpicie przez „Dodaj kartę” > „Według karty” > „Edytor konfiguracji YAML”",
+    "card_load_failed": "Nie można załadować karty Cable Modem"
   }
 }

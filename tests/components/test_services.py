@@ -22,7 +22,6 @@ from custom_components.cable_modem_monitor.coordinator import (
     CableModemRuntimeData,
 )
 from custom_components.cable_modem_monitor.dev_tools import (
-    NO_ERROR_TOTAL_MESSAGE,
     _add_channel_graphs,
     _build_channel_graph,
     _build_channel_lookup,
@@ -43,6 +42,7 @@ from custom_components.cable_modem_monitor.dev_tools import (
     _plan_stat_renames_to_number,
     _resolve_config_entry_for_device,
     _unique_types,
+    async_card_text,
     card_watch_entities,
     create_convert_channel_identity_handler,
     create_generate_dashboard_card_handler,
@@ -62,6 +62,25 @@ from custom_components.cable_modem_monitor.services import (
 def _yaml_of(obj: Any) -> str:
     """Render a card dict (or list of cards) as YAML for substring checks."""
     return yaml_lib.safe_dump(obj, sort_keys=False)
+
+
+_STRINGS = Path(__file__).parents[2] / "custom_components" / "cable_modem_monitor" / "strings.json"
+# The card's English text, as async_card_text returns it for "en".
+_TEXT: dict[str, str] = {
+    key.removeprefix("card_"): value
+    for key, value in json.loads(_STRINGS.read_text(encoding="utf-8"))["common"].items()
+    if key.startswith("card_")
+}
+
+
+@pytest.fixture(autouse=True)
+def _english_card_text():
+    """The action handler loads the card text in English."""
+    with patch(
+        "custom_components.cable_modem_monitor.dev_tools.async_card_text",
+        AsyncMock(return_value=_TEXT),
+    ):
+        yield
 
 
 # -----------------------------------------------------------------------
@@ -160,29 +179,37 @@ LABEL_CASES = [
 @pytest.mark.parametrize("ch_type,ch_id,fmt,expected,desc", LABEL_CASES, ids=[c[4] for c in LABEL_CASES])
 def test_format_channel_label(ch_type: str, ch_id: int, fmt: str, expected: str, desc: str):
     """Channel labels formatted per style option."""
-    assert _format_channel_label(ch_type, ch_id, fmt) == expected
+    assert _format_channel_label(_TEXT, ch_type, ch_id, fmt) == expected
 
 
 # -----------------------------------------------------------------------
 # _format_title_with_type
 # -----------------------------------------------------------------------
 
+# ┌─────────────────────────────────────────┬─────────┬──────────────────────────────────────┬────────────────────────┐
+# │ title                                   │ type    │ expected                             │ description            │
+# ├─────────────────────────────────────────┼─────────┼──────────────────────────────────────┼────────────────────────┤
+# │ long downstream                         │ qam     │ type after the direction             │ long_ds                │
+# │ short upstream                          │ atdma   │ type after the abbreviation          │ short_us               │
+# │ long downstream                         │ none    │ placeholder and its space dropped    │ no_type                │
+# │ type placed last, as a translation may  │ none    │ no space left before the unit        │ no_type_placed_last    │
+# │ no placeholder                          │ qam     │ unchanged                            │ no_placeholder         │
+# └─────────────────────────────────────────┴─────────┴──────────────────────────────────────┴────────────────────────┘
 # fmt: off
 TITLE_CASES = [
-    ("Downstream Power Levels (dBmV)", "qam",   False, "Downstream QAM Power Levels (dBmV)", "long_ds"),
-    ("Upstream Power Levels (dBmV)",   "atdma", False, "Upstream ATDMA Power Levels (dBmV)", "long_us"),
-    ("DS Power (dBmV)",                "qam",   True,  "DS QAM Power (dBmV)",                "short_ds"),
-    ("US Power (dBmV)",                "atdma", True,  "US ATDMA Power (dBmV)",              "short_us"),
-    ("Downstream Power",               None,    False, "Downstream Power",                   "no_type"),
-    ("Other Title",                    "qam",   False, "Other Title",                        "no_prefix_match"),
+    ("Downstream {type} Power Levels (dBmV)", "qam",   "Downstream QAM Power Levels (dBmV)", "long_ds"),
+    ("US {type} Power (dBmV)",                "atdma", "US ATDMA Power (dBmV)",              "short_us"),
+    ("Downstream {type} Power Levels (dBmV)", None,    "Downstream Power Levels (dBmV)",     "no_type"),
+    ("DS Power {type} (dBmV)",                None,    "DS Power (dBmV)",                    "no_type_placed_last"),
+    ("Corrected Errors",                      "qam",   "Corrected Errors",                   "no_placeholder"),
 ]
 # fmt: on
 
 
-@pytest.mark.parametrize("base,ch_type,short,expected,desc", TITLE_CASES, ids=[c[4] for c in TITLE_CASES])
-def test_format_title_with_type(base: str, ch_type: str | None, short: bool, expected: str, desc: str):
+@pytest.mark.parametrize("title,ch_type,expected,desc", TITLE_CASES, ids=[c[3] for c in TITLE_CASES])
+def test_format_title_with_type(title: str, ch_type: str | None, expected: str, desc: str):
     """Title formatting with channel type insertion."""
-    assert _format_title_with_type(base, ch_type, short) == expected
+    assert _format_title_with_type(title, ch_type) == expected
 
 
 # -----------------------------------------------------------------------
@@ -192,22 +219,22 @@ def test_format_title_with_type(base: str, ch_type: str | None, short: bool, exp
 
 def test_dashboard_titles_short():
     """Short titles use abbreviated prefixes."""
-    titles = _get_dashboard_titles(short_titles=True)
-    assert titles["ds_power"] == "DS Power (dBmV)"
-    assert titles["us_power"] == "US Power (dBmV)"
+    titles = _get_dashboard_titles(_TEXT, short_titles=True)
+    assert _format_title_with_type(titles["ds_power"], None) == "DS Power (dBmV)"
+    assert _format_title_with_type(titles["us_power"], None) == "US Power (dBmV)"
 
 
 def test_dashboard_titles_long():
     """Long titles use full direction names."""
-    titles = _get_dashboard_titles(short_titles=False)
-    assert titles["ds_power"] == "Downstream Power Levels (dBmV)"
-    assert titles["us_power"] == "Upstream Power Levels (dBmV)"
+    titles = _get_dashboard_titles(_TEXT, short_titles=False)
+    assert _format_title_with_type(titles["ds_power"], None) == "Downstream Power Levels (dBmV)"
+    assert _format_title_with_type(titles["us_power"], None) == "Upstream Power Levels (dBmV)"
 
 
 @pytest.mark.parametrize("short_titles", [True, False], ids=["short", "long"])
 def test_frequency_titles_carry_no_unit(short_titles: bool) -> None:
     """The axis shows Hz or MHz depending on the entity's display unit, so the title names none."""
-    titles = _get_dashboard_titles(short_titles=short_titles)
+    titles = _get_dashboard_titles(_TEXT, short_titles=short_titles)
     for key in ("ds_freq", "us_freq"):
         assert "Hz" not in titles[key]
 
@@ -235,6 +262,7 @@ def test_build_status_card_full():
     }
     card = _build_status_card(
         _resolver_for(),
+        _TEXT,
         system_info,
         has_icmp=True,
         has_head=True,
@@ -262,6 +290,7 @@ def test_build_status_card_minimal():
     system_info: dict[str, Any] = {}
     card = _build_status_card(
         _resolver_for(),
+        _TEXT,
         system_info,
         has_icmp=False,
         has_head=False,
@@ -291,7 +320,7 @@ def test_build_status_card_passthrough_fields():
         "total_uncorrected": 0,
         "rate_corrected": 5.0,
     }
-    card = _build_status_card(_resolver_for(), system_info, has_icmp=False, has_head=False)
+    card = _build_status_card(_resolver_for(), _TEXT, system_info, has_icmp=False, has_head=False)
     yaml = _yaml_of(card)
     assert "sensor.cable_modem_ds_power_status" in yaml
     assert "sensor.cable_modem_ds_snr_status" in yaml
@@ -333,7 +362,7 @@ def test_passthrough_formerly_explicit_fields(system_info: dict[str, Any], expec
     default exclusion policy (covered below).
     """
     card = _build_status_card(
-        _resolver_for("modem"), system_info, has_icmp=False, has_head=False, exclude_fields=frozenset()
+        _resolver_for("modem"), _TEXT, system_info, has_icmp=False, has_head=False, exclude_fields=frozenset()
     )
     assert expected_entity in _yaml_of(card)
 
@@ -347,7 +376,7 @@ def test_status_card_display_only_fields_never_appear():
         "software_version": "1.0",
         "ds_power_status": "Good",
     }
-    card = _build_status_card(_resolver_for("modem"), system_info, has_icmp=False, has_head=False)
+    card = _build_status_card(_resolver_for("modem"), _TEXT, system_info, has_icmp=False, has_head=False)
     yaml = _yaml_of(card)
     assert "hardware_version" not in yaml
     assert "model_name" not in yaml
@@ -376,6 +405,7 @@ def test_status_card_exclude_override():
     yaml = _yaml_of(
         _build_status_card(
             _resolver_for("modem"),
+            _TEXT,
             system_info,
             has_icmp=False,
             has_head=False,
@@ -393,6 +423,7 @@ def test_status_card_exclude_drops_docsis_row():
     yaml = _yaml_of(
         _build_status_card(
             _resolver_for("modem"),
+            _TEXT,
             system_info,
             has_icmp=False,
             has_head=False,
@@ -404,7 +435,7 @@ def test_status_card_exclude_drops_docsis_row():
 
 def test_build_restart_button_card():
     """Restart button is a dedicated `button` card so confirmation always fires."""
-    card = _build_restart_button_card(_resolver_for())
+    card = _build_restart_button_card(_resolver_for(), _TEXT)
     yaml = _yaml_of(card)
     assert "type: button" in yaml
     assert "entity: button.cable_modem_restart_modem" in yaml
@@ -425,7 +456,7 @@ def test_build_restart_button_card_absent_without_button():
     """No restart button registered: no card, not an empty shell."""
     resolver = MagicMock()
     resolver.button.return_value = None
-    assert _build_restart_button_card(resolver) is None
+    assert _build_restart_button_card(resolver, _TEXT) is None
 
 
 def test_build_channel_graph():
@@ -433,6 +464,7 @@ def test_build_channel_graph():
     info = [("qam", 1), ("qam", 2)]
     card = _build_channel_graph(
         _resolver_for("cm"),
+        _TEXT,
         "DS Power",
         24,
         info,
@@ -448,8 +480,8 @@ def test_build_channel_graph():
 
 def test_build_error_graphs_counts_only_by_default():
     """Default: counts only — rate graphs are opt-in via include_rates."""
-    titles = _get_dashboard_titles(False)
-    card = _build_error_graphs(_resolver_for("cm"), titles)
+    titles = _get_dashboard_titles(_TEXT, False)
+    card = _build_error_graphs(_resolver_for("cm"), _TEXT, titles)
     yaml = _yaml_of(card)
     assert "sensor.cm_total_corrected_errors" in yaml
     assert "sensor.cm_total_uncorrected_errors" in yaml
@@ -459,8 +491,8 @@ def test_build_error_graphs_counts_only_by_default():
 
 def test_build_error_graphs_with_rates_opt_in():
     """include_rates=True appends rate history graphs after counts."""
-    titles = _get_dashboard_titles(False)
-    card = _build_error_graphs(_resolver_for("cm"), titles, include_rates=True)
+    titles = _get_dashboard_titles(_TEXT, False)
+    card = _build_error_graphs(_resolver_for("cm"), _TEXT, titles, include_rates=True)
     yaml = _yaml_of(card)
     assert "sensor.cm_total_corrected_errors" in yaml
     assert "sensor.cm_total_uncorrected_errors" in yaml
@@ -470,7 +502,7 @@ def test_build_error_graphs_with_rates_opt_in():
 
 def test_build_latency_graph_with_icmp_and_head():
     """Latency graph includes Ping, TCP, and HTTP HEAD when all available."""
-    card = _build_latency_graph(_resolver_for("cm"), has_icmp=True, has_head=True)
+    card = _build_latency_graph(_resolver_for("cm"), _TEXT, has_icmp=True, has_head=True)
     yaml = _yaml_of(card)
     assert "sensor.cm_ping_latency" in yaml
     assert "sensor.cm_tcp_latency" in yaml
@@ -479,7 +511,7 @@ def test_build_latency_graph_with_icmp_and_head():
 
 def test_build_latency_graph_no_icmp_no_head():
     """Latency graph omits Ping and HTTP when unavailable; TCP always present."""
-    card = _build_latency_graph(_resolver_for("cm"), has_icmp=False, has_head=False)
+    card = _build_latency_graph(_resolver_for("cm"), _TEXT, has_icmp=False, has_head=False)
     yaml = _yaml_of(card)
     assert "ping_latency" not in yaml
     assert "sensor.cm_tcp_latency" in yaml
@@ -488,7 +520,7 @@ def test_build_latency_graph_no_icmp_no_head():
 
 def test_build_latency_graph_icmp_only():
     """Latency graph: ICMP supported but HEAD not — no HTTP line."""
-    card = _build_latency_graph(_resolver_for("cm"), has_icmp=True, has_head=False)
+    card = _build_latency_graph(_resolver_for("cm"), _TEXT, has_icmp=True, has_head=False)
     yaml = _yaml_of(card)
     assert "sensor.cm_ping_latency" in yaml
     assert "sensor.cm_tcp_latency" in yaml
@@ -507,16 +539,16 @@ def test_add_channel_graphs_by_direction_single_type():
     _add_channel_graphs(
         parts,
         _resolver_for("cm"),
+        _TEXT,
         info,
-        "Downstream Power Levels (dBmV)",
+        "Downstream {type} Power Levels (dBmV)",
         "ds_{ch_type}_ch_{ch_id}_power",
         24,
         "auto",
         "by_direction",
-        False,
     )
     yaml = _yaml_of(parts)
-    assert "QAM" in yaml  # type inserted in title
+    assert "title: Downstream QAM Power Levels (dBmV)" in yaml  # type inserted in title
     assert "sensor.cm_ds_qam_ch_1_power" in yaml
 
 
@@ -527,13 +559,13 @@ def test_add_channel_graphs_by_type():
     _add_channel_graphs(
         parts,
         _resolver_for("cm"),
+        _TEXT,
         info,
         "DS Power",
         "ds_{ch_type}_ch_{ch_id}_power",
         24,
         "auto",
         "by_type",
-        False,
     )
     yaml = _yaml_of(parts)
     # Two separate title cards
@@ -546,13 +578,13 @@ def test_add_channel_graphs_empty():
     _add_channel_graphs(
         parts,
         _resolver_for("cm"),
+        _TEXT,
         [],
         "DS Power",
         "ds_{ch_type}_ch_{ch_id}_power",
         24,
         "auto",
         "by_direction",
-        False,
     )
     assert parts == []
 
@@ -988,13 +1020,13 @@ def test_add_channel_graphs_multi_type_by_direction() -> None:
     _add_channel_graphs(
         parts,
         _resolver_for("cm"),
+        _TEXT,
         info,
         "Downstream Power Levels (dBmV)",
         "ds_{ch_type}_ch_{ch_id}_power",
         24,
         "auto",
         "by_direction",
-        False,
     )
     yaml = _yaml_of(parts)
     # Multi-type uses base title (no type prefix)
@@ -1009,7 +1041,7 @@ def test_add_channel_graphs_multi_type_by_direction() -> None:
 # -----------------------------------------------------------------------
 
 
-def test_generate_dashboard_handler(
+async def test_generate_dashboard_handler(
     mock_runtime_data: CableModemRuntimeData,
 ) -> None:
     """Default dashboard: status card with counts, count graphs, no rate graphs.
@@ -1045,7 +1077,7 @@ def test_generate_dashboard_handler(
         "channel_grouping": "by_direction",
     }
 
-    result = handler(call)
+    result = await handler(call)
 
     yaml = result["yaml"]
     assert "Cable Modem Card" in yaml
@@ -1133,6 +1165,39 @@ class _FakeEntityRegistry:
         return _FakeRegistryEntry("user" if entity_id in self._disabled else None)
 
 
+async def test_async_card_text_keeps_only_the_card_strings() -> None:
+    """The card's strings come back keyed without their prefix; other common strings are left out."""
+    translations = {
+        f"component.{DOMAIN}.common.card_title_status": "Kabelmodem-Status",
+        f"component.{DOMAIN}.common.lockout_title": "Anmeldungen gesperrt",
+    }
+    hass = MagicMock()
+    loader = AsyncMock(return_value=translations)
+    with patch("custom_components.cable_modem_monitor.dev_tools.async_get_translations", loader):
+        text = await async_card_text(hass, "de")
+    assert text == {"title_status": "Kabelmodem-Status"}
+    loader.assert_awaited_once_with(hass, "de", "common", [DOMAIN])
+
+
+async def test_generate_dashboard_handler_uses_the_server_language() -> None:
+    """A response has no viewer, so the YAML, header included, is in the server's language."""
+    hass = MagicMock()
+    hass.config.language = "de"
+    text = {**_TEXT, "yaml_title": "Cable Modem-Karte"}
+    loader = AsyncMock(return_value=text)
+    with (
+        patch("custom_components.cable_modem_monitor.dev_tools.async_card_text", loader),
+        patch(
+            "custom_components.cable_modem_monitor.dev_tools.build_card_config",
+            return_value={"type": "vertical-stack", "cards": []},
+        ) as build,
+    ):
+        yaml = (await create_generate_dashboard_card_handler(hass)(_make_mock_call()))["yaml"]
+    loader.assert_awaited_once_with(hass, "de")
+    assert build.call_args.args[2] is text
+    assert yaml.startswith("# Cable Modem-Karte\n")
+
+
 def _registry_for(entry_id: str, prefix: str, disabled: set[str] | None = None) -> _FakeEntityRegistry:
     """Registry double whose entity IDs carry *prefix*."""
     return _FakeEntityRegistry(entry_id=entry_id, prefix=prefix, disabled=disabled)
@@ -1166,7 +1231,7 @@ def _resolver_for(
         return _EntityResolver(MagicMock(), entry)
 
 
-def test_generate_dashboard_uses_registry_entity_ids(
+async def test_generate_dashboard_uses_registry_entity_ids(
     mock_runtime_data: CableModemRuntimeData,
 ) -> None:
     """A renamed device yields registry entity IDs, not assembled ones (#205).
@@ -1191,7 +1256,7 @@ def test_generate_dashboard_uses_registry_entity_ids(
         return_value=registry,
     ):
         handler = create_generate_dashboard_card_handler(hass)
-        yaml = handler(_make_mock_call({"include_status_card": True}))["yaml"]
+        yaml = (await handler(_make_mock_call({"include_status_card": True})))["yaml"]
 
     assert "sensor.dan_room_arris_cable_modem_status" in yaml
     assert "sensor.dan_room_arris_cable_modem_ds_channel_count" in yaml
@@ -1202,7 +1267,7 @@ def test_generate_dashboard_uses_registry_entity_ids(
     assert "button.cable_modem_" not in yaml
 
 
-def test_generate_dashboard_omits_disabled_entities(
+async def test_generate_dashboard_omits_disabled_entities(
     mock_runtime_data: CableModemRuntimeData,
 ) -> None:
     """An entity the user disabled has a registry ID but no state, so it is omitted."""
@@ -1227,13 +1292,13 @@ def test_generate_dashboard_omits_disabled_entities(
         return_value=registry,
     ):
         handler = create_generate_dashboard_card_handler(hass)
-        yaml = handler(_make_mock_call({"include_status_card": True, "include_latency": True}))["yaml"]
+        yaml = (await handler(_make_mock_call({"include_status_card": True, "include_latency": True})))["yaml"]
 
     assert "sensor.cable_modem_tcp_latency" in yaml
     assert "sensor.cable_modem_http_latency" not in yaml
 
 
-def test_generate_dashboard_raises_when_nothing_resolves(
+async def test_generate_dashboard_raises_when_nothing_resolves(
     mock_runtime_data: CableModemRuntimeData,
 ) -> None:
     """Nothing resolvable → raise; an empty `cards:` is invalid Lovelace."""
@@ -1256,11 +1321,11 @@ def test_generate_dashboard_raises_when_nothing_resolves(
         pytest.raises(ServiceValidationError) as exc_info,
     ):
         handler = create_generate_dashboard_card_handler(hass)
-        handler(_make_mock_call({"include_status_card": True}))
+        await handler(_make_mock_call({"include_status_card": True}))
     assert exc_info.value.translation_key == "no_entities"
 
 
-def test_generate_dashboard_handler_with_error_rates_opt_in(
+async def test_generate_dashboard_handler_with_error_rates_opt_in(
     mock_runtime_data: CableModemRuntimeData,
 ) -> None:
     """include_error_rates=True adds rate history graphs (still no entities row)."""
@@ -1283,7 +1348,7 @@ def test_generate_dashboard_handler_with_error_rates_opt_in(
         "include_status_card": True,
     }
 
-    yaml = handler(call)["yaml"]
+    yaml = (await handler(call))["yaml"]
     # Rate graphs appear (opt-in honored).
     assert "sensor.cable_modem_rate_corrected_errors" in yaml
     assert "sensor.cable_modem_rate_uncorrected_errors" in yaml
@@ -1323,7 +1388,7 @@ NO_TOTALS_CARD_CASES: list[tuple[bool, bool, bool, bool, str]] = [
     NO_TOTALS_CARD_CASES,
     ids=[c[4] for c in NO_TOTALS_CARD_CASES],
 )
-def test_generate_dashboard_no_totals_card(
+async def test_generate_dashboard_no_totals_card(
     mock_runtime_data: CableModemRuntimeData,
     caplog: pytest.LogCaptureFixture,
     has_total: bool,
@@ -1355,16 +1420,16 @@ def test_generate_dashboard_no_totals_card(
 
     handler = create_generate_dashboard_card_handler(hass)
     with caplog.at_level("INFO", logger="custom_components.cable_modem_monitor.dev_tools"):
-        yaml = handler(_make_mock_call({"include_errors": include_errors}))["yaml"]
+        yaml = (await handler(_make_mock_call({"include_errors": include_errors})))["yaml"]
 
     cards = yaml_lib.safe_load(yaml)["cards"]
     markdown = [card for card in cards if card["type"] == "markdown"]
-    expected_card = {"type": "markdown", "title": "Error Totals", "content": NO_ERROR_TOTAL_MESSAGE}
+    expected_card = {"type": "markdown", "title": "Error Totals", "content": _TEXT["no_error_total"]}
     assert markdown == ([expected_card] if expect_card else [])
-    assert (NO_ERROR_TOTAL_MESSAGE in caplog.text) is expect_card
+    assert ("declares no error total" in caplog.text) is expect_card
 
 
-def test_generate_dashboard_no_totals_card_alone_still_raises(
+async def test_generate_dashboard_no_totals_card_alone_still_raises(
     mock_runtime_data: CableModemRuntimeData,
 ) -> None:
     """The note card is not an entity, so it cannot stand in for an empty dashboard."""
@@ -1387,11 +1452,11 @@ def test_generate_dashboard_no_totals_card_alone_still_raises(
         pytest.raises(ServiceValidationError) as exc_info,
     ):
         handler = create_generate_dashboard_card_handler(hass)
-        handler(_make_mock_call({"include_errors": True}))
+        await handler(_make_mock_call({"include_errors": True}))
     assert exc_info.value.translation_key == "no_entities"
 
 
-def test_generate_dashboard_handler_no_restart_support(
+async def test_generate_dashboard_handler_no_restart_support(
     mock_runtime_data: CableModemRuntimeData,
 ) -> None:
     """Dashboard omits the restart button when the orchestrator reports no restart support."""
@@ -1407,12 +1472,12 @@ def test_generate_dashboard_handler_no_restart_support(
     call = MagicMock()
     call.data = {}
 
-    yaml = handler(call)["yaml"]
+    yaml = (await handler(call))["yaml"]
     assert "button.cable_modem_restart_modem" not in yaml
     assert "This will restart your modem" not in yaml
 
 
-def test_generate_dashboard_number_mode_without_lock_status(
+async def test_generate_dashboard_number_mode_without_lock_status(
     mock_runtime_data: CableModemRuntimeData,
 ) -> None:
     """Channels that report no lock_status still reach the dashboard in NUMBER mode.
@@ -1457,7 +1522,7 @@ def test_generate_dashboard_number_mode_without_lock_status(
         "channel_grouping": "by_direction",
     }
 
-    yaml = handler(call)["yaml"]
+    yaml = (await handler(call))["yaml"]
 
     # Position-mode entity ids carry no channel type.
     assert "sensor.cable_modem_ds_ch_1_power" in yaml
@@ -1465,7 +1530,7 @@ def test_generate_dashboard_number_mode_without_lock_status(
     assert "sensor.cable_modem_us_ch_1_power" in yaml
 
 
-def test_generate_dashboard_no_entry_raises() -> None:
+async def test_generate_dashboard_no_entry_raises() -> None:
     """Raises rather than smuggling an error string back as YAML."""
     hass = MagicMock()
     hass.config_entries.async_entries.return_value = []
@@ -1475,7 +1540,7 @@ def test_generate_dashboard_no_entry_raises() -> None:
     call.data = {}
 
     with pytest.raises(ServiceValidationError) as exc_info:
-        handler(call)
+        await handler(call)
     assert exc_info.value.translation_key == "no_modem_configured"
 
 
@@ -1517,7 +1582,7 @@ _OFFLINE_CASES = [
 
 
 @pytest.mark.parametrize(("identity", "registered", "downstream", "upstream"), _OFFLINE_CASES)
-def test_generate_dashboard_offline_builds_from_registry(
+async def test_generate_dashboard_offline_builds_from_registry(
     mock_runtime_data: CableModemRuntimeData,
     identity: str,
     registered: tuple[str, ...],
@@ -1539,7 +1604,7 @@ def test_generate_dashboard_offline_builds_from_registry(
 
     handler = create_generate_dashboard_card_handler(hass)
     with patch(_REGISTRY_RECORDS, return_value=_registered(*registered)):
-        yaml_out = handler(_make_mock_call())["yaml"]
+        yaml_out = (await handler(_make_mock_call()))["yaml"]
 
     cards = yaml_lib.safe_load(yaml_out)["cards"]
     graphs = {c["title"]: [row["entity"] for row in c["entities"]] for c in cards if c["type"] == "history-graph"}
@@ -1559,7 +1624,7 @@ def test_generate_dashboard_offline_builds_from_registry(
     assert any(title.lower().startswith("latency") for title in graphs)
 
 
-def test_generate_dashboard_offline_keeps_passthrough_rows(
+async def test_generate_dashboard_offline_keeps_passthrough_rows(
     mock_runtime_data: CableModemRuntimeData,
 ) -> None:
     """A pass-through field's row survives the modem going offline, as it has online."""
@@ -1571,7 +1636,7 @@ def test_generate_dashboard_offline_keeps_passthrough_rows(
 
     handler = create_generate_dashboard_card_handler(hass)
     with patch(_REGISTRY_RECORDS, return_value=_registered("ds_qam_ch_1_power", "provisioned_speed")):
-        cards = yaml_lib.safe_load(handler(_make_mock_call())["yaml"])["cards"]
+        cards = yaml_lib.safe_load((await handler(_make_mock_call()))["yaml"])["cards"]
 
     rows = {row["name"]: row["entity"] for row in cards[0]["entities"]}
     assert rows["Provisioned Speed"] == "sensor.cable_modem_provisioned_speed"
@@ -1595,7 +1660,7 @@ def test_card_watch_entities_offline_includes_status(
 
 
 def test_register_services() -> None:
-    """Registers all three services."""
+    """Registers all five services."""
     hass = MagicMock()
     async_register_services(hass)
 
@@ -2042,9 +2107,9 @@ def test_format_channel_label_position_mode() -> None:
     """Empty ch_type → 'Ch <n>' with no type prefix."""
     from custom_components.cable_modem_monitor.dev_tools import _format_channel_label
 
-    assert _format_channel_label("", 5, "full") == "Ch 5"
+    assert _format_channel_label(_TEXT, "", 5, "full") == "Ch 5"
     # The format param is ignored in position mode
-    assert _format_channel_label("", 5, "type_id") == "Ch 5"
+    assert _format_channel_label(_TEXT, "", 5, "type_id") == "Ch 5"
 
 
 def test_build_channel_graph_defs_number_mode_omits_channel_type() -> None:

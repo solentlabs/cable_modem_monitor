@@ -412,7 +412,11 @@ retargets each to the open `feature/vX.Y.Z-beta.N` branch with
 `gh api repos/solentlabs/cable_modem_monitor/pulls/<n> -X PATCH -f base=<branch>`
 (`gh pr edit --base` fails on a GitHub GraphQL deprecation). The beta
 branch is then the only PR into `main`, so a release arrives as one
-reviewed range.
+reviewed range. Tests and hassfest run on PRs into `feature/*` as
+well as `main`, including the `edited` event a base change sends, so
+moving a PR re-runs them. A fork's runs then wait for maintainer
+approval, as #239's did. CodeQL scans the beta branch on push, after
+the merge.
 
 ### CHANGELOG ownership
 

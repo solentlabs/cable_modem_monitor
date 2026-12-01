@@ -34,11 +34,13 @@ from solentlabs.cable_modem_monitor_core.orchestration.signals import (
 from custom_components.cable_modem_monitor.config_flow_helpers import (
     _POST_LOGIN_SIGNALS,
     _SIGNAL_ERROR_MAP,
+    AUTH_STRATEGY_LABELS,
     _attempt_validation,
     _detect_and_apply_setup_params,
     _post_login_error_key,
     _raise_validation_failure,
     _run_validation,
+    async_auth_strategy_labels,
     build_model_display_name,
     build_model_options,
     classify_error,
@@ -194,6 +196,48 @@ def test_format_variant_labels_disambiguation_preserves_unconfirmed_marker():
         VariantInfo(name=None, auth_strategy="hnap", hw_version="v3", status="awaiting_verification"),
     ]
     assert format_variant_labels(variants) == ["HNAP (v2) *", "HNAP (v3) *"]
+
+
+def test_format_variant_labels_uses_the_labels_it_is_given():
+    """Translated labels replace Core's English; the name and marker are data and stay."""
+    variants = [VariantInfo(name="v7", auth_strategy="form", hw_version=None, status="awaiting_verification")]
+    assert format_variant_labels(variants, {"form": "Formular-Anmeldung"}) == ["Formular-Anmeldung (v7) *"]
+
+
+_AUTH_STRINGS = json.loads(
+    (Path(__file__).resolve().parents[2] / "custom_components/cable_modem_monitor/strings.json").read_text(
+        encoding="utf-8"
+    )
+)["selector"]["auth_strategy"]["options"]
+
+
+def test_auth_strategy_strings_match_core_labels():
+    """The English in strings.json is Core's label, so the two cannot drift apart."""
+    assert {key: AUTH_STRATEGY_LABELS[key] for key in _AUTH_STRINGS} == _AUTH_STRINGS
+
+
+def test_only_protocol_names_are_left_untranslated():
+    """A new Core login type fails here until it gets a strings.json label or joins the protocol names."""
+    assert set(AUTH_STRATEGY_LABELS) - set(_AUTH_STRINGS) == {"hnap", "json_rpc", "url_token"}
+
+
+# fmt: off
+AUTH_LABEL_LANGUAGES = [
+    pytest.param("de", "form", "Formular-Anmeldung",  id="translated"),
+    pytest.param("de", "hnap", "HNAP",                id="protocol-name-from-core"),
+    pytest.param("de", "none", "Keine Authentifizierung", id="translated-other-key"),
+    pytest.param("xx", "form", "Form Login",          id="unknown-language-falls-back"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(("language", "strategy", "expected"), AUTH_LABEL_LANGUAGES)
+async def test_auth_strategy_labels_follow_the_server_language(
+    hass: Any, enable_custom_integrations: Any, language: str, strategy: str, expected: str
+) -> None:
+    """Labels come from strings.json in the server's language, else Core's English."""
+    hass.config.language = language
+    assert (await async_auth_strategy_labels(hass))[strategy] == expected
 
 
 # =====================================================================

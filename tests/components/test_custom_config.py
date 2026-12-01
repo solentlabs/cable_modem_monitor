@@ -6,9 +6,13 @@ Catalog sync and YAML parsing are table-driven; tables sit at the top
 of the file. Flow, repair and diagnostics tests follow.
 """
 
+# cspell:ignore s3cret
+
 from __future__ import annotations
 
+import json
 import logging
+import string
 import threading
 from pathlib import Path
 from typing import Any
@@ -47,6 +51,11 @@ from tests.ha_harness import MockConfigEntry
 from .conftest import FAKE_CATALOG, MOCK_ENTRY_DATA, MOCK_SINGLE_VARIANT, MOCK_SUMMARIES, MOCK_VALIDATION_RESULT
 
 _CF = "custom_components.cable_modem_monitor.config_flow"
+_OPTIONS_STEPS = json.loads(
+    (Path(__file__).resolve().parents[2] / "custom_components/cable_modem_monitor/strings.json").read_text(
+        encoding="utf-8"
+    )
+)["options"]["step"]
 _REPAIRS = "custom_components.cable_modem_monitor.repairs"
 
 # Any catalog modem.yaml: the tests need valid text, not a particular modem.
@@ -242,7 +251,9 @@ async def _reach_custom_config_step(hass: HomeAssistant) -> Any:
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], user_input={"next_step_id": "custom_config_start"}
     )
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input={"manufacturer": "__all__"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input={"manufacturer": "all_manufacturers"}
+    )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], user_input={"model": "Solent Labs/TPS-2000", "entity_prefix": "none"}
     )
@@ -352,6 +363,30 @@ async def test_configure_shows_the_saved_config_on_custom_entries_only(hass: Hom
     assert {str(k): k.default() for k in custom_form["data_schema"].schema}["modem_config"] == "a: 1\n"
     assert ordinary_form["step_id"] == "init"
     assert "modem_config" not in {str(k) for k in ordinary_form["data_schema"].schema}
+
+
+def _strings_under(node: Any) -> list[str]:
+    """Every string in a strings.json step, including its field labels and help."""
+    if isinstance(node, str):
+        return [node]
+    return [text for child in node.values() for text in _strings_under(child)] if isinstance(node, dict) else []
+
+
+async def test_configure_forms_pass_the_placeholders_their_strings_use(hass: HomeAssistant):
+    """The options form picks its step at runtime, so tests/components/test_translation_placeholders.py cannot."""
+    custom = _custom_entry(hass, user="a: 1\n", base="a: 0\n")
+    ordinary = MockConfigEntry(domain=DOMAIN, data=dict(MOCK_ENTRY_DATA))
+    ordinary.add_to_hass(hass)
+
+    for entry in (custom, ordinary):
+        form: Any = await hass.config_entries.options.async_init(entry.entry_id)
+        used = {
+            field
+            for text in _strings_under(_OPTIONS_STEPS[form["step_id"]])
+            for _, field, _, _ in string.Formatter().parse(text)
+            if field is not None
+        }
+        assert set(form["description_placeholders"] or {}) == used, form["step_id"]
 
 
 async def test_configure_failure_logs_the_report_and_saves_nothing(

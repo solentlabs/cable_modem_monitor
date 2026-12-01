@@ -33,8 +33,6 @@ from solentlabs.cable_modem_monitor_core.orchestration.signals import (
 from .channel_bond_notifier import (
     ChannelTotals,
     evaluate,
-    format_onboarding_message,
-    format_verification_request,
     needs_verification_request,
     verification_issue_url,
 )
@@ -50,6 +48,7 @@ from .const import (
     ChannelIdentity,
 )
 from .mapping_manager import ChannelMap, build_channel_map
+from .notifications import async_notify
 
 if TYPE_CHECKING:
     from solentlabs.cable_modem_monitor_core.orchestration.modem_health import (
@@ -141,15 +140,27 @@ async def _check_channel_bond_onboarding(
         # A fresh entry is asked to help confirm its model inside the onboarding message.
         state = BondState(current.downstream, current.upstream, verification_asked=verification_url is not None)
         await async_save_bond_state(hass, entry.entry_id, state)
-        await hass.services.async_call(
-            "persistent_notification",
-            "create",
-            {
-                "title": "Cable Modem Monitor: Modem online",
-                "message": format_onboarding_message(model=model, current=current, verification_url=verification_url),
-                "notification_id": f"cable_modem_monitor_onboarding_{entry.entry_id}",
-            },
-        )
+        onboarding_id = f"cable_modem_monitor_onboarding_{entry.entry_id}"
+        downstream, upstream = str(current.downstream), str(current.upstream)
+        if verification_url is None:
+            await async_notify(
+                hass,
+                "onboarding",
+                notification_id=onboarding_id,
+                placeholders={"model": model, "downstream": downstream, "upstream": upstream},
+            )
+        else:
+            await async_notify(
+                hass,
+                "onboarding_verify",
+                notification_id=onboarding_id,
+                placeholders={
+                    "model": model,
+                    "downstream": downstream,
+                    "upstream": upstream,
+                    "verification_url": verification_url,
+                },
+            )
         return
 
     # An entry with no onboarding left to fire is asked once on its own (HA_ADAPTER_SPEC § Channel bond onboarding).
@@ -180,14 +191,11 @@ async def _ask_for_verification(
     verification_url: str,
 ) -> None:
     """Ask the entry to help confirm its model, then record that it was asked."""
-    await hass.services.async_call(
-        "persistent_notification",
-        "create",
-        {
-            "title": "Cable Modem Monitor: Help confirm your modem",
-            "message": format_verification_request(model=model, verification_url=verification_url),
-            "notification_id": f"cable_modem_monitor_verification_{entry.entry_id}",
-        },
+    await async_notify(
+        hass,
+        "verification",
+        notification_id=f"cable_modem_monitor_verification_{entry.entry_id}",
+        placeholders={"model": model, "verification_url": verification_url},
     )
     # Recorded only after the notification landed: a failed call is retried on the next poll.
     await async_save_bond_state(hass, entry.entry_id, replace(stored, verification_asked=True))
@@ -278,20 +286,11 @@ async def _notify_auth_lockout(
     # Waiting alone never resumes polling: the breaker clears only by
     # orchestrator reconstruction (ORCHESTRATION_SPEC § Auth Circuit
     # Breaker, "Recovery paths"), so the reload is part of the remedy.
-    await hass.services.async_call(
-        "persistent_notification",
-        "create",
-        {
-            "title": "Cable Modem Monitor: Modem locked out logins",
-            "message": (
-                f"{model} reported a login lockout, so polling has stopped. "
-                f"Wait for the modem to clear it, or power cycle the modem, "
-                f"then reload the integration to resume polling. If it keeps "
-                f"happening, download diagnostics (Settings > Devices & "
-                f"Services > Cable Modem Monitor > ...) and open an issue."
-            ),
-            "notification_id": f"cable_modem_monitor_auth_lockout_{entry.entry_id}",
-        },
+    await async_notify(
+        hass,
+        "lockout",
+        notification_id=f"cable_modem_monitor_auth_lockout_{entry.entry_id}",
+        placeholders={"model": model},
     )
     # Latch only after the notification landed — a failed call must be
     # retried on the next poll, not swallowed into permanent silence.

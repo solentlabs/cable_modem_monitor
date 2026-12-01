@@ -1,6 +1,6 @@
 """Dev tool implementations for Cable Modem Monitor.
 
-Contains the dashboard YAML generator and channel identity converter —
+Contains the dashboard card YAML generator and channel identity converter —
 the two developer-facing tools whose implementations are decoupled from
 service registration wiring.  Service registration lives in services.py,
 which imports the handler factories from here.
@@ -24,6 +24,7 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.recorder import get_instance
+from homeassistant.helpers.translation import async_get_translations
 from homeassistant.util import slugify as ha_slugify
 
 from .const import (
@@ -245,60 +246,55 @@ def _unique_types(channel_info: list[tuple[str, int]]) -> set[str]:
 STATUS_CARD_DEFAULT_EXCLUDE: tuple[str, ...] = ()
 
 
-def _get_dashboard_titles(short_titles: bool) -> dict[str, str]:
-    """Get dashboard card titles based on user preference."""
-    if short_titles:
-        return {
-            "ds_power": "DS Power (dBmV)",
-            "ds_snr": "DS SNR (dB)",
-            "ds_freq": "DS Frequency",
-            "us_power": "US Power (dBmV)",
-            "us_freq": "US Frequency",
-            "corrected": "Corrected Errors",
-            "uncorrected": "Uncorrected Errors",
-            "corrected_rate": "Corrected Error Rate",
-            "uncorrected_rate": "Uncorrected Error Rate",
-        }
+# Graph titles; the channel ones carry a {type} placeholder.
+_TITLE_KEYS = (
+    "ds_power",
+    "ds_snr",
+    "ds_freq",
+    "us_power",
+    "us_freq",
+    "corrected",
+    "uncorrected",
+    "corrected_rate",
+    "uncorrected_rate",
+)
+
+# The card's strings are ``common.card_*`` in strings.json, keyed here
+# without that prefix (docs/TRANSLATION_GUIDE.md § Translating the Card's
+# Layout).
+CardText = Mapping[str, str]
+_CARD_TEXT_PREFIX = f"component.{DOMAIN}.common.card_"
+
+
+async def async_card_text(hass: HomeAssistant, language: str) -> dict[str, str]:
+    """The card's strings in *language*, English where a key is untranslated."""
+    translations = await async_get_translations(hass, language, "common", [DOMAIN])
     return {
-        "ds_power": "Downstream Power Levels (dBmV)",
-        "ds_snr": "Downstream Signal-to-Noise Ratio (dB)",
-        "ds_freq": "Downstream Frequency",
-        "us_power": "Upstream Power Levels (dBmV)",
-        "us_freq": "Upstream Frequency",
-        "corrected": "Corrected Errors (Total)",
-        "uncorrected": "Uncorrected Errors (Total)",
-        "corrected_rate": "Corrected Error Rate (errors/min)",
-        "uncorrected_rate": "Uncorrected Error Rate (errors/min)",
+        key.removeprefix(_CARD_TEXT_PREFIX): value
+        for key, value in translations.items()
+        if key.startswith(_CARD_TEXT_PREFIX)
     }
 
 
-def _format_title_with_type(
-    base_title: str,
-    channel_type: str | None,
-    short_titles: bool,
-) -> str:
-    """Format a title with optional channel type prefix.
+def _get_dashboard_titles(text: CardText, short_titles: bool) -> dict[str, str]:
+    """Get dashboard card titles based on user preference."""
+    suffix = "_short" if short_titles else ""
+    return {key: text[f"title_{key}{suffix}"] for key in _TITLE_KEYS}
+
+
+def _format_title_with_type(title: str, channel_type: str | None) -> str:
+    """Fill a title's {type} with the channel type, or drop it.
 
     For single-type directions, puts the type in the title so labels
     can omit it (e.g., "Downstream QAM Power Levels (dBmV)").
     """
-    if not channel_type:
-        return base_title
-    type_upper = channel_type.upper()
-    if short_titles:
-        if base_title.startswith("DS "):
-            return f"DS {type_upper} {base_title[3:]}"
-        if base_title.startswith("US "):
-            return f"US {type_upper} {base_title[3:]}"
-    else:
-        if base_title.startswith("Downstream "):
-            return f"Downstream {type_upper} {base_title[11:]}"
-        if base_title.startswith("Upstream "):
-            return f"Upstream {type_upper} {base_title[9:]}"
-    return base_title
+    filled = title.format(type=channel_type.upper() if channel_type else "")
+    # An empty type leaves a doubled space wherever a language put it.
+    return " ".join(filled.split())
 
 
 def _format_channel_label(
+    text: CardText,
     ch_type: str,
     ch_id: int,
     label_format: str,
@@ -306,26 +302,26 @@ def _format_channel_label(
     """Format a channel label for the dashboard.
 
     Args:
+        text: The card's strings.
         ch_type: Channel type (e.g., "qam", "ofdm").
             Empty string for position mode.
         ch_id: Channel ID or channel number.
         label_format: One of "full", "id_only", "type_id".
     """
-    if not ch_type:
-        # Position mode — no type in label
-        return f"Ch {ch_id}"
-    if label_format == "id_only":
-        return f"Ch {ch_id}"
+    channel = text["channel"].format(channel=ch_id)
+    # Position mode has no type to show; id_only leaves it out.
+    if not ch_type or label_format == "id_only":
+        return channel
     if label_format == "type_id":
         return f"{ch_type.upper()} {ch_id}"
-    return f"{ch_type.upper()} Ch {ch_id}"
+    return f"{ch_type.upper()} {channel}"
 
 
-def _status_row(resolver: _EntityResolver, status_id: str | None) -> list[dict[str, Any]]:
+def _status_row(resolver: _EntityResolver, text: CardText, status_id: str | None) -> list[dict[str, Any]]:
     """The Status row, with a refresh tap target when that button resolves."""
     if status_id is None:
         return []
-    row: dict[str, Any] = {"entity": status_id, "name": "Status"}
+    row: dict[str, Any] = {"entity": status_id, "name": text["row_status"]}
     refresh_id = resolver.button("update_data_button")
     # Without the tap target the row still works, minus the refresh shortcut.
     if refresh_id is not None:
@@ -357,6 +353,7 @@ def _passthrough_rows(
 
 def _build_status_card(
     resolver: _EntityResolver,
+    text: CardText,
     system_info: dict[str, Any],
     *,
     has_icmp: bool,
@@ -371,7 +368,7 @@ def _build_status_card(
     if exclude_fields is None:
         exclude_fields = frozenset(STATUS_CARD_DEFAULT_EXCLUDE)
     status_id = resolver.sensor("status")
-    rows: list[dict[str, Any]] = list(_status_row(resolver, status_id))
+    rows: list[dict[str, Any]] = list(_status_row(resolver, text, status_id))
     if has_icmp:
         _append_row(rows, resolver.sensor("ping_latency"), name="Ping")
     _append_row(rows, resolver.sensor("tcp_latency"), name="TCP", icon="mdi:transit-connection-variant")
@@ -382,41 +379,43 @@ def _build_status_card(
     # position (the pre-beta.12 "Modem Status" spot). The row shows the
     # raw value (e.g. `operational`); prettifying needs a template card.
     if "docsis_status" in system_info and "docsis_status" not in exclude_fields and status_id is not None:
-        rows.append({"type": "attribute", "entity": status_id, "attribute": "docsis_status", "name": "DOCSIS Status"})
+        rows.append(
+            {"type": "attribute", "entity": status_id, "attribute": "docsis_status", "name": text["row_docsis_status"]}
+        )
     if "software_version" in system_info:
-        _append_row(rows, resolver.sensor("software_version"), name="Software Version")
+        _append_row(rows, resolver.sensor("software_version"), name=text["row_software_version"])
     # Uptime is a display-time calculation, not a sensor (#178): both
     # rows render Last Boot Time — relative ("5 days ago") for uptime,
     # absolute for the boot instant. Gate mirrors sensor.py's Last
     # Boot Time creation gate.
     if "system_uptime" in system_info or "total_corrected" in system_info or "total_uncorrected" in system_info:
         boot_id = resolver.sensor("last_boot_time")
-        _append_row(rows, boot_id, name="Uptime", format="relative")
-        _append_row(rows, boot_id, name="Last Boot", format="datetime")
-    _append_row(rows, resolver.sensor("downstream_channel_count"), name="Downstream Channel Count")
-    _append_row(rows, resolver.sensor("upstream_channel_count"), name="Upstream Channel Count")
+        _append_row(rows, boot_id, name=text["row_uptime"], format="relative")
+        _append_row(rows, boot_id, name=text["row_last_boot"], format="datetime")
+    _append_row(rows, resolver.sensor("downstream_channel_count"), name=text["row_downstream_channel_count"])
+    _append_row(rows, resolver.sensor("upstream_channel_count"), name=text["row_upstream_channel_count"])
     # Error totals only — the rate sensors exist as HA entities but
     # are intentionally omitted from the status entities row. Rates
     # are point-in-time MEASUREMENT values that jitter poll-to-poll;
     # the summary row is for stable identity/state, the rate trend
     # belongs in a history graph (see include_error_rates).
     if "total_corrected" in system_info:
-        _append_row(rows, resolver.sensor("total_corrected"), name="Total Corrected Errors")
-        _append_row(rows, resolver.sensor("total_uncorrected"), name="Total Uncorrected Errors")
+        _append_row(rows, resolver.sensor("total_corrected"), name=text["row_total_corrected"])
+        _append_row(rows, resolver.sensor("total_uncorrected"), name=text["row_total_uncorrected"])
     rows.extend(_passthrough_rows(resolver, system_info, exclude_fields))
     # Drop the card rather than emit an empty shell, as the graphs do.
     if not rows:
         return None
     return {
         "type": "entities",
-        "title": "Cable Modem Status",
+        "title": text["title_status"],
         "entities": rows,
         "show_header_toggle": False,
         "state_color": False,
     }
 
 
-def _build_restart_button_card(resolver: _EntityResolver) -> dict[str, Any] | None:
+def _build_restart_button_card(resolver: _EntityResolver, text: CardText) -> dict[str, Any] | None:
     """Build the standalone restart button card, or None without a restart button.
 
     A dedicated `button` card is used instead of an entities-row so the
@@ -429,20 +428,21 @@ def _build_restart_button_card(resolver: _EntityResolver) -> dict[str, Any] | No
     return {
         "type": "button",
         "entity": restart_id,
-        "name": "Restart Modem",
+        "name": text["restart_name"],
         "icon": "mdi:restart",
         "show_state": False,
         "tap_action": {
             "action": "call-service",
             "service": "button.press",
             "target": {"entity_id": restart_id},
-            "confirmation": {"text": "This will restart your modem and temporarily disconnect your internet."},
+            "confirmation": {"text": text["restart_confirmation"]},
         },
     }
 
 
 def _build_channel_graph(
     resolver: _EntityResolver,
+    text: CardText,
     title: str,
     hours: int,
     channel_info: list[tuple[str, int]],
@@ -456,7 +456,7 @@ def _build_channel_graph(
     rows: list[dict[str, Any]] = []
     for ch_type, ch_id in channel_info:
         entity_id = resolver.sensor(unique_pattern.format(ch_type=ch_type, ch_id=ch_id))
-        _append_row(rows, entity_id, name=_format_channel_label(ch_type, ch_id, channel_label))
+        _append_row(rows, entity_id, name=_format_channel_label(text, ch_type, ch_id, channel_label))
     return _history_graph(title, hours, rows)
 
 
@@ -476,6 +476,7 @@ def _history_graph(title: str, hours: int, rows: list[dict[str, Any]]) -> dict[s
 
 def _build_error_graphs(
     resolver: _EntityResolver,
+    text: CardText,
     titles: dict[str, str],
     *,
     include_rates: bool = False,
@@ -489,31 +490,28 @@ def _build_error_graphs(
     trend over time enable ``include_error_rates`` on the service call.
     """
     graphs = [
-        _single_entity_graph(resolver.sensor("total_corrected"), titles["corrected"], 168, "Corrected Error Count"),
         _single_entity_graph(
-            resolver.sensor("total_uncorrected"), titles["uncorrected"], 168, "Uncorrected Error Count"
+            resolver.sensor("total_corrected"), titles["corrected"], 168, text["label_corrected_count"]
+        ),
+        _single_entity_graph(
+            resolver.sensor("total_uncorrected"), titles["uncorrected"], 168, text["label_uncorrected_count"]
         ),
     ]
     if include_rates:
         graphs.extend(
             [
                 _single_entity_graph(
-                    resolver.sensor("rate_corrected"), titles["corrected_rate"], 168, "Corrected Error Rate"
+                    resolver.sensor("rate_corrected"), titles["corrected_rate"], 168, text["label_corrected_rate"]
                 ),
                 _single_entity_graph(
-                    resolver.sensor("rate_uncorrected"), titles["uncorrected_rate"], 168, "Uncorrected Error Rate"
+                    resolver.sensor("rate_uncorrected"),
+                    titles["uncorrected_rate"],
+                    168,
+                    text["label_uncorrected_rate"],
                 ),
             ]
         )
     return [graph for graph in graphs if graph is not None]
-
-
-# Holds for every catalog entry without an aggregate; says nothing about
-# why a given modem lacks one, since that cause is not established (#194).
-NO_ERROR_TOTAL_MESSAGE = (
-    "This modem's catalog entry declares no error total, so per-channel error "
-    "sensors are present but no total is computed."
-)
 
 
 def _has_channel_error_counters(modem_data: dict[str, Any]) -> bool:
@@ -521,13 +519,17 @@ def _has_channel_error_counters(modem_data: dict[str, Any]) -> bool:
     return any("corrected" in ch or "uncorrected" in ch for ch in modem_data.get("downstream", []))
 
 
-def _build_no_error_total_card() -> dict[str, Any]:
+def _build_no_error_total_card(text: CardText) -> dict[str, Any]:
     """Markdown card standing in for the error graphs when the modem has no total."""
-    return {"type": "markdown", "title": "Error Totals", "content": NO_ERROR_TOTAL_MESSAGE}
+    # The note holds for every catalog entry without an aggregate; it says
+    # nothing about why a given modem lacks one, since that cause is not
+    # established (#194).
+    return {"type": "markdown", "title": text["title_error_totals"], "content": text["no_error_total"]}
 
 
 def _build_latency_graph(
     resolver: _EntityResolver,
+    text: CardText,
     *,
     has_icmp: bool,
     has_head: bool,
@@ -543,19 +545,19 @@ def _build_latency_graph(
     _append_row(rows, resolver.sensor("tcp_latency"), name="TCP")
     if has_head:
         _append_row(rows, resolver.sensor("http_latency"), name="HTTP")
-    return _history_graph("Latency", 6, rows)
+    return _history_graph(text["title_latency"], 6, rows)
 
 
 def _add_channel_graphs(
     cards: list[dict[str, Any]],
     resolver: _EntityResolver,
+    text: CardText,
     channel_info: list[tuple[str, int]],
     base_title: str,
     unique_pattern: str,
     graph_hours: int,
     channel_label: str,
     channel_grouping: str,
-    short_titles: bool,
 ) -> None:
     """Add channel graph cards based on grouping preference.
 
@@ -571,12 +573,13 @@ def _add_channel_graphs(
         grouped = _group_by_type(channel_info)
         for ch_type in sorted(grouped):
             channels = grouped[ch_type]
-            title = _format_title_with_type(base_title, ch_type, short_titles)
+            title = _format_title_with_type(base_title, ch_type)
             effective_label = "id_only" if channel_label == "auto" else channel_label
             _append_card(
                 cards,
                 _build_channel_graph(
                     resolver,
+                    text,
                     title,
                     graph_hours,
                     channels,
@@ -587,15 +590,16 @@ def _add_channel_graphs(
     else:
         if is_single_type:
             single_type = next(iter(types))
-            title = _format_title_with_type(base_title, single_type, short_titles)
+            title = _format_title_with_type(base_title, single_type)
             effective_label = "id_only" if channel_label == "auto" else channel_label
         else:
-            title = base_title
+            title = _format_title_with_type(base_title, None)
             effective_label = "full" if channel_label == "auto" else channel_label
         _append_card(
             cards,
             _build_channel_graph(
                 resolver,
+                text,
                 title,
                 graph_hours,
                 channel_info,
@@ -734,7 +738,7 @@ def _channel_info_from_registry(
     return sorted(downstream), sorted(upstream)
 
 
-def build_card_config(hass: HomeAssistant, options: Mapping[str, Any]) -> dict[str, Any]:
+def build_card_config(hass: HomeAssistant, options: Mapping[str, Any], text: CardText) -> dict[str, Any]:
     """Build the Cable Modem Lovelace card (a vertical-stack dict) for one modem."""
     entry, modem_data = _resolve_dashboard_target(hass, options.get("device_id"))
 
@@ -761,7 +765,7 @@ def build_card_config(hass: HomeAssistant, options: Mapping[str, Any]) -> dict[s
     }
     graph_hours = options.get("graph_hours", 24)
     short_titles = options.get("short_titles", True)
-    titles = _get_dashboard_titles(short_titles)
+    titles = _get_dashboard_titles(text, short_titles)
     channel_label = options.get("channel_label", "auto")
     channel_grouping = options.get("channel_grouping", "by_direction")
 
@@ -780,6 +784,7 @@ def build_card_config(hass: HomeAssistant, options: Mapping[str, Any]) -> dict[s
             cards,
             _build_status_card(
                 resolver,
+                text,
                 system_info,
                 has_icmp=has_icmp,
                 has_head=has_head,
@@ -788,7 +793,7 @@ def build_card_config(hass: HomeAssistant, options: Mapping[str, Any]) -> dict[s
         )
 
     if has_restart:
-        _append_card(cards, _build_restart_button_card(resolver))
+        _append_card(cards, _build_restart_button_card(resolver, text))
 
     channel_graphs = _build_channel_graph_defs(
         identity_mode,
@@ -801,19 +806,20 @@ def build_card_config(hass: HomeAssistant, options: Mapping[str, Any]) -> dict[s
             _add_channel_graphs(
                 cards,
                 resolver,
+                text,
                 ch_info,
                 titles[title_key],
                 unique_pattern,
                 graph_hours,
                 channel_label,
                 channel_grouping,
-                short_titles,
             )
 
     if opts["errors"] and "total_corrected" in system_info:
         cards.extend(
             _build_error_graphs(
                 resolver,
+                text,
                 titles,
                 include_rates=opts["error_rates"],
             )
@@ -821,15 +827,16 @@ def build_card_config(hass: HomeAssistant, options: Mapping[str, Any]) -> dict[s
     elif opts["errors"] and modem_data is not None and _has_channel_error_counters(modem_data):
         # Errors were requested but no graph can be drawn; say why in
         # the dashboard, where the user looks, and in the log.
-        cards.append(_build_no_error_total_card())
+        cards.append(_build_no_error_total_card(text))
         note_added = True
-        _LOGGER.info("Dashboard error graphs omitted: %s", NO_ERROR_TOTAL_MESSAGE)
+        _LOGGER.info("Dashboard error graphs omitted: the catalog entry declares no error total")
 
     if opts["latency"]:
         _append_card(
             cards,
             _build_latency_graph(
                 resolver,
+                text,
                 has_icmp=has_icmp,
                 has_head=has_head,
             ),
@@ -868,12 +875,10 @@ class _IndentedDumper(yaml.SafeDumper):
         return super().increase_indent(flow, False)
 
 
-_CARD_YAML_HEADER = "# Cable Modem Card\n# Paste into: a dashboard > Edit > Add card > By card > Manual\n"
-
-
-def _card_to_yaml(card: dict[str, Any]) -> str:
+def _card_to_yaml(card: dict[str, Any], text: CardText) -> str:
     """Serialise a card dict as the commented YAML the user pastes."""
-    return _CARD_YAML_HEADER + yaml.dump(
+    header = f"# {text['yaml_title']}\n# {text['yaml_paste']}\n"
+    return header + yaml.dump(
         card, Dumper=_IndentedDumper, sort_keys=False, default_flow_style=False, allow_unicode=True
     )
 
@@ -883,10 +888,12 @@ def create_generate_dashboard_card_handler(
 ) -> Any:
     """Create the generate_dashboard_card service handler."""
 
-    def handle_generate_dashboard_card(call: ServiceCall) -> dict[str, Any]:
+    async def handle_generate_dashboard_card(call: ServiceCall) -> dict[str, Any]:
         """Handle the generate_dashboard_card service call."""
-        card = build_card_config(hass, call.data)
-        return {"yaml": _card_to_yaml(card)}
+        # A response has no viewer, so it follows the server's language.
+        text = await async_card_text(hass, hass.config.language)
+        card = build_card_config(hass, call.data, text)
+        return {"yaml": _card_to_yaml(card, text)}
 
     return handle_generate_dashboard_card
 

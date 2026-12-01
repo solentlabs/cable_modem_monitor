@@ -7,6 +7,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.14.15-beta.11] - 2026-12-01
+
+### Added
+
+- **Setup dropdowns are translated (#239, #240).** The fixed choices on
+  the setup screens (the manufacturer list's "All" and "Auto-detect", the
+  detection confirm step, entity prefix and channel naming) show in each
+  supported language. The manufacturer and channel naming help text
+  names each choice as its dropdown shows it. Contributed by
+  @jepharaujo, who found the gap while correcting the Portuguese help
+  text in #239.
+- **The "Project config changed" repair is translated.** The repair issue
+  and its fix step show in every supported language.
+- **The last English on the setup screens is translated.** The login
+  types in the variant list (Form Login, No Authentication and the like)
+  show in the language Home Assistant's server is set to. The page shown
+  when Auto-detect finds no modem lists what answered in a translated
+  table and names Auto-detect as its dropdown does. Protocol names such
+  as HNAP and URL Token stay as they are.
+- **Actions are translated.** Generate Dashboard Card, Request Refresh
+  and the integration's other actions show their names, descriptions
+  and fields in every supported language. Where a description names a
+  Home Assistant button or menu, it uses that language's Home Assistant
+  label.
+- **Notifications are translated.** The modem-online, confirm-your-modem,
+  login-lockout, custom-config, restart and entity-reset notifications
+  show in the language Home Assistant's server is set to.
+- **The Cable Modem card is translated.** Its titles, row names, graph
+  legends, restart confirmation and settings form show in each viewer's
+  own language. The YAML from Generate Dashboard Card uses the language
+  Home Assistant's server is set to. Entity names and IDs are unchanged.
+- **Translation checks for contributors.** The translation check fails
+  when a translation's placeholders differ from the English, or when
+  English text changes without its translations. Tests reject a setup
+  dropdown with English labels in code, and code passing placeholders
+  its strings do not use.
+- **The Arris TG1682G joins the catalog, awaiting verification (#241).**
+  It reads the same `status_cgi` and `vers_cgi` pages as the TM1602A, with
+  no login. No restart is declared.
+- **Arris S34 confirmed on hardware (#108).** Software
+  AT01.01.010.042324_S3.04.735, 32 downstream and 4 upstream channels
+  locked, restart confirmed.
+
+### Fixed
+
+- **Chinese (Simplified) translations now load.** The file was named
+  `zh-CN.json`, a language code Home Assistant never asks for (it uses
+  `zh-Hans`), so since v3.9.0 Chinese users saw every setup and error
+  message in English. The file is now `zh-Hans.json`, and a test checks
+  that every translation file is named for a language Home Assistant
+  loads.
+
 ## [3.14.15-beta.10] - 2026-11-28
 
 ### Added

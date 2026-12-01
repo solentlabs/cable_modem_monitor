@@ -186,7 +186,7 @@ repos:
         entry: scripts/dev/run-python.sh scripts/dev/check-translations-sync.py
         language: script
         pass_filenames: false
-        files: (custom_components/cable_modem_monitor/(strings\.json|translations/.*\.json)$)
+        files: (custom_components/cable_modem_monitor/(strings\.json|translations/.*\.json)|scripts/dev/(check-translations-sync\.py|translations-source\.json))$
 
       - id: check-md-no-emphasis-evasion
         name: Check markdown for HTML emphasis-evasion (sub/small)

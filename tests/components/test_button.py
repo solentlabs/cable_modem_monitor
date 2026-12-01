@@ -26,6 +26,9 @@ from custom_components.cable_modem_monitor.coordinator import (
 
 from .conftest import MOCK_ENTRY_DATA
 
+# These tests drive notifications through a mock hass, which cannot load translations.
+pytestmark = pytest.mark.usefixtures("english_notification_text")
+
 # -----------------------------------------------------------------------
 # Helpers
 # -----------------------------------------------------------------------

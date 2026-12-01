@@ -4,7 +4,9 @@ on:
   push:
     branches: [main, "feature/*"]
   pull_request:
-    branches: [main]
+    branches: [main, "feature/*"]
+    # "edited" covers a base-branch retarget onto a beta branch.
+    types: [opened, edited, synchronize, reopened]
   schedule:
     - cron: "0 0 * * *"
 

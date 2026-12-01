@@ -512,6 +512,6 @@ ATTRIBUTION.md.
 
 **12 languages supported:** English, German, Dutch, French, Chinese, Italian, Spanish, Polish, Swedish, Russian, Portuguese (Brazil), Ukrainian
 
-**To add a language:** Copy `translations/en.json` → `translations/XX.json`, translate values (not keys), submit PR.
+**To add a language:** follow [Adding a New Language](docs/TRANSLATION_GUIDE.md#adding-a-new-language); the file must be named with Home Assistant's language code.
 
 Thank you for contributing to Cable Modem Monitor!

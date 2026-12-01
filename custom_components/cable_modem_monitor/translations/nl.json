@@ -11,7 +11,7 @@
       },
       "manufacturer": {
         "title": "Kabelmodem Monitor",
-        "description": "Selecteer een fabrikant, kies 'Alle' of kies 'Auto-detect' om je modem op het netwerk te zoeken.",
+        "description": "Selecteer een fabrikant of kies 'Alle'. Met 'Automatisch detecteren' kun je je modem op het netwerk zoeken.",
         "data": {
           "manufacturer": "Fabrikant"
         }
@@ -27,7 +27,7 @@
         "data_description": {
           "model": "Selecteer uw modemmodel uit de lijst.",
           "entity_prefix": "Voegt modelnaam of IP toe aan Entity ID's. Vereist bij het monitoren van meerdere modems.",
-          "channel_identity": "Kanaalnummer benoemt entiteiten op basis van de rijpositie in de modem (blijft stabiel na herstarts). Kanaal-ID gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
+          "channel_identity": "'Kanaalnummer (aanbevolen)' benoemt entiteiten op basis van de positie van het kanaal in de tabel van de modem (blijft stabiel na herstarts). 'Kanaal-ID (DOCSIS)' gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "Kies de eerste optie om door te gaan. De tweede toont andere waarschijnlijke resultaten van de zoekopdracht en de derde opent de volledige lijst met fabrikanten.",
           "entity_prefix": "Voegt modelnaam of IP toe aan Entity ID's. Vereist bij het monitoren van meerdere modems.",
-          "channel_identity": "Kanaalnummer benoemt entiteiten op basis van de rijpositie in de modem (blijft stabiel na herstarts). Kanaal-ID gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
+          "channel_identity": "'Kanaalnummer (aanbevolen)' benoemt entiteiten op basis van de positie van het kanaal in de tabel van de modem (blijft stabiel na herstarts). 'Kanaal-ID (DOCSIS)' gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
         }
       },
       "detect_pick": {
@@ -97,12 +97,12 @@
         "data_description": {
           "model": "Selecteer uw modemmodel uit de lijst.",
           "entity_prefix": "Voegt modelnaam of IP toe aan Entity ID's. Vereist bij het monitoren van meerdere modems.",
-          "channel_identity": "Kanaalnummer benoemt entiteiten op basis van de rijpositie in de modem (blijft stabiel na herstarts). Kanaal-ID gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
+          "channel_identity": "'Kanaalnummer (aanbevolen)' benoemt entiteiten op basis van de positie van het kanaal in de tabel van de modem (blijft stabiel na herstarts). 'Kanaal-ID (DOCSIS)' gebruikt de DOCSIS-kanaal-ID (komt overeen met de diagnostiek van de provider, maar kan na een herstart veranderen)."
         }
       },
       "no_match": {
         "title": "Modem niet herkend",
-        "description": "Auto-detect heeft je modem niet herkend. Dat kan betekenen dat het nog niet wordt ondersteund.\n\nWat er antwoordde:\n\n{observed}\n\nKies hierna zelf je modem. Bekijk de [lijst met ondersteunde modems]({catalog_url}) of [vraag ondersteuning aan voor je modem]({request_url})."
+        "description": "\"Automatisch detecteren\" heeft je modem niet herkend. Dat kan betekenen dat het nog niet wordt ondersteund.\n\nWat er antwoordde:\n\n| Adres | Antwoord | Server | Titel | WWW-Authenticate | Wachtwoordveld |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nKies hierna zelf je modem. Bekijk de [lijst met ondersteunde modems]({catalog_url}) of [vraag ondersteuning aan voor je modem]({request_url})."
       }
     },
     "error": {
@@ -114,7 +114,7 @@
       "parse_failed": "Verbonden, maar kon de modemgegevens niet lezen.\n\nDit kan betekenen dat uw modem een andere variantselectie nodig heeft. Probeer terug te gaan en een andere optie te kiezen, of controleer of de firmware van uw modem wordt ondersteund.",
       "unknown": "Onverwachte fout. Controleer de Home Assistant-logs voor details.",
       "custom_yaml_invalid": "De modemconfiguratie is geen geldige YAML of past niet bij het modem.yaml-formaat. De details staan in het custom-config-rapport in het Home Assistant-logboek.",
-      "custom_attempt_failed": "De test is mislukt. Open het Home Assistant-logboek en zoek op \"custom config report\": daar staat elke stap en wat het modem antwoordde. Een mislukte aanmelding kan hier ook door je bewerkte configuratie komen, niet alleen door gebruikersnaam of wachtwoord."
+      "custom_attempt_failed": "De test is mislukt. Open het Home Assistant-logboek en zoek op \"custom config report\": daar staat elke stap en wat de modem antwoordde. Een mislukte aanmelding kan hier ook door je bewerkte configuratie komen, niet alleen door gebruikersnaam of wachtwoord."
     },
     "abort": {
       "already_configured": "Deze modem is al geconfigureerd.",
@@ -173,13 +173,174 @@
       "session_rejected": "Aanmelding geslaagd, maar de modem weigerde het gegevensverzoek. Geen probleem met de inloggegevens; zie de waarschuwing in het Home Assistant-logboek.",
       "parse_failed": "Verbonden, maar kon de modemgegevens niet lezen.",
       "unknown": "Onverwachte fout. Controleer de Home Assistant-logs.",
-      "custom_attempt_failed": "De test is mislukt. Open het Home Assistant-logboek en zoek op \"custom config report\": daar staat elke stap en wat het modem antwoordde. Een mislukte aanmelding kan hier ook door je bewerkte configuratie komen, niet alleen door gebruikersnaam of wachtwoord.",
+      "custom_attempt_failed": "De test is mislukt. Open het Home Assistant-logboek en zoek op \"custom config report\": daar staat elke stap en wat de modem antwoordde. Een mislukte aanmelding kan hier ook door je bewerkte configuratie komen, niet alleen door gebruikersnaam of wachtwoord.",
       "custom_yaml_invalid": "De modemconfiguratie is geen geldige YAML of past niet bij het modem.yaml-formaat. De details staan in het custom-config-rapport in het Home Assistant-logboek.",
       "scan_interval_out_of_range": "Voer 00:00:00 in om het opvragen uit te schakelen, of een tijd van 30 seconden tot 24 uur.",
-      "health_check_interval_out_of_range": "Voer 00:00:00 in om de statuscontroles uit te schakelen, of een tijd van 10 seconden tot 24 uur."
+      "health_check_interval_out_of_range": "Voer 00:00:00 in om de bereikbaarheidscontroles uit te schakelen, of een tijd van 10 seconden tot 24 uur."
     },
     "abort": {
       "unknown_model": "Geconfigureerde modem niet gevonden in de catalogus."
+    }
+  },
+  "services": {
+    "generate_dashboard_card": {
+      "name": "Dashboardkaart genereren",
+      "description": "Genereert de YAML voor één Cable Modem Monitor-kaart. Druk op 'Voer actie uit', scrol onder het formulier naar 'Antwoord', kopieer de regels na yaml: |- en plak ze op een dashboard via 'Kaart toevoegen' > 'Per kaart' > 'Handmatig'.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "Voor welke modem de kaart wordt gegenereerd. Standaard de eerste ingestelde modem."
+        },
+        "include_status_card": {
+          "name": "Statuskaart",
+          "description": "Modemstatus, uptime, aantal kanalen en herstartknop."
+        },
+        "include_downstream_power": {
+          "name": "Downstream-vermogensgrafiek",
+          "description": "Vermogensniveaus van alle downstreamkanalen."
+        },
+        "include_downstream_snr": {
+          "name": "Downstream-SNR-grafiek",
+          "description": "Signaal-ruisverhouding van alle downstreamkanalen."
+        },
+        "include_downstream_frequency": {
+          "name": "Downstream-frequentiegrafiek",
+          "description": "Frequentie van alle downstreamkanalen."
+        },
+        "include_upstream_power": {
+          "name": "Upstream-vermogensgrafiek",
+          "description": "Vermogensniveaus van alle upstreamkanalen."
+        },
+        "include_upstream_frequency": {
+          "name": "Upstream-frequentiegrafiek",
+          "description": "Frequentie van alle upstreamkanalen."
+        },
+        "include_errors": {
+          "name": "Foutengrafieken",
+          "description": "Aantallen gecorrigeerde en niet-gecorrigeerde fouten (weergave van 7 dagen)."
+        },
+        "include_error_rates": {
+          "name": "Foutfrequentiegrafieken",
+          "description": "Voegt grafieken toe van het aantal fouten per minuut (fouten/min, weergave van 7 dagen). Standaard uit. De waarden schommelen per poll."
+        },
+        "include_latency": {
+          "name": "Latentiegrafiek",
+          "description": "Responstijden van ping, TCP en HTTP (weergave van 6 uur)."
+        },
+        "graph_hours": {
+          "name": "Grafiekgeschiedenis (uren)",
+          "description": "Uren geschiedenis voor de vermogens- en SNR-grafieken (fouten en latentie gebruiken vaste periodes)."
+        },
+        "short_titles": {
+          "name": "Korte titels gebruiken",
+          "description": "Kort: 'DS-vermogen (dBmV)' tegenover lang: 'Downstream-vermogensniveaus (dBmV)'."
+        }
+      }
+    },
+    "request_refresh": {
+      "name": "Verversen aanvragen",
+      "description": "Start direct een poll van de modemgegevens en slaat een wachttijd na verbindingsfouten over. Gebruik in automatiseringen om modemgegevens op verzoek te verversen."
+    },
+    "request_health_check": {
+      "name": "Bereikbaarheidscontrole aanvragen",
+      "description": "Start direct een bereikbaarheidscontrole (ICMP-, TCP- en HTTP-tests). Werkt alleen als de bereikbaarheidscontrole voor de modem is ingeschakeld."
+    },
+    "convert_channel_identity": {
+      "name": "Kanaalbenaming omzetten",
+      "description": "Hernoemt recorderstatistieken naar de huidige kanaalbenaming nadat de integratie opnieuw is toegevoegd met de andere kanaalbenaming. De modem moet online zijn.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "Welke modem wordt omgezet. Standaard de eerste ingestelde modem."
+        }
+      }
+    },
+    "orphaned_statistics": {
+      "name": "Verweesde statistieken",
+      "description": "Zoekt recorderstatistieken onder het voorvoegsel van deze modem die bij geen entiteit horen, achtergelaten door een wissel van kanaalbenaming, een herindeling van kanalen (ID-modus) of een gewijzigd voorvoegsel. Zonder execute komt er een voorbeeld terug. Met execute: true worden hun langetermijnstatistieken gewist; de opgeslagen statusgeschiedenis ruimt de recorder zelf op. Wissen is definitief.",
+      "fields": {
+        "device_id": {
+          "name": "Apparaat",
+          "description": "Welke modem wordt gecontroleerd. Standaard de eerste ingestelde modem."
+        },
+        "execute": {
+          "name": "Uitvoeren",
+          "description": "Zet op true om de langetermijnstatistieken van elke verweesde ID direct te wissen. Standaard is false (alleen voorbeeld). Wissen is definitief en kan niet ongedaan worden gemaakt."
+        }
+      }
+    }
+  },
+  "issues": {
+    "custom_config_catalog_changed": {
+      "title": "Projectconfiguratie gewijzigd voor {title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Overschakelen naar de projectconfiguratie",
+            "description": "{title} gebruikt een eigen modemconfiguratie, en de projectconfiguratie voor deze modem is gewijzigd sinds je hem hebt ingesteld.\n\nVerzenden test de projectconfiguratie één keer op je modem. Slaagt de test, dan schakelt de modem ernaar over en krijgt hij toekomstige verbeteringen. Mislukt hij, dan blijft je eigen configuratie in gebruik en staat het rapport in het Home Assistant-logboek."
+          }
+        },
+        "error": {
+          "catalog_test_failed": "De projectconfiguratie werkte niet op je modem. Je eigen configuratie blijft in gebruik; het rapport staat in het Home Assistant-logboek."
+        }
+      }
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "Alle",
+        "auto_detect": "Automatisch detecteren"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "Ja, dit is mijn modem",
+        "others": "Nee, toon andere waarschijnlijke matches",
+        "manual": "Nee, ik kies handmatig"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "Standaard",
+        "model": "Modelnaam",
+        "ip": "IP-adres"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "Kanaalnummer (aanbevolen)",
+        "id": "Kanaal-ID (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Geen authenticatie",
+        "basic": "Basic-authenticatie",
+        "form": "Formulieraanmelding",
+        "form_cbn": "Formulieraanmelding CBN",
+        "form_nonce": "Formulieraanmelding (Nonce)",
+        "form_pbkdf2": "Formulieraanmelding (PBKDF2)",
+        "form_sjcl": "Formulieraanmelding (SJCL)",
+        "bearer": "JSON-aanmelding",
+        "json_sjcl": "JSON-aanmelding (SJCL)"
+      }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Modem",
+        "include_status_card": "Statuskaart",
+        "include_downstream_power": "Downstream-vermogen",
+        "include_downstream_snr": "Downstream-SNR",
+        "include_downstream_frequency": "Downstream-frequentie",
+        "include_upstream_power": "Upstream-vermogen",
+        "include_upstream_frequency": "Upstream-frequentie",
+        "include_errors": "Fouttotalen",
+        "include_error_rates": "Foutfrequenties",
+        "include_latency": "Latentie",
+        "graph_hours": "Grafiekuren",
+        "short_titles": "Korte titels"
+      }
     }
   },
   "exceptions": {
@@ -187,10 +348,10 @@
       "message": "Geen kabelmodem ingesteld"
     },
     "no_modem_data": {
-      "message": "Geen modemgegevens beschikbaar — het modem moet online zijn"
+      "message": "Geen modemgegevens beschikbaar — de modem moet online zijn"
     },
     "no_entities": {
-      "message": "Geen entiteiten gevonden voor dit modem — het start mogelijk nog op, of de entiteiten zijn uitgeschakeld"
+      "message": "Geen entiteiten gevonden voor deze modem — hij start mogelijk nog op, of de entiteiten zijn uitgeschakeld"
     },
     "modem_not_found": {
       "message": "Geen geladen kabelmodem gevonden voor het opgegeven doel"
@@ -204,5 +365,70 @@
     "config_load_failed_custom": {
       "message": "Modemconfiguratie uit de eigen configuratie kon niet worden geladen: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: Modem is online",
+    "onboarding_message": "{model} is online met {downstream} gebundelde downstream- en {upstream} gebundelde upstreamkanalen. Om een kaart voor deze modem toe te voegen, ververs je browser, open een dashboard, kies 'Wijzig dashboard' → 'Kaart toevoegen' en kies Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: Modem is online",
+    "onboarding_verify_message": "{model} is online met {downstream} gebundelde downstream- en {upstream} gebundelde upstreamkanalen. Om een kaart voor deze modem toe te voegen, ververs je browser, open een dashboard, kies 'Wijzig dashboard' → 'Kaart toevoegen' en kies Cable Modem.\n\nDit model is nog niet bevestigd op echte hardware. Kloppen de waarden, dan kun je helpen het te bevestigen: 'Download diagnostieken' (Instellingen > Apparaten en diensten > Cable Modem Monitor > ...) en voeg het bestand toe aan een [Verify Working Modem-issue]({verification_url}).",
+    "verification_title": "Cable Modem Monitor: Help je modem te bevestigen",
+    "verification_message": "{model} is nog niet bevestigd op echte hardware. Kloppen de waarden, dan kun je helpen het te bevestigen: 'Download diagnostieken' (Instellingen > Apparaten en diensten > Cable Modem Monitor > ...) en voeg het bestand toe aan een [Verify Working Modem-issue]({verification_url}).",
+    "lockout_title": "Cable Modem Monitor: Modem heeft aanmeldingen geblokkeerd",
+    "lockout_message": "{model} meldde een aanmeldblokkade, dus het pollen is gestopt. Wacht tot de modem die opheft, of herstart de modem door de stroom eraf te halen, en herlaad daarna de integratie om het pollen te hervatten. Gebeurt het vaker, download dan de diagnostieken (Instellingen > Apparaten en diensten > Cable Modem Monitor > ...) en open een issue.",
+    "custom_config_retired_title": "Cable Modem Monitor: Eigen configuratie vervangen",
+    "custom_config_retired_message": "De projectconfiguratie voor **{title}** komt nu overeen met je eigen configuratie, dus deze modem volgt voortaan de projectconfiguratie en krijgt de toekomstige verbeteringen.",
+    "restart_sent_title": "Herstartopdracht verzonden [{model}]",
+    "restart_sent_message": "Herstartopdracht voor {model} verzonden in {seconds} seconden.",
+    "restart_no_response_title": "Herstartopdracht verzonden, geen antwoord [{model}]",
+    "restart_no_response_message": "Herstartopdracht voor {model} verzonden in {seconds} seconden; de modem antwoordde niet.",
+    "restart_failed_title": "Herstart van modem mislukt [{model}]",
+    "restart_failed_message": "Herstart van {model} niet verzonden: {error}",
+    "reset_probed_title": "Entiteiten opnieuw ingesteld",
+    "reset_probed_message": "{count} entiteiten verwijderd en de integratie herladen.\n\nTests opnieuw gedetecteerd: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Entiteiten opnieuw ingesteld",
+    "reset_skipped_message": "{count} entiteiten verwijderd en de integratie herladen.\n\nOpnieuw detecteren van tests overgeslagen; de opgeslagen waarden zijn behouden.",
+    "probe_yes": "ja",
+    "probe_no": "nee",
+    "card_title_status": "Status kabelmodem",
+    "card_row_status": "Status",
+    "card_row_docsis_status": "DOCSIS-status",
+    "card_row_software_version": "Softwareversie",
+    "card_row_uptime": "Bedrijfstijd",
+    "card_row_last_boot": "Laatste opstart",
+    "card_row_downstream_channel_count": "Aantal downstreamkanalen",
+    "card_row_upstream_channel_count": "Aantal upstreamkanalen",
+    "card_row_total_corrected": "Totaal gecorrigeerde fouten",
+    "card_row_total_uncorrected": "Totaal niet-gecorrigeerde fouten",
+    "card_restart_name": "Modem herstarten",
+    "card_restart_confirmation": "Hiermee wordt je modem herstart en wordt je internetverbinding tijdelijk verbroken.",
+    "card_title_ds_power": "Downstream-vermogensniveaus {type} (dBmV)",
+    "card_title_ds_power_short": "DS-vermogen {type} (dBmV)",
+    "card_title_ds_snr": "Downstream-signaal-ruisverhouding {type} (dB)",
+    "card_title_ds_snr_short": "DS-SNR {type} (dB)",
+    "card_title_ds_freq": "Downstream-frequentie {type}",
+    "card_title_ds_freq_short": "DS-frequentie {type}",
+    "card_title_us_power": "Upstream-vermogensniveaus {type} (dBmV)",
+    "card_title_us_power_short": "US-vermogen {type} (dBmV)",
+    "card_title_us_freq": "Upstream-frequentie {type}",
+    "card_title_us_freq_short": "US-frequentie {type}",
+    "card_title_corrected": "Gecorrigeerde fouten (totaal)",
+    "card_title_corrected_short": "Gecorrigeerde fouten",
+    "card_title_uncorrected": "Niet-gecorrigeerde fouten (totaal)",
+    "card_title_uncorrected_short": "Niet-gecorrigeerde fouten",
+    "card_title_corrected_rate": "Gecorrigeerde foutfrequentie (fouten/min)",
+    "card_title_corrected_rate_short": "Gecorrigeerde foutfrequentie",
+    "card_title_uncorrected_rate": "Niet-gecorrigeerde foutfrequentie (fouten/min)",
+    "card_title_uncorrected_rate_short": "Niet-gecorrigeerde foutfrequentie",
+    "card_label_corrected_count": "Aantal gecorrigeerde fouten",
+    "card_label_uncorrected_count": "Aantal niet-gecorrigeerde fouten",
+    "card_label_corrected_rate": "Gecorrigeerde foutfrequentie",
+    "card_label_uncorrected_rate": "Niet-gecorrigeerde foutfrequentie",
+    "card_title_latency": "Latentie",
+    "card_title_error_totals": "Fouttotalen",
+    "card_no_error_total": "De catalogusvermelding van deze modem geeft geen fouttotaal op. Er zijn foutsensoren per kanaal, maar er wordt geen totaal berekend.",
+    "card_channel": "Kanaal {channel}",
+    "card_yaml_title": "Cable Modem-kaart",
+    "card_yaml_paste": "Plak op een dashboard via 'Kaart toevoegen' > 'Per kaart' > 'Handmatig'",
+    "card_load_failed": "Kan de Cable Modem-kaart niet laden"
   }
 }

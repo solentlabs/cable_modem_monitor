@@ -58,6 +58,9 @@ from tests.ha_harness import MockConfigEntry
 
 from .conftest import MOCK_ENTRY_DATA, STUB_MODEM_CONFIG, _make_stub_modem_config
 
+# These tests drive notifications through a mock hass, which cannot load translations.
+pytestmark = pytest.mark.usefixtures("english_notification_text")
+
 # -----------------------------------------------------------------------
 # _get_package_versions — pure function (mocked importlib)
 # -----------------------------------------------------------------------

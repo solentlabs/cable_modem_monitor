@@ -5,9 +5,14 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Supported Modems](https://img.shields.io/badge/Supported%20Modems-View%20Catalog-blue.svg)](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/)
 
-Monitor your cable modem's signal quality, power levels, and error rates from Home Assistant. Spot line issues before they cause outages, and build automations that alert you when something looks off.
+Your modem's status page only shows right now. When the internet drops at 9 pm, the evidence is gone by morning. Cable Modem Monitor keeps watching: it notices when the modem stops answering, and keeps a history of every channel's power, signal to noise and errors, so the bad hour is still there when you go looking.
 
-## What you get
+Reads straight from the modem, nothing leaves your network. Works with ARRIS, Motorola, Netgear, Technicolor and more: [check yours](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/).
+
+> **⭐ If you find this integration useful, please [star it on GitHub](https://github.com/solentlabs/cable_modem_monitor)!**
+> It helps others find the project.
+
+## Features
 
 - **Per-channel signal quality.** Power (dBmV), SNR, and frequency for every downstream and upstream channel.
 - **Error tracking.** Corrected and uncorrected error counts, plus per-minute error rates.
@@ -20,7 +25,7 @@ Monitor your cable modem's signal quality, power levels, and error rates from Ho
 
 ![Cable Modem Health Dashboard](https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/dashboard-screenshot-dark.png)
 
-[More screenshots on GitHub](https://github.com/solentlabs/cable_modem_monitor#see-it-in-action)
+[More screenshots on GitHub](https://github.com/solentlabs/cable_modem_monitor#screenshots)
 
 ## Supported modems
 

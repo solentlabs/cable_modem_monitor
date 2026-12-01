@@ -74,7 +74,8 @@ returns the dict as JSON.
 
 | Rule | Detail |
 |------|--------|
-| One builder | `build_card_config(hass, options) -> dict` resolves the modem and returns the `vertical-stack` card. `generate_dashboard_card` serialises it; the websocket command returns it |
+| One builder | `build_card_config(hass, options, text) -> dict` resolves the modem and returns the `vertical-stack` card. `generate_dashboard_card` serialises it; the websocket command returns it |
+| Language | `text` is the layout's strings from `async_card_text(hass, language)`: the server's language for the action, the viewer's for the card (TRANSLATION_GUIDE.md § Translating the Card's Layout) |
 | Same options | Both validate against `SERVICE_GENERATE_DASHBOARD_CARD_SCHEMA`, so the option list has one definition |
 | Same errors | A modem that cannot be resolved, or one with no entities to show, raises `ServiceValidationError`; the command sends its message as an error |
 | Offline | A failed poll is not an error. With no live data the registry supplies what the modem's data would: the channel list from the registered channel Power sensors, and the status rows (Software Version, Last Boot and Uptime, error totals) from their registered sensors, each created only when the modem reported the field. DOCSIS Status always shows, as an attribute of the Status sensor. Pass-through fields are the registered sensors that are neither in a fixed list of sensor suffixes nor per-channel; a test builds the real sensors and fails when the list drifts |
@@ -87,7 +88,9 @@ returns the dict as JSON.
 The card calls one read-only websocket command,
 `cable_modem_monitor/card_config`, through `hass.callWS`. Its optional
 `options` field is validated by `SERVICE_GENERATE_DASHBOARD_CARD_SCHEMA`
-(defaults included) and passed to the builder. The result is
+(defaults included) and passed to the builder. Its optional `language`
+is the viewer's language, one of Home Assistant's own languages since it
+names a translation file; without it the server's language is used. The result is
 `{"card": <dict>, "watch": [<entity id>, ...]}`, where `watch` holds
 the Status sensor and the downstream and upstream channel-count sensors. A modem that cannot be
 resolved sends the error code `card_unavailable` with the builder's message. Whether the modem is
@@ -101,13 +104,6 @@ Schemas use `import voluptuous as vol`, as `services.py` and
 `config_flow.py` do. HA aliases `voluptuous` to its own validation
 library for custom integrations (`homeassistant/__init__.py`), so the
 import resolves to the library HA itself uses on every supported version.
-
----------|-------|--------|
-| `cable_modem_monitor/card_config` | the generator options plus optional `device_id` | `{"card": <dict>}` |
-| `cable_modem_monitor/card_modems` | none | `[{"device_id": ..., "name": ...}]` for loaded entries |
-
-`card_modems` feeds the editor's modem picker. With one modem the picker
-is hidden and `device_id` is omitted from the saved config.
 
 ---
 
@@ -155,7 +151,8 @@ it in memory only.
   state. No state throws.
 - **Refresh.** The card re-fetches when its config changes and when the
   state of any `watch` entity changes: the channel counts change the layout,
-  and Status changes when a modem that was offline comes back.
+  and Status changes when a modem that was offline comes back. It also
+  re-fetches when the viewer's language changes.
 - **Editor.** `getConfigForm` returns the form schema: a device selector
   limited to this integration (as in `services.yaml`), the content
   toggles, graph hours and short titles. HA renders it, so the card
@@ -164,6 +161,12 @@ it in memory only.
   edit cannot drop the key. The form is accepted only if the harness
   check below passes; one card author reports `getConfigForm` unreliable
   for custom cards (air-quality-card v2.6.1).
+- **Language.** Card and form follow the viewer's language. The layout
+  is built in the language the card sends. `computeLabel` takes each
+  form label from HA's `localize`, falling back to the card's English;
+  the card loads the labels (`selector.card_field`) and its load-failure
+  message (`common.card_load_failed`) with `hass.loadBackendTranslation`
+  (TRANSLATION_GUIDE.md § Translated Scope).
 - **YAML-only keys.** `channel_label`, `channel_grouping` and
   `status_card_exclude` are accepted in the card YAML and absent from the
   editor, matching the action's form (HA_ADAPTER_SPEC.md § Services).
@@ -196,9 +199,9 @@ short_titles: true
 The onboarding notification points to **Edit → Add card → Cable Modem**
 instead of the action, and tells the user to refresh the browser first: the
 frontend learns the card's script URL at page load, so a tab opened before
-the integration was added never receives it. Persistent notifications stay
-English, like services and entity names (TRANSLATION_GUIDE.md § Translated
-Scope Is Deliberately Limited).
+the integration was added never receives it. The notification is
+translated in the server's language (TRANSLATION_GUIDE.md § Translating
+Persistent Notifications).
 
 ---
 
@@ -209,6 +212,8 @@ Tested in the suite:
 - Builder output serialises to the same YAML the action returned before
   the dict refactor.
 - The command's result: success, no modem, multiple modems, invalid options.
+- The layout's text loads in the requested language, else the server's;
+  a language Home Assistant does not know is refused.
 - A modem with no live data still yields the full layout, in ID and
   number identity modes.
 - `async_register_card` registers the static path and the JS URL once.
@@ -221,6 +226,8 @@ repo has no JS test tooling and the module holds no layout logic:
 - The picker lists the card; the form renders, saves, and the card
   updates.
 - Offline modem and channel-count change refresh the card.
+- A viewer whose language differs from the server's sees the layout in
+  their own language, and it follows a change of their language.
 - Helper behavior on the 2025.1 floor.
 
 ---

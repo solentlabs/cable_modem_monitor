@@ -18,6 +18,7 @@ files; this document explains the choices that shaped them.
 | [Testing Strategy](#testing-strategy) | HAR replay, conformance gates every modem, greenfield from specs, fresh-context capture, test placement by code under test, adapter tests on the floor and a pinned current Home Assistant |
 | [Onboarding](#onboarding) | MCP for deterministic steps, catalog_tools owns the spec, inference vs assembly, no fallback |
 | [Config Flow](#config-flow) | Cross-directory grouping, variant label design |
+| [Translation](#translation) | Language files maintained in the repository, English changes reconciled in the same change |
 | [Extension Model](#extension-model) | How to add modems, formats, parsers, auth strategies, transports |
 | [References](#references) | Pointers to authoritative specs |
 
@@ -2508,6 +2509,27 @@ bucket and the All view it leads with the manufacturer
 chose.
 
 ---
+
+## Translation
+
+### Language files are maintained in the repository
+
+**Decision:** The language files under `translations/` are written and
+reviewed in this repository, by LLM passes over changed keys and by
+contributor PRs. A change to translated English updates every language
+in the same change. `scripts/dev/check-translations-sync.py` enforces
+it against `scripts/dev/translations-source.json`, the English the
+languages were last translated from.
+
+**Rationale:** Regenerating whole files replaced good translations with
+worse ones once (`cd0376a1`), so only changed keys are touched, and the
+snapshot names them with their old and new English. Contributors'
+wording survives because a changed string is edited, not retranslated.
+
+**Constrains:** No translation platform writes the language files. A
+hosted platform such as Weblate pushes to one configured branch, while
+each release is cut on a new `feature/*` branch. The process lives in
+[TRANSLATION_GUIDE.md](../../../docs/TRANSLATION_GUIDE.md#adding-or-changing-strings).
 
 ## References
 

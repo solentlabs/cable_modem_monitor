@@ -11,7 +11,7 @@
       },
       "manufacturer": {
         "title": "Kabelmodem-Monitor",
-        "description": "Wähle einen Hersteller, wähle 'Alle' oder wähle 'Auto-detect', um dein Modem im Netzwerk zu suchen.",
+        "description": "Wähle einen Hersteller oder 'Alle'. Mit 'Automatisch erkennen' suchst du dein Modem im Netzwerk.",
         "data": {
           "manufacturer": "Hersteller"
         }
@@ -27,7 +27,7 @@
         "data_description": {
           "model": "Wähle dein Modemmodell aus der Liste.",
           "entity_prefix": "Fügt Modellname oder IP zu Entity IDs hinzu. Erforderlich bei Überwachung mehrerer Modems.",
-          "channel_identity": "Kanalnummer benennt Entitäten nach der Zeilenposition im Modem (bleibt über Neustarts hinweg stabil). Kanal-ID verwendet die DOCSIS-Kanal-ID (entspricht der ISP-Diagnose, kann sich bei einem Neustart aber ändern)."
+          "channel_identity": "'Kanalnummer (empfohlen)' benennt Entitäten nach der Position des Kanals in der Modemtabelle (bleibt nach einem Neustart stabil). 'Kanal-ID (DOCSIS)' verwendet die DOCSIS-Kanal-ID (stimmt mit den Diagnosedaten des Anbieters überein, kann sich aber bei einem Neustart ändern)."
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "Wähle die erste Option, um fortzufahren. Die zweite zeigt weitere wahrscheinliche Treffer der Suche, die dritte öffnet die vollständige Herstellerliste.",
           "entity_prefix": "Fügt Modellname oder IP zu Entity IDs hinzu. Erforderlich bei Überwachung mehrerer Modems.",
-          "channel_identity": "Kanalnummer benennt Entitäten nach der Zeilenposition im Modem (bleibt über Neustarts hinweg stabil). Kanal-ID verwendet die DOCSIS-Kanal-ID (entspricht der ISP-Diagnose, kann sich bei einem Neustart aber ändern)."
+          "channel_identity": "'Kanalnummer (empfohlen)' benennt Entitäten nach der Position des Kanals in der Modemtabelle (bleibt nach einem Neustart stabil). 'Kanal-ID (DOCSIS)' verwendet die DOCSIS-Kanal-ID (stimmt mit den Diagnosedaten des Anbieters überein, kann sich aber bei einem Neustart ändern)."
         }
       },
       "detect_pick": {
@@ -97,12 +97,12 @@
         "data_description": {
           "model": "Wähle dein Modemmodell aus der Liste.",
           "entity_prefix": "Fügt Modellname oder IP zu Entity IDs hinzu. Erforderlich bei Überwachung mehrerer Modems.",
-          "channel_identity": "Kanalnummer benennt Entitäten nach der Zeilenposition im Modem (bleibt über Neustarts hinweg stabil). Kanal-ID verwendet die DOCSIS-Kanal-ID (entspricht der ISP-Diagnose, kann sich bei einem Neustart aber ändern)."
+          "channel_identity": "'Kanalnummer (empfohlen)' benennt Entitäten nach der Position des Kanals in der Modemtabelle (bleibt nach einem Neustart stabil). 'Kanal-ID (DOCSIS)' verwendet die DOCSIS-Kanal-ID (stimmt mit den Diagnosedaten des Anbieters überein, kann sich aber bei einem Neustart ändern)."
         }
       },
       "no_match": {
         "title": "Modem nicht erkannt",
-        "description": "Auto-detect hat dein Modem nicht erkannt. Das kann bedeuten, dass es noch nicht unterstützt wird.\n\nWas geantwortet hat:\n\n{observed}\n\nWähle dein Modem als Nächstes selbst aus. Siehe die [Liste der unterstützten Modems]({catalog_url}) oder [fordere Unterstützung für dein Modem an]({request_url})."
+        "description": "„Automatisch erkennen“ hat dein Modem nicht erkannt. Das kann bedeuten, dass es noch nicht unterstützt wird.\n\nWas geantwortet hat:\n\n| Adresse | Antwort | Server | Titel | WWW-Authenticate | Passwortfeld |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nWähle dein Modem als Nächstes selbst aus. Siehe die [Liste der unterstützten Modems]({catalog_url}) oder [fordere Unterstützung für dein Modem an]({request_url})."
       }
     },
     "error": {
@@ -182,6 +182,167 @@
       "unknown_model": "Konfiguriertes Modem nicht im Katalog gefunden."
     }
   },
+  "services": {
+    "generate_dashboard_card": {
+      "name": "Dashboard-Karte erstellen",
+      "description": "Erstellt das YAML für eine Cable Modem Monitor-Karte. Drücke „Aktion ausführen“, scrolle unter dem Formular zu „Antwort“, kopiere die Zeilen nach yaml: |- und füge sie auf einem Dashboard unter „Karte hinzufügen“ > „Nach Karte“ > „Manuell“ ein.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Für welches Modem die Karte erstellt wird. Standard ist das erste eingerichtete Modem."
+        },
+        "include_status_card": {
+          "name": "Statuskarte",
+          "description": "Modemstatus, Betriebszeit, Kanalanzahl und Neustart-Button."
+        },
+        "include_downstream_power": {
+          "name": "Downstream-Leistungsdiagramm",
+          "description": "Leistungspegel aller Downstream-Kanäle."
+        },
+        "include_downstream_snr": {
+          "name": "Downstream-SNR-Diagramm",
+          "description": "Signal-Rausch-Verhältnis aller Downstream-Kanäle."
+        },
+        "include_downstream_frequency": {
+          "name": "Downstream-Frequenzdiagramm",
+          "description": "Frequenz aller Downstream-Kanäle."
+        },
+        "include_upstream_power": {
+          "name": "Upstream-Leistungsdiagramm",
+          "description": "Leistungspegel aller Upstream-Kanäle."
+        },
+        "include_upstream_frequency": {
+          "name": "Upstream-Frequenzdiagramm",
+          "description": "Frequenz aller Upstream-Kanäle."
+        },
+        "include_errors": {
+          "name": "Fehlerdiagramme",
+          "description": "Anzahl korrigierter und nicht korrigierter Fehler (7-Tage-Ansicht)."
+        },
+        "include_error_rates": {
+          "name": "Fehlerratendiagramme",
+          "description": "Fügt Diagramme der Fehlerrate pro Minute hinzu (Fehler/min, 7-Tage-Ansicht). Standardmäßig aus. Die Raten schwanken von Abfrage zu Abfrage."
+        },
+        "include_latency": {
+          "name": "Latenzdiagramm",
+          "description": "Antwortzeiten von Ping, TCP und HTTP (6-Stunden-Ansicht)."
+        },
+        "graph_hours": {
+          "name": "Diagrammverlauf (Stunden)",
+          "description": "Stunden Verlauf für die Leistungs- und SNR-Diagramme (Fehler und Latenz verwenden feste Zeiträume)."
+        },
+        "short_titles": {
+          "name": "Kurze Titel verwenden",
+          "description": "Kurz: 'DS-Pegel (dBmV)' statt lang: 'Downstream-Pegel (dBmV)'."
+        }
+      }
+    },
+    "request_refresh": {
+      "name": "Aktualisierung anfordern",
+      "description": "Löst sofort eine Abfrage der Modemdaten aus und überspringt eine Wartezeit nach Verbindungsfehlern. In Automatisierungen nutzen, um Modemdaten bei Bedarf zu aktualisieren."
+    },
+    "request_health_check": {
+      "name": "Erreichbarkeitsprüfung anfordern",
+      "description": "Löst sofort eine Erreichbarkeitsprüfung aus (ICMP-, TCP- und HTTP-Tests). Funktioniert nur, wenn die Erreichbarkeitsprüfung für das Modem aktiviert ist."
+    },
+    "convert_channel_identity": {
+      "name": "Kanalbenennung umstellen",
+      "description": "Benennt Recorder-Statistiken passend zur aktuellen Kanalbenennung um, nachdem die Integration in der anderen Kanalbenennung neu hinzugefügt wurde. Das Modem muss online sein.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Welches Modem umgestellt wird. Standard ist das erste eingerichtete Modem."
+        }
+      }
+    },
+    "orphaned_statistics": {
+      "name": "Verwaiste Statistiken",
+      "description": "Findet Recorder-Statistiken unter dem Präfix dieses Modems, die keiner Entität gehören – zurückgelassen durch einen Wechsel der Kanalbenennung, eine Neuzuordnung der Kanäle (ID-Modus) oder eine Präfixänderung. Ohne execute wird eine Vorschau zurückgegeben. Mit execute: true werden ihre Langzeitstatistiken gelöscht; den aufgezeichneten Zustandsverlauf bereinigt der Recorder selbst. Das Löschen ist endgültig.",
+      "fields": {
+        "device_id": {
+          "name": "Gerät",
+          "description": "Welches Modem geprüft wird. Standard ist das erste eingerichtete Modem."
+        },
+        "execute": {
+          "name": "Ausführen",
+          "description": "Auf true setzen, um die Langzeitstatistiken jeder verwaisten ID sofort zu löschen. Standard ist false (nur Vorschau). Das Löschen ist endgültig und kann nicht rückgängig gemacht werden."
+        }
+      }
+    }
+  },
+  "issues": {
+    "custom_config_catalog_changed": {
+      "title": "Projektkonfiguration für {title} geändert",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Zur Projektkonfiguration wechseln",
+            "description": "{title} verwendet eine eigene Modemkonfiguration, und die Projektkonfiguration für dieses Modem hat sich seit der Einrichtung geändert.\n\nAbsenden testet die Projektkonfiguration einmal mit deinem Modem. Ist der Test erfolgreich, wechselt das Modem zu ihr und erhält künftige Korrekturen. Schlägt er fehl, bleibt deine eigene Konfiguration in Gebrauch und der Bericht steht im Home Assistant-Protokoll."
+          }
+        },
+        "error": {
+          "catalog_test_failed": "Die Projektkonfiguration ist mit deinem Modem fehlgeschlagen. Deine eigene Konfiguration bleibt in Gebrauch; der Bericht steht im Home Assistant-Protokoll."
+        }
+      }
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "Alle",
+        "auto_detect": "Automatisch erkennen"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "Ja, das ist mein Modem",
+        "others": "Nein, andere wahrscheinliche Treffer anzeigen",
+        "manual": "Nein, ich wähle manuell"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "Standard",
+        "model": "Modell",
+        "ip": "IP-Adresse"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "Kanalnummer (empfohlen)",
+        "id": "Kanal-ID (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Keine Authentifizierung",
+        "basic": "Basic-Authentifizierung",
+        "form": "Formular-Anmeldung",
+        "form_cbn": "Formular-Anmeldung CBN",
+        "form_nonce": "Formular-Anmeldung (Nonce)",
+        "form_pbkdf2": "Formular-Anmeldung (PBKDF2)",
+        "form_sjcl": "Formular-Anmeldung (SJCL)",
+        "bearer": "JSON-Anmeldung",
+        "json_sjcl": "JSON-Anmeldung (SJCL)"
+      }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Modem",
+        "include_status_card": "Statuskarte",
+        "include_downstream_power": "Downstream-Leistung",
+        "include_downstream_snr": "Downstream-SNR",
+        "include_downstream_frequency": "Downstream-Frequenz",
+        "include_upstream_power": "Upstream-Leistung",
+        "include_upstream_frequency": "Upstream-Frequenz",
+        "include_errors": "Fehlersummen",
+        "include_error_rates": "Fehlerraten",
+        "include_latency": "Latenz",
+        "graph_hours": "Diagrammstunden",
+        "short_titles": "Kurze Titel"
+      }
+    }
+  },
   "exceptions": {
     "no_modem_configured": {
       "message": "Kein Kabelmodem eingerichtet"
@@ -204,5 +365,70 @@
     "config_load_failed_custom": {
       "message": "Modemkonfiguration aus der eigenen Konfiguration konnte nicht geladen werden: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: Modem ist online",
+    "onboarding_message": "{model} ist mit {downstream} gebündelten Downstream- und {upstream} gebündelten Upstream-Kanälen online. Um eine Karte für dieses Modem hinzuzufügen, lade deinen Browser neu, öffne ein Dashboard, wähle „Dashboard bearbeiten“ → „Karte hinzufügen“ und dann Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: Modem ist online",
+    "onboarding_verify_message": "{model} ist mit {downstream} gebündelten Downstream- und {upstream} gebündelten Upstream-Kanälen online. Um eine Karte für dieses Modem hinzuzufügen, lade deinen Browser neu, öffne ein Dashboard, wähle „Dashboard bearbeiten“ → „Karte hinzufügen“ und dann Cable Modem.\n\nDieses Modell wurde noch nicht auf echter Hardware bestätigt. Wenn die Werte stimmen, kannst du bei der Bestätigung helfen: „Diagnosedaten herunterladen“ (Einstellungen > Geräte & Dienste > Cable Modem Monitor > ...) und die Datei an ein [Verify Working Modem-Issue]({verification_url}) anhängen.",
+    "verification_title": "Cable Modem Monitor: Hilf, dein Modem zu bestätigen",
+    "verification_message": "{model} wurde noch nicht auf echter Hardware bestätigt. Wenn die Werte stimmen, kannst du bei der Bestätigung helfen: „Diagnosedaten herunterladen“ (Einstellungen > Geräte & Dienste > Cable Modem Monitor > ...) und die Datei an ein [Verify Working Modem-Issue]({verification_url}) anhängen.",
+    "lockout_title": "Cable Modem Monitor: Modem hat Anmeldungen gesperrt",
+    "lockout_message": "{model} hat eine Anmeldesperre gemeldet, daher wurde die Abfrage gestoppt. Warte, bis das Modem sie aufhebt, oder starte das Modem stromlos neu, und lade dann die Integration neu, um die Abfrage fortzusetzen. Wenn es wieder passiert, lade die Diagnosedaten herunter (Einstellungen > Geräte & Dienste > Cable Modem Monitor > ...) und eröffne ein Issue.",
+    "custom_config_retired_title": "Cable Modem Monitor: Eigene Konfiguration abgelöst",
+    "custom_config_retired_message": "Die Projektkonfiguration für **{title}** stimmt jetzt mit deiner eigenen Konfiguration überein. Dieses Modem folgt daher ab jetzt der Projektkonfiguration und erhält ihre künftigen Korrekturen.",
+    "restart_sent_title": "Neustart-Befehl gesendet [{model}]",
+    "restart_sent_message": "Neustart-Befehl für {model} in {seconds} Sekunden gesendet.",
+    "restart_no_response_title": "Neustart-Befehl gesendet, keine Antwort [{model}]",
+    "restart_no_response_message": "Neustart-Befehl für {model} in {seconds} Sekunden gesendet; das Modem hat nicht geantwortet.",
+    "restart_failed_title": "Modem-Neustart fehlgeschlagen [{model}]",
+    "restart_failed_message": "Der Neustart von {model} wurde nicht ausgelöst: {error}",
+    "reset_probed_title": "Entitäten zurückgesetzt",
+    "reset_probed_message": "{count} Entitäten entfernt und die Integration neu geladen.\n\nErneute Erkennung der Tests: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Entitäten zurückgesetzt",
+    "reset_skipped_message": "{count} Entitäten entfernt und die Integration neu geladen.\n\nErneute Erkennung der Tests übersprungen; die gespeicherten Werte wurden beibehalten.",
+    "probe_yes": "ja",
+    "probe_no": "nein",
+    "card_title_status": "Kabelmodem-Status",
+    "card_row_status": "Status",
+    "card_row_docsis_status": "DOCSIS-Status",
+    "card_row_software_version": "Softwareversion",
+    "card_row_uptime": "Betriebszeit",
+    "card_row_last_boot": "Letzter Start",
+    "card_row_downstream_channel_count": "Anzahl Downstream-Kanäle",
+    "card_row_upstream_channel_count": "Anzahl Upstream-Kanäle",
+    "card_row_total_corrected": "Korrigierte Fehler gesamt",
+    "card_row_total_uncorrected": "Nicht korrigierte Fehler gesamt",
+    "card_restart_name": "Modem neu starten",
+    "card_restart_confirmation": "Dadurch wird dein Modem neu gestartet und deine Internetverbindung vorübergehend getrennt.",
+    "card_title_ds_power": "Downstream-Pegel {type} (dBmV)",
+    "card_title_ds_power_short": "DS-Pegel {type} (dBmV)",
+    "card_title_ds_snr": "Downstream-Signal-Rausch-Abstand {type} (dB)",
+    "card_title_ds_snr_short": "DS-SNR {type} (dB)",
+    "card_title_ds_freq": "Downstream-Frequenz {type}",
+    "card_title_ds_freq_short": "DS-Frequenz {type}",
+    "card_title_us_power": "Upstream-Pegel {type} (dBmV)",
+    "card_title_us_power_short": "US-Pegel {type} (dBmV)",
+    "card_title_us_freq": "Upstream-Frequenz {type}",
+    "card_title_us_freq_short": "US-Frequenz {type}",
+    "card_title_corrected": "Korrigierte Fehler (gesamt)",
+    "card_title_corrected_short": "Korrigierte Fehler",
+    "card_title_uncorrected": "Nicht korrigierte Fehler (gesamt)",
+    "card_title_uncorrected_short": "Nicht korrigierte Fehler",
+    "card_title_corrected_rate": "Rate korrigierter Fehler (Fehler/min)",
+    "card_title_corrected_rate_short": "Rate korrigierter Fehler",
+    "card_title_uncorrected_rate": "Rate nicht korrigierter Fehler (Fehler/min)",
+    "card_title_uncorrected_rate_short": "Rate nicht korrigierter Fehler",
+    "card_label_corrected_count": "Anzahl korrigierter Fehler",
+    "card_label_uncorrected_count": "Anzahl nicht korrigierter Fehler",
+    "card_label_corrected_rate": "Rate korrigierter Fehler",
+    "card_label_uncorrected_rate": "Rate nicht korrigierter Fehler",
+    "card_title_latency": "Latenz",
+    "card_title_error_totals": "Fehlersummen",
+    "card_no_error_total": "Der Katalogeintrag dieses Modems gibt keine Fehlersumme an. Es gibt Fehlersensoren pro Kanal, aber keine Summe.",
+    "card_channel": "Kanal {channel}",
+    "card_yaml_title": "Cable Modem-Karte",
+    "card_yaml_paste": "Auf einem Dashboard unter „Karte hinzufügen“ > „Nach Karte“ > „Manuell“ einfügen",
+    "card_load_failed": "Die Cable Modem-Karte konnte nicht geladen werden"
   }
 }

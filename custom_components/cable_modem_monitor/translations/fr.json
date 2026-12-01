@@ -11,7 +11,7 @@
       },
       "manufacturer": {
         "title": "Moniteur de Modem Câble",
-        "description": "Sélectionnez un fabricant, choisissez 'Tous' ou choisissez 'Auto-detect' pour rechercher votre modem sur le réseau.",
+        "description": "Sélectionnez un fabricant ou choisissez « Tous ». Avec « Détecter automatiquement », vous pouvez rechercher votre modem sur le réseau.",
         "data": {
           "manufacturer": "Fabricant"
         }
@@ -27,7 +27,7 @@
         "data_description": {
           "model": "Sélectionnez votre modèle de modem dans la liste.",
           "entity_prefix": "Ajoute le nom du modèle ou l'IP aux Entity ID. Requis pour surveiller plusieurs modems.",
-          "channel_identity": "Numéro de canal nomme les entités d'après la position de ligne du modem (stable après un redémarrage). ID de canal utilise l'ID de canal DOCSIS (correspond aux diagnostics du FAI, mais peut changer au redémarrage)."
+          "channel_identity": "« Numéro de canal (recommandé) » nomme les entités selon la position du canal dans le tableau du modem (stable après un redémarrage). « ID de canal (DOCSIS) » utilise l’ID de canal DOCSIS (il correspond aux diagnostics du FAI, mais peut changer au redémarrage)."
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "Choisissez la première option pour continuer. La deuxième affiche les autres correspondances probables de la recherche, et la troisième ouvre la liste complète des fabricants.",
           "entity_prefix": "Ajoute le nom du modèle ou l'IP aux Entity ID. Requis pour surveiller plusieurs modems.",
-          "channel_identity": "Numéro de canal nomme les entités d'après la position de ligne du modem (stable après un redémarrage). ID de canal utilise l'ID de canal DOCSIS (correspond aux diagnostics du FAI, mais peut changer au redémarrage)."
+          "channel_identity": "« Numéro de canal (recommandé) » nomme les entités selon la position du canal dans le tableau du modem (stable après un redémarrage). « ID de canal (DOCSIS) » utilise l’ID de canal DOCSIS (il correspond aux diagnostics du FAI, mais peut changer au redémarrage)."
         }
       },
       "detect_pick": {
@@ -97,12 +97,12 @@
         "data_description": {
           "model": "Sélectionnez votre modèle de modem dans la liste.",
           "entity_prefix": "Ajoute le nom du modèle ou l'IP aux Entity ID. Requis pour surveiller plusieurs modems.",
-          "channel_identity": "Numéro de canal nomme les entités d'après la position de ligne du modem (stable après un redémarrage). ID de canal utilise l'ID de canal DOCSIS (correspond aux diagnostics du FAI, mais peut changer au redémarrage)."
+          "channel_identity": "« Numéro de canal (recommandé) » nomme les entités selon la position du canal dans le tableau du modem (stable après un redémarrage). « ID de canal (DOCSIS) » utilise l’ID de canal DOCSIS (il correspond aux diagnostics du FAI, mais peut changer au redémarrage)."
         }
       },
       "no_match": {
         "title": "Modem non identifié",
-        "description": "Auto-detect n'a pas identifié votre modem. Cela peut signifier qu'il n'est pas encore pris en charge.\n\nCe qui a répondu :\n\n{observed}\n\nChoisissez ensuite votre modem vous-même. Consultez la [liste des modems pris en charge]({catalog_url}) ou [demandez la prise en charge de votre modem]({request_url})."
+        "description": "« Détecter automatiquement » n'a pas identifié votre modem. Cela peut signifier qu'il n'est pas encore pris en charge.\n\nCe qui a répondu :\n\n| Adresse | Réponse | Serveur | Titre | WWW-Authenticate | Champ de mot de passe |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nChoisissez ensuite votre modem vous-même. Consultez la [liste des modems pris en charge]({catalog_url}) ou [demandez la prise en charge de votre modem]({request_url})."
       }
     },
     "error": {
@@ -182,6 +182,167 @@
       "unknown_model": "Le modem configuré est introuvable dans le catalogue."
     }
   },
+  "services": {
+    "generate_dashboard_card": {
+      "name": "Générer une carte de tableau de bord",
+      "description": "Génère le YAML d'une carte Cable Modem Monitor. Appuyez sur « Effectuer une action », faites défiler jusqu'à « Réponse » sous le formulaire, copiez les lignes après yaml: |- et collez-les sur un tableau de bord via « Ajouter une carte » > « Par carte » > « Manuel ».",
+      "fields": {
+        "device_id": {
+          "name": "Appareil",
+          "description": "Le modem pour lequel générer la carte. Par défaut, le premier modem configuré."
+        },
+        "include_status_card": {
+          "name": "Carte d'état",
+          "description": "État du modem, temps de fonctionnement, nombre de canaux et bouton de redémarrage."
+        },
+        "include_downstream_power": {
+          "name": "Graphique de puissance descendante",
+          "description": "Niveaux de puissance de tous les canaux descendants."
+        },
+        "include_downstream_snr": {
+          "name": "Graphique SNR descendant",
+          "description": "Rapport signal/bruit de tous les canaux descendants."
+        },
+        "include_downstream_frequency": {
+          "name": "Graphique de fréquence descendante",
+          "description": "Fréquence de tous les canaux descendants."
+        },
+        "include_upstream_power": {
+          "name": "Graphique de puissance montante",
+          "description": "Niveaux de puissance de tous les canaux montants."
+        },
+        "include_upstream_frequency": {
+          "name": "Graphique de fréquence montante",
+          "description": "Fréquence de tous les canaux montants."
+        },
+        "include_errors": {
+          "name": "Graphiques d'erreurs",
+          "description": "Nombre d'erreurs corrigées et non corrigées (vue sur 7 jours)."
+        },
+        "include_error_rates": {
+          "name": "Graphiques de taux d'erreurs",
+          "description": "Ajoute des graphiques du taux d'erreurs par minute (erreurs/min, vue sur 7 jours). Désactivé par défaut. Les taux varient d'une interrogation à l'autre."
+        },
+        "include_latency": {
+          "name": "Graphique de latence",
+          "description": "Temps de réponse ping, TCP et HTTP (vue sur 6 heures)."
+        },
+        "graph_hours": {
+          "name": "Historique des graphiques (heures)",
+          "description": "Heures d'historique des graphiques de puissance et de SNR (les erreurs et la latence utilisent des périodes fixes)."
+        },
+        "short_titles": {
+          "name": "Utiliser des titres courts",
+          "description": "Court : 'Puissance DS (dBmV)' contre long : 'Niveaux de puissance descendants (dBmV)'."
+        }
+      }
+    },
+    "request_refresh": {
+      "name": "Demander une actualisation",
+      "description": "Déclenche immédiatement une interrogation des données du modem, sans attendre le délai qui suit une erreur de connexion. À utiliser dans les automatisations pour actualiser les données du modem à la demande."
+    },
+    "request_health_check": {
+      "name": "Demander une vérification de l'état",
+      "description": "Déclenche immédiatement une vérification de l'état (tests ICMP, TCP et HTTP). Ne fonctionne que si la vérification de l'état est activée pour le modem."
+    },
+    "convert_channel_identity": {
+      "name": "Convertir le nommage des canaux",
+      "description": "Renomme les statistiques du recorder selon le nommage des canaux actuel, après avoir rajouté l'intégration avec l'autre nommage. Le modem doit être en ligne.",
+      "fields": {
+        "device_id": {
+          "name": "Appareil",
+          "description": "Le modem à convertir. Par défaut, le premier modem configuré."
+        }
+      }
+    },
+    "orphaned_statistics": {
+      "name": "Statistiques orphelines",
+      "description": "Trouve les statistiques du recorder sous le préfixe de ce modem qui n'appartiennent à aucune entité, laissées par un changement de nommage des canaux, une réaffectation des canaux (mode ID) ou un changement de préfixe. Sans execute, renvoie un aperçu. Avec execute: true, efface leurs statistiques à long terme ; l'historique d'état enregistré est purgé par le recorder lui-même. L'effacement est définitif.",
+      "fields": {
+        "device_id": {
+          "name": "Appareil",
+          "description": "Le modem à inspecter. Par défaut, le premier modem configuré."
+        },
+        "execute": {
+          "name": "Exécuter",
+          "description": "Mettez à true pour effacer immédiatement les statistiques à long terme de chaque ID orphelin. La valeur par défaut est false (aperçu seulement). L'effacement est définitif et irréversible."
+        }
+      }
+    }
+  },
+  "issues": {
+    "custom_config_catalog_changed": {
+      "title": "Configuration du projet modifiée pour {title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Passer à la configuration du projet",
+            "description": "{title} utilise une configuration de modem personnalisée, et la configuration du projet pour ce modem a changé depuis que vous l'avez configuré.\n\nValider teste une fois la configuration du projet sur votre modem. Si le test réussit, le modem passe à celle-ci et reçoit les corrections futures. S'il échoue, votre configuration personnalisée reste utilisée et le rapport se trouve dans le journal de Home Assistant."
+          }
+        },
+        "error": {
+          "catalog_test_failed": "La configuration du projet a échoué sur votre modem. Votre configuration personnalisée reste utilisée ; le rapport se trouve dans le journal de Home Assistant."
+        }
+      }
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "Tous",
+        "auto_detect": "Détecter automatiquement"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "Oui, c’est mon modem",
+        "others": "Non, afficher les autres résultats probables",
+        "manual": "Non, je choisirai manuellement"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "Par défaut",
+        "model": "Modèle",
+        "ip": "Adresse IP"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "Numéro de canal (recommandé)",
+        "id": "ID de canal (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Aucune authentification",
+        "basic": "Authentification Basic",
+        "form": "Connexion par formulaire",
+        "form_cbn": "Connexion par formulaire CBN",
+        "form_nonce": "Connexion par formulaire (Nonce)",
+        "form_pbkdf2": "Connexion par formulaire (PBKDF2)",
+        "form_sjcl": "Connexion par formulaire (SJCL)",
+        "bearer": "Connexion JSON",
+        "json_sjcl": "Connexion JSON (SJCL)"
+      }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Modem",
+        "include_status_card": "Carte d'état",
+        "include_downstream_power": "Puissance descendante",
+        "include_downstream_snr": "SNR descendant",
+        "include_downstream_frequency": "Fréquence descendante",
+        "include_upstream_power": "Puissance montante",
+        "include_upstream_frequency": "Fréquence montante",
+        "include_errors": "Totaux d'erreurs",
+        "include_error_rates": "Taux d'erreurs",
+        "include_latency": "Latence",
+        "graph_hours": "Heures de graphique",
+        "short_titles": "Titres courts"
+      }
+    }
+  },
   "exceptions": {
     "no_modem_configured": {
       "message": "Aucun modem câble configuré"
@@ -204,5 +365,70 @@
     "config_load_failed_custom": {
       "message": "Impossible de charger la configuration du modem depuis la configuration personnalisée : {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor : modem en ligne",
+    "onboarding_message": "{model} est en ligne avec {downstream} canaux descendants et {upstream} canaux montants agrégés. Pour ajouter une carte pour ce modem, actualisez votre navigateur, ouvrez un tableau de bord, choisissez « Modifier le tableau de bord » → « Ajouter une carte », puis Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor : modem en ligne",
+    "onboarding_verify_message": "{model} est en ligne avec {downstream} canaux descendants et {upstream} canaux montants agrégés. Pour ajouter une carte pour ce modem, actualisez votre navigateur, ouvrez un tableau de bord, choisissez « Modifier le tableau de bord » → « Ajouter une carte », puis Cable Modem.\n\nCe modèle n'a pas encore été confirmé sur du matériel réel. Si les valeurs semblent correctes, vous pouvez aider à le confirmer : « Télécharger les diagnostics » (Paramètres > Appareils et services > Cable Modem Monitor > ...) et joignez le fichier à une [issue Verify Working Modem]({verification_url}).",
+    "verification_title": "Cable Modem Monitor : aidez à confirmer votre modem",
+    "verification_message": "{model} n'a pas encore été confirmé sur du matériel réel. Si les valeurs semblent correctes, vous pouvez aider à le confirmer : « Télécharger les diagnostics » (Paramètres > Appareils et services > Cable Modem Monitor > ...) et joignez le fichier à une [issue Verify Working Modem]({verification_url}).",
+    "lockout_title": "Cable Modem Monitor : le modem a bloqué les connexions",
+    "lockout_message": "{model} a signalé un blocage des connexions, l'interrogation est donc arrêtée. Attendez que le modem le lève, ou éteignez et rallumez le modem, puis rechargez l'intégration pour reprendre l'interrogation. Si cela se reproduit, téléchargez les diagnostics (Paramètres > Appareils et services > Cable Modem Monitor > ...) et ouvrez une issue.",
+    "custom_config_retired_title": "Cable Modem Monitor : configuration personnalisée retirée",
+    "custom_config_retired_message": "La configuration du projet pour **{title}** correspond maintenant à votre configuration personnalisée ; ce modem suit donc désormais la configuration du projet et en recevra les corrections futures.",
+    "restart_sent_title": "Commande de redémarrage envoyée [{model}]",
+    "restart_sent_message": "Commande de redémarrage de {model} envoyée en {seconds} secondes.",
+    "restart_no_response_title": "Commande de redémarrage envoyée, sans réponse [{model}]",
+    "restart_no_response_message": "Commande de redémarrage de {model} envoyée en {seconds} secondes ; le modem n'a pas répondu.",
+    "restart_failed_title": "Échec du redémarrage du modem [{model}]",
+    "restart_failed_message": "Le redémarrage de {model} n'a pas été envoyé : {error}",
+    "reset_probed_title": "Réinitialisation des entités terminée",
+    "reset_probed_message": "{count} entités supprimées et intégration rechargée.\n\nNouvelle détection des tests : ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Réinitialisation des entités terminée",
+    "reset_skipped_message": "{count} entités supprimées et intégration rechargée.\n\nNouvelle détection des tests ignorée ; les valeurs enregistrées sont conservées.",
+    "probe_yes": "oui",
+    "probe_no": "non",
+    "card_title_status": "État du modem câble",
+    "card_row_status": "État",
+    "card_row_docsis_status": "État DOCSIS",
+    "card_row_software_version": "Version du logiciel",
+    "card_row_uptime": "Temps de fonctionnement",
+    "card_row_last_boot": "Dernier démarrage",
+    "card_row_downstream_channel_count": "Nombre de canaux descendants",
+    "card_row_upstream_channel_count": "Nombre de canaux montants",
+    "card_row_total_corrected": "Total des erreurs corrigées",
+    "card_row_total_uncorrected": "Total des erreurs non corrigées",
+    "card_restart_name": "Redémarrer le modem",
+    "card_restart_confirmation": "Cela va redémarrer votre modem et couper temporairement votre connexion Internet.",
+    "card_title_ds_power": "Niveaux de puissance descendants {type} (dBmV)",
+    "card_title_ds_power_short": "Puissance DS {type} (dBmV)",
+    "card_title_ds_snr": "Rapport signal/bruit descendant {type} (dB)",
+    "card_title_ds_snr_short": "SNR DS {type} (dB)",
+    "card_title_ds_freq": "Fréquence descendante {type}",
+    "card_title_ds_freq_short": "Fréquence DS {type}",
+    "card_title_us_power": "Niveaux de puissance montants {type} (dBmV)",
+    "card_title_us_power_short": "Puissance US {type} (dBmV)",
+    "card_title_us_freq": "Fréquence montante {type}",
+    "card_title_us_freq_short": "Fréquence US {type}",
+    "card_title_corrected": "Erreurs corrigées (total)",
+    "card_title_corrected_short": "Erreurs corrigées",
+    "card_title_uncorrected": "Erreurs non corrigées (total)",
+    "card_title_uncorrected_short": "Erreurs non corrigées",
+    "card_title_corrected_rate": "Taux d'erreurs corrigées (erreurs/min)",
+    "card_title_corrected_rate_short": "Taux d'erreurs corrigées",
+    "card_title_uncorrected_rate": "Taux d'erreurs non corrigées (erreurs/min)",
+    "card_title_uncorrected_rate_short": "Taux d'erreurs non corrigées",
+    "card_label_corrected_count": "Nombre d'erreurs corrigées",
+    "card_label_uncorrected_count": "Nombre d'erreurs non corrigées",
+    "card_label_corrected_rate": "Taux d'erreurs corrigées",
+    "card_label_uncorrected_rate": "Taux d'erreurs non corrigées",
+    "card_title_latency": "Latence",
+    "card_title_error_totals": "Totaux d'erreurs",
+    "card_no_error_total": "L'entrée du catalogue pour ce modem ne déclare aucun total d'erreurs : les capteurs d'erreurs par canal sont présents, mais aucun total n'est calculé.",
+    "card_channel": "Canal {channel}",
+    "card_yaml_title": "Carte Cable Modem",
+    "card_yaml_paste": "Collez dans un tableau de bord via « Ajouter une carte » > « Par carte » > « Manuel »",
+    "card_load_failed": "Impossible de charger la carte Cable Modem"
   }
 }

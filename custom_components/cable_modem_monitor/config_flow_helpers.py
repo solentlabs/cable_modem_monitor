@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import logging
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.helpers.translation import async_get_translations
 from solentlabs.cable_modem_monitor_catalog import CATALOG_PATH
 from solentlabs.cable_modem_monitor_core.auth.base import AuthFailureMode
 from solentlabs.cable_modem_monitor_core.auth.factory import create_auth_manager
@@ -58,6 +59,7 @@ from solentlabs.cable_modem_monitor_core.post_processor import (
 
 from .const import (
     DEFAULT_HEALTH_CHECK_INTERVAL,
+    DOMAIN,
 )
 from .custom_config import capture_attempt, parse_modem_yaml
 from .lib.host_validation import parse_host_input
@@ -75,12 +77,21 @@ _LOGGER = logging.getLogger(f"{__package__}.config_flow")
 AUTH_STRATEGY_LABELS: dict[str, str] = get_strategy_display_labels()
 
 
-def format_variant_label(variant: VariantInfo) -> str:
+async def async_auth_strategy_labels(hass: HomeAssistant) -> dict[str, str]:
+    """Auth strategy labels translated from strings.json, falling back to Core's English."""
+    # A flow never learns the viewer's language, so this uses the server's
+    # (CONFIG_FLOW_SPEC § Step 2). Protocol-only labels have no entry.
+    translations = await async_get_translations(hass, hass.config.language, "selector", [DOMAIN])
+    prefix = f"component.{DOMAIN}.selector.auth_strategy.options."
+    return {strategy: translations.get(prefix + strategy, label) for strategy, label in AUTH_STRATEGY_LABELS.items()}
+
+
+def format_variant_label(variant: VariantInfo, labels: Mapping[str, str] = AUTH_STRATEGY_LABELS) -> str:
     """Build a human-readable dropdown label: auth strategy + variant name qualifier + ``*`` if unconfirmed."""
     # Hardware version is deliberately not shown: it does not determine the
     # auth contract and misled contributors into picking the wrong variant
     # (#124). The variant name is the meaningful qualifier.
-    label = AUTH_STRATEGY_LABELS.get(variant.auth_strategy, variant.auth_strategy)
+    label = labels.get(variant.auth_strategy, variant.auth_strategy)
     if variant.name:
         label = f"{label} ({variant.name})"
     if variant.status != "confirmed":
@@ -88,7 +99,7 @@ def format_variant_label(variant: VariantInfo) -> str:
     return label
 
 
-def format_variant_labels(variants: list[VariantInfo]) -> list[str]:
+def format_variant_labels(variants: list[VariantInfo], labels: Mapping[str, str] = AUTH_STRATEGY_LABELS) -> list[str]:
     """Picker labels for a variant set, adding hw_version only to break ties.
 
     The base label hides hw_version (#124). But some modems have variants that
@@ -96,7 +107,7 @@ def format_variant_labels(variants: list[VariantInfo]) -> list[str]:
     dropping it would make two options identical. For those — and only those —
     the hw_version is appended as a tiebreaker.
     """
-    base = [format_variant_label(v) for v in variants]
+    base = [format_variant_label(v, labels) for v in variants]
     collisions = {label for label, count in Counter(base).items() if count > 1}
     out: list[str] = []
     for variant, label in zip(variants, base, strict=True):

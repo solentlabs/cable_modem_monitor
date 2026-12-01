@@ -182,7 +182,7 @@ async def test_model_without_variants_uses_summary_dir(hass: HomeAssistant) -> N
         result: Any = await start_add_modem(hass)
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],
-            user_input={"manufacturer": "__all__"},
+            user_input={"manufacturer": "all_manufacturers"},
         )
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"],

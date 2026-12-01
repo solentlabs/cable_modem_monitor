@@ -1,0 +1,434 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Cable Modem Monitor",
+        "description": "{icon}您想如何添加调制解调器？",
+        "menu_options": {
+          "manufacturer": "添加调制解调器",
+          "custom_config_start": "使用自定义配置添加调制解调器"
+        }
+      },
+      "manufacturer": {
+        "title": "Cable Modem Monitor",
+        "description": "请选择制造商或选择「全部」。要在网络中查找您的调制解调器，请选择「自动检测」。",
+        "data": {
+          "manufacturer": "制造商"
+        }
+      },
+      "model": {
+        "title": "选择调制解调器",
+        "description": "选择一个 {manufacturer} 调制解调器型号。标有 * 的型号尚未验证。查看[支持的调制解调器列表]({catalog_url})。",
+        "data": {
+          "model": "调制解调器型号",
+          "entity_prefix": "Entity ID 前缀",
+          "channel_identity": "信道命名"
+        },
+        "data_description": {
+          "model": "从列表中选择您的调制解调器型号。",
+          "entity_prefix": "将型号名称或 IP 添加到实体 ID。监控多个调制解调器时必填。",
+          "channel_identity": "「信道编号（推荐）」按信道在调制解调器表格中的位置为实体命名（重启后保持稳定）。「信道 ID（DOCSIS）」使用 DOCSIS 信道 ID（与运营商诊断信息一致，但重启后可能改变）。"
+        }
+      },
+      "variant": {
+        "title": "固件变体",
+        "description": "您的调制解调器有多个固件变体，使用不同的认证方式。请选择与您设置匹配的变体。",
+        "data": {
+          "variant": "变体"
+        },
+        "data_description": {
+          "variant": "如果不确定，请尝试第一个选项。标有 * 的选项尚未在真实硬件上验证。"
+        }
+      },
+      "connection": {
+        "title": "连接",
+        "description": "已选变体：{variant}\n\n输入您的调制解调器连接信息。",
+        "data": {
+          "variant": "变体",
+          "host": "调制解调器 IP 地址",
+          "username": "用户名",
+          "password": "密码"
+        },
+        "data_description": {
+          "variant": "仅当你认为其他变体更适合你的调制解调器时才切换。",
+          "host": "通常是 192.168.100.1。添加 http:// 或 https:// 可跳过协议检测。",
+          "username": "如果不需要请留空。",
+          "password": "如果不需要请留空。"
+        }
+      },
+      "custom_config": {
+        "title": "自定义配置",
+        "description": "“提交”会在您的调制解调器上测试此配置；测试通过之前不会保存任何内容。失败的测试会在[日志]({logs_url})中写入 \"custom config report\"。[指南]({guide_url})",
+        "data": {
+          "modem_config": "调制解调器配置 (modem.yaml)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新认证",
+        "description": "调制解调器拒绝了您的凭据。请重新输入。",
+        "data": {
+          "host": "调制解调器 IP 地址",
+          "username": "用户名",
+          "password": "密码"
+        }
+      },
+      "detect_confirm": {
+        "title": "已找到调制解调器",
+        "description": "Auto-detect 在 {host} 找到了 **{model}**。\n\nAuto-detect 只会缩小选择范围。请确认这是您的调制解调器。",
+        "data": {
+          "choice": "这是您的调制解调器吗？",
+          "entity_prefix": "Entity ID 前缀",
+          "channel_identity": "信道命名"
+        },
+        "data_description": {
+          "choice": "选择第一项继续。第二项列出搜索中其他可能的匹配项，第三项打开完整的制造商列表。",
+          "entity_prefix": "将型号名称或 IP 添加到实体 ID。监控多个调制解调器时必填。",
+          "channel_identity": "「信道编号（推荐）」按信道在调制解调器表格中的位置为实体命名（重启后保持稳定）。「信道 ID（DOCSIS）」使用 DOCSIS 信道 ID（与运营商诊断信息一致，但重启后可能改变）。"
+        }
+      },
+      "detect_pick": {
+        "title": "找到的调制解调器",
+        "description": "响应的页面提到了多个型号。请选择您的型号。标有 * 的型号尚未验证。",
+        "data": {
+          "model": "调制解调器型号",
+          "entity_prefix": "Entity ID 前缀",
+          "channel_identity": "信道命名"
+        },
+        "data_description": {
+          "model": "从列表中选择您的调制解调器型号。",
+          "entity_prefix": "将型号名称或 IP 添加到实体 ID。监控多个调制解调器时必填。",
+          "channel_identity": "「信道编号（推荐）」按信道在调制解调器表格中的位置为实体命名（重启后保持稳定）。「信道 ID（DOCSIS）」使用 DOCSIS 信道 ID（与运营商诊断信息一致，但重启后可能改变）。"
+        }
+      },
+      "no_match": {
+        "title": "未能识别调制解调器",
+        "description": "“自动检测”未能识别您的调制解调器。这可能意味着它尚未受支持。\n\n响应内容：\n\n| 地址 | 响应 | 服务器 | 标题 | WWW-Authenticate | 密码字段 |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\n接下来请手动选择您的调制解调器。查看[支持的调制解调器列表]({catalog_url})，或[申请支持您的调制解调器]({request_url})。"
+      }
+    },
+    "error": {
+      "network_unreachable": "无法访问调制解调器。\n\n请检查：\n1. 您已连接到调制解调器的网络（非访客 WiFi）\n2. VPN 已断开\n3. IP 地址正确（通常是 192.168.100.1）\n4. 可以在浏览器中访问调制解调器的 Web 界面",
+      "cannot_connect": "调制解调器无响应。\n\n请检查：\n1. IP 地址正确\n2. 尝试包含协议（例如 http://192.168.100.1）\n3. 调制解调器的 Web 界面可从 Home Assistant 网络访问",
+      "invalid_auth": "登录失败。\n\n请检查：\n1. 用户名正确（通常为「admin」）\n2. 密码正确（查看调制解调器标签）\n3. 如果两者都正确，请登录调制解调器网页确认密码，然后退出登录。有些调制解调器一次只允许一个会话。",
+      "modem_busy": "调制解调器正忙，拒绝了本次登录。\n\n这不是用户名或密码的问题。一次只允许一个会话的固件在他人已登录调制解调器网页时，或在您的运营商支持人员连接时，会这样应答。调制解调器重启期间也会如此。\n\n如果您打开着调制解调器的网页，请先关闭，然后重试。",
+      "session_rejected": "登录成功，但调制解调器拒绝了数据请求。\n\n登录已成功，因此这不是用户名或密码的问题。Home Assistant 日志中已有关于该失败请求的警告，其中包含调制解调器的返回内容。",
+      "parse_failed": "已连接但无法读取调制解调器数据。\n\n这可能意味着您的调制解调器需要选择不同的变体。请尝试返回并选择其他选项，或检查您的调制解调器固件是否受支持。",
+      "unknown": "意外错误。请查看 Home Assistant 日志了解详情。",
+      "custom_yaml_invalid": "调制解调器配置不是有效的 YAML，或不符合 modem.yaml 格式。详细信息见 Home Assistant 日志中的自定义配置报告。",
+      "custom_attempt_failed": "测试失败。打开 Home Assistant 日志并搜索 \"custom config report\"：其中显示每个步骤以及调制解调器的响应。此处的登录失败可能来自您编辑的配置，而不仅是用户名或密码。"
+    },
+    "abort": {
+      "already_configured": "此调制解调器已配置。",
+      "missing_input": "缺少必填数据。请重新开始设置。",
+      "unknown_model": "在目录中未找到所选调制解调器。",
+      "unknown_variant": "在目录中未找到所选固件变体。",
+      "reauth_successful": "重新认证成功。",
+      "reauth_failed": "重新认证失败。请重试。"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "有线调制解调器设置",
+        "description": "更新连接信息和轮询间隔。",
+        "data": {
+          "host": "调制解调器 IP 地址",
+          "username": "用户名",
+          "password": "密码",
+          "scan_interval": "数据轮询间隔",
+          "health_check_interval": "健康检查间隔"
+        },
+        "data_description": {
+          "host": "通常是 192.168.100.1",
+          "username": "如果不需要请留空。",
+          "password": "留空则保留当前密码。",
+          "scan_interval": "调制解调器数据的轮询频率。默认 10 分钟。设为 00:00:00 可禁用自动轮询（仅通过「更新」按钮手动获取）。",
+          "health_check_interval": "检查调制解调器是否可达的频率。默认 30 秒。设为 00:00:00 可禁用健康检查。"
+        }
+      },
+      "custom_config": {
+        "title": "自定义配置",
+        "description": "“提交”会在您的调制解调器上测试此配置；测试通过之前不会保存任何内容。失败的测试会在[日志]({logs_url})中写入 \"custom config report\"。[指南]({guide_url})",
+        "data": {
+          "host": "调制解调器 IP 地址",
+          "username": "用户名",
+          "password": "密码",
+          "scan_interval": "数据轮询间隔",
+          "health_check_interval": "健康检查间隔",
+          "modem_config": "调制解调器配置 (modem.yaml)"
+        },
+        "data_description": {
+          "host": "通常是 192.168.100.1",
+          "username": "如果不需要请留空。",
+          "password": "留空则保留当前密码。",
+          "scan_interval": "调制解调器数据的轮询频率。默认 10 分钟。设为 00:00:00 可禁用自动轮询（仅通过「更新」按钮手动获取）。",
+          "health_check_interval": "检查调制解调器是否可达的频率。默认 30 秒。设为 00:00:00 可禁用健康检查。"
+        }
+      }
+    },
+    "error": {
+      "network_unreachable": "无法访问调制解调器。请检查 IP 地址和网络连接。",
+      "cannot_connect": "调制解调器无响应。请检查 IP 地址和协议。",
+      "invalid_auth": "登录失败。请检查用户名和密码。",
+      "modem_busy": "调制解调器正忙，拒绝了本次登录。这不是凭据问题；如果打开着调制解调器网页请先关闭，然后重试。",
+      "session_rejected": "登录成功，但调制解调器拒绝了数据请求。这不是凭据问题；请查看 Home Assistant 日志中的警告。",
+      "parse_failed": "已连接但无法读取调制解调器数据。",
+      "unknown": "意外错误。请查看 Home Assistant 日志。",
+      "custom_attempt_failed": "测试失败。打开 Home Assistant 日志并搜索 \"custom config report\"：其中显示每个步骤以及调制解调器的响应。此处的登录失败可能来自您编辑的配置，而不仅是用户名或密码。",
+      "custom_yaml_invalid": "调制解调器配置不是有效的 YAML，或不符合 modem.yaml 格式。详细信息见 Home Assistant 日志中的自定义配置报告。",
+      "scan_interval_out_of_range": "输入 00:00:00 以关闭轮询，或输入 30 秒到 24 小时之间的时间。",
+      "health_check_interval_out_of_range": "输入 00:00:00 以关闭健康检查，或输入 10 秒到 24 小时之间的时间。"
+    },
+    "abort": {
+      "unknown_model": "在目录中未找到已配置的调制解调器。"
+    }
+  },
+  "services": {
+    "generate_dashboard_card": {
+      "name": "生成仪表板卡片",
+      "description": "为一个 Cable Modem Monitor 卡片生成 YAML。按“执行动作”，滚动到表单下方的“响应”，复制 yaml: |- 之后的各行，然后在仪表板上通过“添加卡片”>“按卡片”>“手动”粘贴。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "为哪个调制解调器生成卡片。默认为第一个已配置的调制解调器。"
+        },
+        "include_status_card": {
+          "name": "状态卡片",
+          "description": "调制解调器状态、运行时间、信道数量和重启按钮。"
+        },
+        "include_downstream_power": {
+          "name": "下行功率图",
+          "description": "所有下行信道的功率电平。"
+        },
+        "include_downstream_snr": {
+          "name": "下行 SNR 图",
+          "description": "所有下行信道的信噪比。"
+        },
+        "include_downstream_frequency": {
+          "name": "下行频率图",
+          "description": "所有下行信道的频率。"
+        },
+        "include_upstream_power": {
+          "name": "上行功率图",
+          "description": "所有上行信道的功率电平。"
+        },
+        "include_upstream_frequency": {
+          "name": "上行频率图",
+          "description": "所有上行信道的频率。"
+        },
+        "include_errors": {
+          "name": "错误图",
+          "description": "已纠正和未纠正的错误计数（7 天视图）。"
+        },
+        "include_error_rates": {
+          "name": "错误率图",
+          "description": "添加每分钟错误率图（错误/分钟，7 天视图）。默认关闭。错误率在每次轮询之间会有波动。"
+        },
+        "include_latency": {
+          "name": "延迟图",
+          "description": "Ping、TCP 和 HTTP 响应时间（6 小时视图）。"
+        },
+        "graph_hours": {
+          "name": "图表历史（小时）",
+          "description": "功率和 SNR 图的历史小时数（错误和延迟使用固定时间范围）。"
+        },
+        "short_titles": {
+          "name": "使用简短标题",
+          "description": "简短：'DS 功率 (dBmV)'，完整：'下行功率电平 (dBmV)'。"
+        }
+      }
+    },
+    "request_refresh": {
+      "name": "请求刷新",
+      "description": "立即触发一次调制解调器数据轮询，跳过连接失败后的等待时间。可在自动化中按需刷新调制解调器数据。"
+    },
+    "request_health_check": {
+      "name": "请求健康检查",
+      "description": "立即触发一次健康检查（ICMP、TCP 和 HTTP 探测）。仅在调制解调器启用了健康检查时有效。"
+    },
+    "convert_channel_identity": {
+      "name": "转换信道命名",
+      "description": "在以另一种信道命名重新添加集成后，按当前信道命名重命名 recorder 统计数据。调制解调器必须在线。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "要转换的调制解调器。默认为第一个已配置的调制解调器。"
+        }
+      }
+    },
+    "orphaned_statistics": {
+      "name": "孤立统计数据",
+      "description": "查找此调制解调器前缀下不属于任何实体的 recorder 统计数据，它们因信道命名切换、信道重新绑定（ID 模式）或前缀更改而遗留。不带 execute 时返回预览。使用 execute: true 时清除其长期统计数据；已记录的状态历史由 recorder 自行清理。清除是永久性的。",
+      "fields": {
+        "device_id": {
+          "name": "设备",
+          "description": "要检查的调制解调器。默认为第一个已配置的调制解调器。"
+        },
+        "execute": {
+          "name": "执行",
+          "description": "设为 true 可立即清除每个孤立 ID 的长期统计数据。默认为 false（仅预览）。清除是永久性的，无法撤消。"
+        }
+      }
+    }
+  },
+  "issues": {
+    "custom_config_catalog_changed": {
+      "title": "{title} 的项目配置已更改",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "切换到项目配置",
+            "description": "{title} 使用自定义调制解调器配置，而此调制解调器的项目配置自您设置以来已更改。\n\n“提交”会在您的调制解调器上测试一次项目配置。如果测试通过，调制解调器将切换到该配置并获得今后的修复。如果失败，将继续使用您的自定义配置，报告位于 Home Assistant 日志中。"
+          }
+        },
+        "error": {
+          "catalog_test_failed": "项目配置在您的调制解调器上测试失败。将继续使用您的自定义配置；报告位于 Home Assistant 日志中。"
+        }
+      }
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "全部",
+        "auto_detect": "自动检测"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "是，这是我的调制解调器",
+        "others": "否，显示其他可能匹配的型号",
+        "manual": "否，我要手动选择"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "默认",
+        "model": "型号",
+        "ip": "IP 地址"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "信道编号（推荐）",
+        "id": "信道 ID（DOCSIS）"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "无需认证",
+        "basic": "Basic 认证",
+        "form": "表单登录",
+        "form_cbn": "表单登录 CBN",
+        "form_nonce": "表单登录（Nonce）",
+        "form_pbkdf2": "表单登录（PBKDF2）",
+        "form_sjcl": "表单登录（SJCL）",
+        "bearer": "JSON 登录",
+        "json_sjcl": "JSON 登录（SJCL）"
+      }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "调制解调器",
+        "include_status_card": "状态卡片",
+        "include_downstream_power": "下行功率",
+        "include_downstream_snr": "下行 SNR",
+        "include_downstream_frequency": "下行频率",
+        "include_upstream_power": "上行功率",
+        "include_upstream_frequency": "上行频率",
+        "include_errors": "错误总数",
+        "include_error_rates": "错误率",
+        "include_latency": "延迟",
+        "graph_hours": "图表小时数",
+        "short_titles": "简短标题"
+      }
+    }
+  },
+  "exceptions": {
+    "no_modem_configured": {
+      "message": "未配置线缆调制解调器"
+    },
+    "no_modem_data": {
+      "message": "没有可用的调制解调器数据——调制解调器必须在线"
+    },
+    "no_entities": {
+      "message": "未找到此调制解调器的实体——它可能仍在启动，或其实体已被禁用"
+    },
+    "modem_not_found": {
+      "message": "未找到与所请求目标对应的已加载线缆调制解调器"
+    },
+    "restart_not_dispatched": {
+      "message": "{model} 重启指令未发出：{error}"
+    },
+    "config_load_failed_catalog": {
+      "message": "无法从目录加载调制解调器配置：{error}"
+    },
+    "config_load_failed_custom": {
+      "message": "无法从自定义配置加载调制解调器配置：{error}"
+    }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor：调制解调器已上线",
+    "onboarding_message": "{model} 已上线，绑定了 {downstream} 个下行信道和 {upstream} 个上行信道。要为此调制解调器添加卡片，请刷新浏览器，打开一个仪表板，选择“编辑仪表盘”→“添加卡片”，然后选择 Cable Modem。",
+    "onboarding_verify_title": "Cable Modem Monitor：调制解调器已上线",
+    "onboarding_verify_message": "{model} 已上线，绑定了 {downstream} 个下行信道和 {upstream} 个上行信道。要为此调制解调器添加卡片，请刷新浏览器，打开一个仪表板，选择“编辑仪表盘”→“添加卡片”，然后选择 Cable Modem。\n\n此型号尚未在真实硬件上确认。如果读数看起来正确，您可以帮助确认：点击“下载诊断信息”（设置 > 设备与服务 > Cable Modem Monitor > ...），然后将文件附加到一个 [Verify Working Modem issue]({verification_url})。",
+    "verification_title": "Cable Modem Monitor：帮助确认您的调制解调器",
+    "verification_message": "{model} 尚未在真实硬件上确认。如果读数看起来正确，您可以帮助确认：点击“下载诊断信息”（设置 > 设备与服务 > Cable Modem Monitor > ...），然后将文件附加到一个 [Verify Working Modem issue]({verification_url})。",
+    "lockout_title": "Cable Modem Monitor：调制解调器已锁定登录",
+    "lockout_message": "{model} 报告了登录锁定，因此轮询已停止。请等待调制解调器解除锁定，或断电重启调制解调器，然后重新加载集成以恢复轮询。如果反复发生，请下载诊断信息（设置 > 设备与服务 > Cable Modem Monitor > ...）并提交 issue。",
+    "custom_config_retired_title": "Cable Modem Monitor：自定义配置已停用",
+    "custom_config_retired_message": "**{title}** 的项目配置现在与您的自定义配置一致，因此此调制解调器今后将使用项目配置，并获得其今后的修复。",
+    "restart_sent_title": "已发送重启命令 [{model}]",
+    "restart_sent_message": "{model} 的重启命令已在 {seconds} 秒内发送。",
+    "restart_no_response_title": "已发送重启命令，无响应 [{model}]",
+    "restart_no_response_message": "{model} 的重启命令已在 {seconds} 秒内发送；调制解调器没有响应。",
+    "restart_failed_title": "调制解调器重启失败 [{model}]",
+    "restart_failed_message": "{model} 的重启命令未发送：{error}",
+    "reset_probed_title": "实体重置完成",
+    "reset_probed_message": "已删除 {count} 个实体并重新加载集成。\n\n重新检测探测：ICMP={icmp}，HEAD={head}",
+    "reset_skipped_title": "实体重置完成",
+    "reset_skipped_message": "已删除 {count} 个实体并重新加载集成。\n\n已跳过重新检测探测；保留了已存储的值。",
+    "probe_yes": "是",
+    "probe_no": "否",
+    "card_title_status": "线缆调制解调器状态",
+    "card_row_status": "状态",
+    "card_row_docsis_status": "DOCSIS 状态",
+    "card_row_software_version": "软件版本",
+    "card_row_uptime": "运行时间",
+    "card_row_last_boot": "上次启动",
+    "card_row_downstream_channel_count": "下行信道数",
+    "card_row_upstream_channel_count": "上行信道数",
+    "card_row_total_corrected": "已纠正错误总数",
+    "card_row_total_uncorrected": "未纠正错误总数",
+    "card_restart_name": "重启调制解调器",
+    "card_restart_confirmation": "这将重启调制解调器，并暂时断开网络连接。",
+    "card_title_ds_power": "下行功率电平 {type} (dBmV)",
+    "card_title_ds_power_short": "DS {type} 功率 (dBmV)",
+    "card_title_ds_snr": "下行信噪比 {type} (dB)",
+    "card_title_ds_snr_short": "DS {type} 信噪比 (dB)",
+    "card_title_ds_freq": "下行频率 {type}",
+    "card_title_ds_freq_short": "DS {type} 频率",
+    "card_title_us_power": "上行功率电平 {type} (dBmV)",
+    "card_title_us_power_short": "US {type} 功率 (dBmV)",
+    "card_title_us_freq": "上行频率 {type}",
+    "card_title_us_freq_short": "US {type} 频率",
+    "card_title_corrected": "已纠正错误（总计）",
+    "card_title_corrected_short": "已纠正错误",
+    "card_title_uncorrected": "未纠正错误（总计）",
+    "card_title_uncorrected_short": "未纠正错误",
+    "card_title_corrected_rate": "已纠正错误率（错误/分钟）",
+    "card_title_corrected_rate_short": "已纠正错误率",
+    "card_title_uncorrected_rate": "未纠正错误率（错误/分钟）",
+    "card_title_uncorrected_rate_short": "未纠正错误率",
+    "card_label_corrected_count": "已纠正错误数",
+    "card_label_uncorrected_count": "未纠正错误数",
+    "card_label_corrected_rate": "已纠正错误率",
+    "card_label_uncorrected_rate": "未纠正错误率",
+    "card_title_latency": "延迟",
+    "card_title_error_totals": "错误总计",
+    "card_no_error_total": "此调制解调器的目录条目未声明错误总数，因此有按信道的错误传感器，但不计算总数。",
+    "card_channel": "信道 {channel}",
+    "card_yaml_title": "Cable Modem 卡片",
+    "card_yaml_paste": "在仪表板上通过“添加卡片”>“按卡片”>“手动”粘贴",
+    "card_load_failed": "无法加载 Cable Modem 卡片"
+  }
+}

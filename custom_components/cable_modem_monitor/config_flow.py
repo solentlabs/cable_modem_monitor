@@ -44,9 +44,11 @@ from solentlabs.cable_modem_monitor_core.detection import detect
 from solentlabs.cable_modem_monitor_core.orchestration.events import DetectionChosen
 from solentlabs.cable_modem_monitor_core.orchestration.logging import log_event
 
-from .config_flow_detect import DetectionPlan, Tier1, markdown_literal, plan_detection
+from .config_flow_detect import NO_ANSWER_ROW, DetectionPlan, Tier1, markdown_literal, plan_detection
 from .config_flow_helpers import (
+    AUTH_STRATEGY_LABELS,
     CustomAttempt,
+    async_auth_strategy_labels,
     async_brand_icon_url,
     build_model_display_name,
     build_model_options,
@@ -95,10 +97,10 @@ from .lib.host_validation import parse_host_input
 _LOGGER = logging.getLogger(__name__)
 
 # Sentinel value for the "All manufacturers" option
-_ALL_MANUFACTURERS = "__all__"
+_ALL_MANUFACTURERS = "all_manufacturers"
 
 # Sentinel value for the "Auto-detect" option (CONFIG_FLOW_SPEC § Auto-detect)
-_AUTO_DETECT = "__detect__"
+_AUTO_DETECT = "auto_detect"
 
 # Values of the confirm page's three-way choice (CONFIG_FLOW_SPEC § Auto-detect)
 _CONFIRM_YES = "yes"
@@ -218,6 +220,8 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
         self._selected_manufacturer: str = _ALL_MANUFACTURERS
         self._selected_summary: ModemSummary | None = None
         self._variants: list[VariantInfo] = []
+        # Auth labels for the variant picker, translated when variants load.
+        self._auth_labels: dict[str, str] = dict(AUTH_STRATEGY_LABELS)
         self._selected_variant: str | None = None
         # Human label of the selected variant, shown on the connection form
         # so the user can see which variant they are configuring (#176).
@@ -300,11 +304,12 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
             self._selected_manufacturer = user_input["manufacturer"]
             return await self.async_step_model()
 
-        options = [selector.SelectOptionDict(value=_ALL_MANUFACTURERS, label="All")] + [
+        # Home Assistant translates the sentinels and keeps catalog names as labels.
+        options = [selector.SelectOptionDict(value=_ALL_MANUFACTURERS, label=_ALL_MANUFACTURERS)] + [
             selector.SelectOptionDict(value=m, label=m) for m in get_manufacturers(self._summaries)
         ]
         if not self._detect_attempted:
-            options.insert(1, selector.SelectOptionDict(value=_AUTO_DETECT, label="Auto-detect"))
+            options.insert(1, selector.SelectOptionDict(value=_AUTO_DETECT, label=_AUTO_DETECT))
 
         return self.async_show_form(
             step_id="manufacturer",
@@ -313,6 +318,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
                     vol.Required("manufacturer"): selector.SelectSelector(
                         selector.SelectSelectorConfig(
                             options=options,
+                            translation_key="manufacturer",
                             mode=selector.SelectSelectorMode.DROPDOWN,
                         )
                     ),
@@ -386,16 +392,20 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
     def _prefix_identity_fields(self) -> dict[Any, Any]:
         """Entity prefix and channel identity fields, shared by Step 1b and the Auto-detect pages."""
         prefix_options = _build_prefix_options(self.hass)
-        identity_options = [
-            selector.SelectOptionDict(value=ChannelIdentity.NUMBER, label="Channel Number (recommended)"),
-            selector.SelectOptionDict(value=ChannelIdentity.ID, label="Channel ID (DOCSIS)"),
-        ]
         return {
-            vol.Required(CONF_ENTITY_PREFIX, default=prefix_options[0]["value"]): selector.SelectSelector(
-                selector.SelectSelectorConfig(options=prefix_options, mode=selector.SelectSelectorMode.DROPDOWN)
+            vol.Required(CONF_ENTITY_PREFIX, default=prefix_options[0]): selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=prefix_options,
+                    translation_key=CONF_ENTITY_PREFIX,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
             ),
             vol.Required(CONF_CHANNEL_IDENTITY, default=ChannelIdentity.NUMBER): selector.SelectSelector(
-                selector.SelectSelectorConfig(options=identity_options, mode=selector.SelectSelectorMode.DROPDOWN)
+                selector.SelectSelectorConfig(
+                    options=[ChannelIdentity.NUMBER, ChannelIdentity.ID],
+                    translation_key=CONF_CHANNEL_IDENTITY,
+                    mode=selector.SelectSelectorMode.DROPDOWN,
+                )
             ),
         }
 
@@ -414,6 +424,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
             summary.path,
             summary.sibling_dirs or None,
         )
+        self._auth_labels = await async_auth_strategy_labels(self.hass)
 
         # Store entity prefix and channel identity for later; the host
         # default carries the address that answered detection, if any.
@@ -538,11 +549,8 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
                 {
                     vol.Required("choice", default=_CONFIRM_YES): selector.SelectSelector(
                         selector.SelectSelectorConfig(
-                            options=[
-                                selector.SelectOptionDict(value=_CONFIRM_YES, label="Yes, this is my modem"),
-                                selector.SelectOptionDict(value=_CONFIRM_OTHERS, label="No, show other likely matches"),
-                                selector.SelectOptionDict(value=_CONFIRM_MANUAL, label="No, I'll choose manually"),
-                            ],
+                            options=[_CONFIRM_YES, _CONFIRM_OTHERS, _CONFIRM_MANUAL],
+                            translation_key="confirm",
                             mode=selector.SelectSelectorMode.LIST,
                         )
                     ),
@@ -610,7 +618,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
         return self.async_show_form(
             step_id="no_match",
             description_placeholders={
-                "observed": plan.observed if plan else "-",
+                "observed": plan.observed if plan else NO_ANSWER_ROW,
                 "catalog_url": _CATALOG_MODEM_LIST_URL,
                 "request_url": _MODEM_REQUEST_URL,
             },
@@ -654,7 +662,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
 
     def _variant_options(self) -> list[selector.SelectOptionDict]:
         """Picker options with disambiguated labels (hw_version shown only to break ties)."""
-        labels = format_variant_labels(self._variants)
+        labels = format_variant_labels(self._variants, self._auth_labels)
         return [
             selector.SelectOptionDict(value=self._variant_key(v), label=label)
             for v, label in zip(self._variants, labels, strict=True)
@@ -679,7 +687,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
         """Record the chosen variant + its disambiguated label, and resolve restart creds off-loop."""
         self._selected_variant = variant.name
         self._selected_modem_dir = variant.path.parent
-        labels = format_variant_labels(self._variants)
+        labels = format_variant_labels(self._variants, self._auth_labels)
         self._selected_variant_label = next(lbl for v, lbl in zip(self._variants, labels, strict=True) if v is variant)
         await self._resolve_restart_credentials()
 
@@ -1390,7 +1398,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
 # =============================================================================
 
 
-def _build_prefix_options(hass: HomeAssistant) -> list[selector.SelectOptionDict]:
+def _build_prefix_options(hass: HomeAssistant) -> list[EntityPrefix]:
     """Build entity prefix dropdown based on existing entries.
 
     ``none`` (Default) is only available when no other entry already uses it.
@@ -1399,16 +1407,9 @@ def _build_prefix_options(hass: HomeAssistant) -> list[selector.SelectOptionDict
     none_in_use = any(e.data.get(CONF_ENTITY_PREFIX) == EntityPrefix.NONE for e in existing)
 
     if none_in_use or existing:
-        return [
-            selector.SelectOptionDict(value=EntityPrefix.MODEL, label="Model"),
-            selector.SelectOptionDict(value=EntityPrefix.IP, label="IP Address"),
-        ]
+        return [EntityPrefix.MODEL, EntityPrefix.IP]
 
-    return [
-        selector.SelectOptionDict(value=EntityPrefix.NONE, label="Default"),
-        selector.SelectOptionDict(value=EntityPrefix.MODEL, label="Model"),
-        selector.SelectOptionDict(value=EntityPrefix.IP, label="IP Address"),
-    ]
+    return [EntityPrefix.NONE, EntityPrefix.MODEL, EntityPrefix.IP]
 
 
 def _build_reauth_schema(

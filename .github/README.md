@@ -15,7 +15,10 @@
 [![AI Assisted](https://img.shields.io/badge/AI-Claude%20Assisted-5A67D8.svg)](https://claude.ai)
 [![Supported Modems](https://img.shields.io/badge/Supported%20Modems-View%20Catalog-blue.svg)](#supported-modems)
 
-A custom Home Assistant integration that monitors your cable modem's signal quality, power levels and error rates, so line problems show up before they cause outages.
+Your modem's status page only shows right now. When the internet drops at 9 pm, the evidence is gone by morning. Cable Modem Monitor keeps watching: it notices when the modem stops answering, and keeps a history of every channel's power, signal to noise and errors, so the bad hour is still there when you go looking.
+
+> **⭐ If you find this integration useful, please star this repo!**
+> It helps others find the project.
 
 <!-- markdownlint-disable MD033 -->
 <p>
@@ -26,9 +29,6 @@ A custom Home Assistant integration that monitors your cable modem's signal qual
 </p>
 <!-- markdownlint-enable MD033 -->
 
-> **⭐ If you find this integration useful, please star this repo!**
-> It helps others find the project.
->
 > **🤖 AI-Assisted Development**: This project uses AI-assisted development (Claude) to accelerate implementation while maintaining human oversight for architecture and community decisions.
 
 ## Quick Links
@@ -52,11 +52,11 @@ A custom Home Assistant integration that monitors your cable modem's signal qual
 
 ---
 
-## At a Glance
+## Overview
 
 **What it monitors:**
 
-- 📊 **[Signal Quality](#understanding-the-values)**: Power levels, SNR, frequency for every channel
+- 📊 **[Signal Quality](#reading-the-values)**: Power levels, SNR, frequency for every channel
 - ⚠️ **[Error Tracking](#corrected-vs-uncorrected-errors)**: Corrected & uncorrected errors per channel
 - 🔌 **[Connection Health](#modem-status)**: Status and last boot time (shown as time since boot)
 - 💓 **[Modem Health](#latency-monitoring)**: Real-time TCP latency, plus ping and HTTP latency where the modem answers them
@@ -70,7 +70,7 @@ A custom Home Assistant integration that monitors your cable modem's signal qual
 - 🛡️ **[Security Focused](#security-features)**: CodeQL scanning
 - 🔌 **[Plug & Play](#setup)**: Easy UI configuration, no YAML editing needed
 
-### See It In Action
+### Screenshots
 
 Track your cable modem's health with comprehensive dashboards and real-time monitoring:
 
@@ -118,7 +118,7 @@ Track your cable modem's health with comprehensive dashboards and real-time moni
 
 ## Features
 
-### Monitoring & Data Collection
+### Monitoring
 
 - **Comprehensive Channel Monitoring**: Tracks all downstream and upstream channels
 - **Per-Channel Metrics**: Power (dBmV), SNR (dB), frequency (MHz on Home Assistant 2026.5 and later, Hz before), corrected and uncorrected errors
@@ -128,13 +128,13 @@ Track your cable modem's health with comprehensive dashboards and real-time moni
 - **Health Monitoring**: TCP latency, ping and HTTP latency where the modem answers them, plus an automatic health status
 - **Login protection**: Rejected credentials trip a circuit breaker that stops further login attempts until you re-enter credentials or reload the integration; on some modems repeated bad logins cause a lockout or even a restart
 
-### Control & Automation
+### Control
 
 - **Modem Control**: Restart your modem directly from Home Assistant
 - **Automation-Friendly**: Last boot time sensor with timestamp device class for reboot detection
 - **Dashboard Ready**: Create graphs and alerts based on signal quality
 
-### Developer Friendly
+### For Developers
 
 - **Extensible**: Each modem is a catalog entry of YAML config, with Python only for firmware quirks
 - **Well Tested**: Core, Catalog, Catalog Tools and HA integration suites run in CI (badge above)
@@ -146,7 +146,7 @@ This integration supports modems from ARRIS, CommScope, Compal, Hitron, Motorola
 
 > **[View the Supported Modems List](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/)** - Complete list with DOCSIS versions, ISP compatibility, verification status, and model timelines.
 
-## Help Expand Modem Support
+## Adding a Modem
 
 The catalog grows when contributors with hardware step up. Two paths:
 
@@ -343,7 +343,7 @@ The integration registers two buttons under the modem device, plus Restart where
 - **`cable_modem_monitor.convert_channel_identity`**: Renames recorder statistics from the previous Channel Identity mode to the current one, so historical graphs survive a remove-and-re-add in the other mode. Modem must be online.
 - **`cable_modem_monitor.orphaned_statistics`**: Lists recorder statistics left behind by a mode switch, channel rebonding, or a prefix change; call again with `execute: true` to purge them. See [Ghost Statistics in History](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/TROUBLESHOOTING.md#ghost-statistics-in-history).
 
-## Understanding the Values
+## Reading the Values
 
 ### Downstream Power (dBmV)
 

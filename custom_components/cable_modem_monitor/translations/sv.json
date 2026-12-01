@@ -11,7 +11,7 @@
       },
       "manufacturer": {
         "title": "Kabelmodem-monitor",
-        "description": "Välj en tillverkare, välj 'Alla' eller välj 'Auto-detect' för att leta efter ditt modem i nätverket.",
+        "description": "Välj en tillverkare eller alternativet ”Alla”. Välj ”Identifiera automatiskt” om du vill söka efter modemet i nätverket.",
         "data": {
           "manufacturer": "Tillverkare"
         }
@@ -27,7 +27,7 @@
         "data_description": {
           "model": "Välj din modemmodell från listan.",
           "entity_prefix": "Lägger till modellnamn eller IP till Entity ID:n. Krävs vid övervakning av flera modem.",
-          "channel_identity": "Kanalnummer namnger entiteter efter modemets radposition (stabilt mellan omstarter). Kanal-ID använder DOCSIS kanal-ID (matchar internetleverantörens diagnostik men kan ändras vid omstart)."
+          "channel_identity": "”Kanalnummer (rekommenderas)” namnger entiteter efter kanalens position i modemets tabell (stabil vid omstart). ”Kanal-ID (DOCSIS)” använder kanalens DOCSIS-ID (matchar leverantörens diagnostik men kan ändras vid omstart)."
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "Välj det första alternativet för att fortsätta. Det andra visar andra sannolika träffar från sökningen och det tredje öppnar hela tillverkarlistan.",
           "entity_prefix": "Lägger till modellnamn eller IP till Entity ID:n. Krävs vid övervakning av flera modem.",
-          "channel_identity": "Kanalnummer namnger entiteter efter modemets radposition (stabilt mellan omstarter). Kanal-ID använder DOCSIS kanal-ID (matchar internetleverantörens diagnostik men kan ändras vid omstart)."
+          "channel_identity": "”Kanalnummer (rekommenderas)” namnger entiteter efter kanalens position i modemets tabell (stabil vid omstart). ”Kanal-ID (DOCSIS)” använder kanalens DOCSIS-ID (matchar leverantörens diagnostik men kan ändras vid omstart)."
         }
       },
       "detect_pick": {
@@ -97,12 +97,12 @@
         "data_description": {
           "model": "Välj din modemmodell från listan.",
           "entity_prefix": "Lägger till modellnamn eller IP till Entity ID:n. Krävs vid övervakning av flera modem.",
-          "channel_identity": "Kanalnummer namnger entiteter efter modemets radposition (stabilt mellan omstarter). Kanal-ID använder DOCSIS kanal-ID (matchar internetleverantörens diagnostik men kan ändras vid omstart)."
+          "channel_identity": "”Kanalnummer (rekommenderas)” namnger entiteter efter kanalens position i modemets tabell (stabil vid omstart). ”Kanal-ID (DOCSIS)” använder kanalens DOCSIS-ID (matchar leverantörens diagnostik men kan ändras vid omstart)."
         }
       },
       "no_match": {
         "title": "Modemet identifierades inte",
-        "description": "Auto-detect identifierade inte ditt modem. Det kan betyda att det inte stöds ännu.\n\nVad som svarade:\n\n{observed}\n\nVälj ditt modem själv härnäst. Se [listan över modem som stöds]({catalog_url}) eller [begär stöd för ditt modem]({request_url})."
+        "description": "”Identifiera automatiskt” identifierade inte ditt modem. Det kan betyda att det inte stöds ännu.\n\nVad som svarade:\n\n| Adress | Svar | Server | Titel | WWW-Authenticate | Lösenordsfält |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nVälj ditt modem själv härnäst. Se [listan över modem som stöds]({catalog_url}) eller [begär stöd för ditt modem]({request_url})."
       }
     },
     "error": {
@@ -182,6 +182,167 @@
       "unknown_model": "Konfigurerat modem hittades inte i katalogen."
     }
   },
+  "services": {
+    "generate_dashboard_card": {
+      "name": "Skapa instrumentpanelskort",
+      "description": "Skapar YAML för ett Cable Modem Monitor-kort. Tryck på ”Utför åtgärd”, skrolla till ”Svar” under formuläret, kopiera raderna efter yaml: |- och klistra in dem på en instrumentpanel via ”Lägg till kort” > ”Efter kort” > ”Manuell”.",
+      "fields": {
+        "device_id": {
+          "name": "Enhet",
+          "description": "Vilket modem kortet skapas för. Standard är det första konfigurerade modemet."
+        },
+        "include_status_card": {
+          "name": "Statuskort",
+          "description": "Modemstatus, drifttid, antal kanaler och omstartsknapp."
+        },
+        "include_downstream_power": {
+          "name": "Diagram för nedströmseffekt",
+          "description": "Effektnivåer för alla nedströmskanaler."
+        },
+        "include_downstream_snr": {
+          "name": "Diagram för nedströms-SNR",
+          "description": "Signal-brusförhållande för alla nedströmskanaler."
+        },
+        "include_downstream_frequency": {
+          "name": "Diagram för nedströmsfrekvens",
+          "description": "Frekvens för alla nedströmskanaler."
+        },
+        "include_upstream_power": {
+          "name": "Diagram för uppströmseffekt",
+          "description": "Effektnivåer för alla uppströmskanaler."
+        },
+        "include_upstream_frequency": {
+          "name": "Diagram för uppströmsfrekvens",
+          "description": "Frekvens för alla uppströmskanaler."
+        },
+        "include_errors": {
+          "name": "Feldiagram",
+          "description": "Antal korrigerade och okorrigerade fel (7-dagarsvy)."
+        },
+        "include_error_rates": {
+          "name": "Diagram för felfrekvens",
+          "description": "Lägger till diagram över fel per minut (fel/min, 7-dagarsvy). Av som standard. Värdena varierar mellan pollningar."
+        },
+        "include_latency": {
+          "name": "Latensdiagram",
+          "description": "Svarstider för ping, TCP och HTTP (6-timmarsvy)."
+        },
+        "graph_hours": {
+          "name": "Diagramhistorik (timmar)",
+          "description": "Timmar historik för effekt- och SNR-diagrammen (fel och latens använder fasta tidsperioder)."
+        },
+        "short_titles": {
+          "name": "Använd korta titlar",
+          "description": "Kort: 'DS-effekt (dBmV)' jämfört med lång: 'Nedströms effektnivåer (dBmV)'."
+        }
+      }
+    },
+    "request_refresh": {
+      "name": "Begär uppdatering",
+      "description": "Startar direkt en pollning av modemdata och hoppar över väntetiden efter anslutningsfel. Använd i automatiseringar för att uppdatera modemdata vid behov."
+    },
+    "request_health_check": {
+      "name": "Begär hälsokontroll",
+      "description": "Startar direkt en hälsokontroll (ICMP-, TCP- och HTTP-tester). Fungerar bara om hälsokontrollen är aktiverad för modemet."
+    },
+    "convert_channel_identity": {
+      "name": "Konvertera kanalnamngivning",
+      "description": "Byter namn på recorder-statistik så att den matchar den aktuella kanalnamngivningen, efter att integrationen lagts till igen med den andra kanalnamngivningen. Modemet måste vara online.",
+      "fields": {
+        "device_id": {
+          "name": "Enhet",
+          "description": "Vilket modem som konverteras. Standard är det första konfigurerade modemet."
+        }
+      }
+    },
+    "orphaned_statistics": {
+      "name": "Föräldralös statistik",
+      "description": "Hittar recorder-statistik under det här modemets prefix som ingen entitet äger, kvarlämnad efter ett byte av kanalnamngivning, en omfördelning av kanaler (ID-läge) eller ett ändrat prefix. Utan execute returneras en förhandsvisning. Med execute: true rensas deras långtidsstatistik; den registrerade tillståndshistoriken rensas av recordern själv. Rensningen är permanent.",
+      "fields": {
+        "device_id": {
+          "name": "Enhet",
+          "description": "Vilket modem som kontrolleras. Standard är det första konfigurerade modemet."
+        },
+        "execute": {
+          "name": "Kör",
+          "description": "Sätt till true för att direkt rensa långtidsstatistiken för varje föräldralöst ID. Standard är false (endast förhandsvisning). Rensningen är permanent och kan inte ångras."
+        }
+      }
+    }
+  },
+  "issues": {
+    "custom_config_catalog_changed": {
+      "title": "Projektets konfiguration har ändrats för {title}",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Byt till projektets konfiguration",
+            "description": "{title} använder en egen modemkonfiguration, och projektets konfiguration för det här modemet har ändrats sedan du konfigurerade det.\n\nSkicka testar projektets konfiguration mot ditt modem en gång. Om testet lyckas byter modemet till den och får framtida korrigeringar. Om det misslyckas används din egen konfiguration fortfarande och rapporten finns i Home Assistant-loggen."
+          }
+        },
+        "error": {
+          "catalog_test_failed": "Projektets konfiguration fungerade inte mot ditt modem. Din egen konfiguration används fortfarande; rapporten finns i Home Assistant-loggen."
+        }
+      }
+    }
+  },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "Alla",
+        "auto_detect": "Identifiera automatiskt"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "Ja, det här är mitt modem",
+        "others": "Nej, visa andra sannolika träffar",
+        "manual": "Nej, jag väljer manuellt"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "Standard",
+        "model": "Modell",
+        "ip": "IP-adress"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "Kanalnummer (rekommenderas)",
+        "id": "Kanal-ID (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "Ingen autentisering",
+        "basic": "Basic-autentisering",
+        "form": "Formulärinloggning",
+        "form_cbn": "Formulärinloggning CBN",
+        "form_nonce": "Formulärinloggning (Nonce)",
+        "form_pbkdf2": "Formulärinloggning (PBKDF2)",
+        "form_sjcl": "Formulärinloggning (SJCL)",
+        "bearer": "JSON-inloggning",
+        "json_sjcl": "JSON-inloggning (SJCL)"
+      }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Modem",
+        "include_status_card": "Statuskort",
+        "include_downstream_power": "Nedströmseffekt",
+        "include_downstream_snr": "Nedströms-SNR",
+        "include_downstream_frequency": "Nedströmsfrekvens",
+        "include_upstream_power": "Uppströmseffekt",
+        "include_upstream_frequency": "Uppströmsfrekvens",
+        "include_errors": "Feltotaler",
+        "include_error_rates": "Felfrekvenser",
+        "include_latency": "Latens",
+        "graph_hours": "Diagramtimmar",
+        "short_titles": "Korta titlar"
+      }
+    }
+  },
   "exceptions": {
     "no_modem_configured": {
       "message": "Inget kabelmodem har konfigurerats"
@@ -204,5 +365,70 @@
     "config_load_failed_custom": {
       "message": "Det gick inte att läsa in modemkonfigurationen från den egna konfigurationen: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: Modemet är online",
+    "onboarding_message": "{model} är online med {downstream} sammanslagna nedströms- och {upstream} sammanslagna uppströmskanaler. Lägg till ett kort för det här modemet: uppdatera webbläsaren, öppna en instrumentpanel, välj ”Redigera kontrollpanel” → ”Lägg till kort” och sedan Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: Modemet är online",
+    "onboarding_verify_message": "{model} är online med {downstream} sammanslagna nedströms- och {upstream} sammanslagna uppströmskanaler. Lägg till ett kort för det här modemet: uppdatera webbläsaren, öppna en instrumentpanel, välj ”Redigera kontrollpanel” → ”Lägg till kort” och sedan Cable Modem.\n\nDen här modellen har inte bekräftats på riktig hårdvara än. Om värdena ser rätt ut kan du hjälpa till att bekräfta den: ”Ladda ner diagnostikdata” (Inställningar > Enheter och tjänster > Cable Modem Monitor > ...) och bifoga filen till ett [Verify Working Modem-ärende]({verification_url}).",
+    "verification_title": "Cable Modem Monitor: Hjälp till att bekräfta ditt modem",
+    "verification_message": "{model} har inte bekräftats på riktig hårdvara än. Om värdena ser rätt ut kan du hjälpa till att bekräfta den: ”Ladda ner diagnostikdata” (Inställningar > Enheter och tjänster > Cable Modem Monitor > ...) och bifoga filen till ett [Verify Working Modem-ärende]({verification_url}).",
+    "lockout_title": "Cable Modem Monitor: Modemet har spärrat inloggningar",
+    "lockout_message": "{model} rapporterade en inloggningsspärr, så pollningen har stoppats. Vänta tills modemet häver den, eller starta om modemet genom att bryta strömmen, och ladda sedan om integrationen för att återuppta pollningen. Om det händer igen, ladda ner diagnostikdata (Inställningar > Enheter och tjänster > Cable Modem Monitor > ...) och öppna ett ärende.",
+    "custom_config_retired_title": "Cable Modem Monitor: Egen konfiguration avvecklad",
+    "custom_config_retired_message": "Projektets konfiguration för **{title}** stämmer nu med din egen konfiguration, så det här modemet följer från och med nu projektets konfiguration och får dess framtida korrigeringar.",
+    "restart_sent_title": "Omstartskommando skickat [{model}]",
+    "restart_sent_message": "Omstartskommando för {model} skickat på {seconds} sekunder.",
+    "restart_no_response_title": "Omstartskommando skickat, inget svar [{model}]",
+    "restart_no_response_message": "Omstartskommando för {model} skickat på {seconds} sekunder; modemet svarade inte.",
+    "restart_failed_title": "Omstart av modem misslyckades [{model}]",
+    "restart_failed_message": "Omstarten av {model} skickades inte: {error}",
+    "reset_probed_title": "Återställning av entiteter klar",
+    "reset_probed_message": "Tog bort {count} entiteter och laddade om integrationen.\n\nNy identifiering av tester: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Återställning av entiteter klar",
+    "reset_skipped_message": "Tog bort {count} entiteter och laddade om integrationen.\n\nNy identifiering av tester hoppades över; de sparade värdena behölls.",
+    "probe_yes": "ja",
+    "probe_no": "nej",
+    "card_title_status": "Kabelmodemstatus",
+    "card_row_status": "Status",
+    "card_row_docsis_status": "DOCSIS-status",
+    "card_row_software_version": "Programvaruversion",
+    "card_row_uptime": "Drifttid",
+    "card_row_last_boot": "Senaste start",
+    "card_row_downstream_channel_count": "Antal nedströmskanaler",
+    "card_row_upstream_channel_count": "Antal uppströmskanaler",
+    "card_row_total_corrected": "Totalt korrigerade fel",
+    "card_row_total_uncorrected": "Totalt okorrigerade fel",
+    "card_restart_name": "Starta om modemet",
+    "card_restart_confirmation": "Detta startar om ditt modem och kopplar tillfälligt bort din internetanslutning.",
+    "card_title_ds_power": "Nedströms effektnivåer {type} (dBmV)",
+    "card_title_ds_power_short": "DS-effekt {type} (dBmV)",
+    "card_title_ds_snr": "Nedströms signal-brusförhållande {type} (dB)",
+    "card_title_ds_snr_short": "DS-SNR {type} (dB)",
+    "card_title_ds_freq": "Nedströms frekvens {type}",
+    "card_title_ds_freq_short": "DS-frekvens {type}",
+    "card_title_us_power": "Uppströms effektnivåer {type} (dBmV)",
+    "card_title_us_power_short": "US-effekt {type} (dBmV)",
+    "card_title_us_freq": "Uppströms frekvens {type}",
+    "card_title_us_freq_short": "US-frekvens {type}",
+    "card_title_corrected": "Korrigerade fel (totalt)",
+    "card_title_corrected_short": "Korrigerade fel",
+    "card_title_uncorrected": "Okorrigerade fel (totalt)",
+    "card_title_uncorrected_short": "Okorrigerade fel",
+    "card_title_corrected_rate": "Korrigerad felfrekvens (fel/min)",
+    "card_title_corrected_rate_short": "Korrigerad felfrekvens",
+    "card_title_uncorrected_rate": "Okorrigerad felfrekvens (fel/min)",
+    "card_title_uncorrected_rate_short": "Okorrigerad felfrekvens",
+    "card_label_corrected_count": "Antal korrigerade fel",
+    "card_label_uncorrected_count": "Antal okorrigerade fel",
+    "card_label_corrected_rate": "Korrigerad felfrekvens",
+    "card_label_uncorrected_rate": "Okorrigerad felfrekvens",
+    "card_title_latency": "Latens",
+    "card_title_error_totals": "Felsummor",
+    "card_no_error_total": "Modemets katalogpost anger ingen felsumma, så det finns felsensorer per kanal men ingen summa beräknas.",
+    "card_channel": "Kanal {channel}",
+    "card_yaml_title": "Cable Modem-kort",
+    "card_yaml_paste": "Klistra in på en instrumentpanel via ”Lägg till kort” > ”Efter kort” > ”Manuell”",
+    "card_load_failed": "Det gick inte att läsa in Cable Modem-kortet"
   }
 }

@@ -27,7 +27,7 @@
         "data_description": {
           "model": "Select your modem model from the list.",
           "entity_prefix": "Adds model name or IP to entity IDs. Required when monitoring multiple modems.",
-          "channel_identity": "Channel Number names entities after the modem's row position (stable across reboots). Channel ID uses the DOCSIS Channel ID (matches ISP diagnostics but can change on reboot)."
+          "channel_identity": "'Channel Number (recommended)' names entities by the channel's position in the modem table (stable across reboots). 'Channel ID (DOCSIS)' uses the DOCSIS channel ID (matches ISP diagnostics but can change on reboot)."
         }
       },
       "variant": {
@@ -83,7 +83,7 @@
         "data_description": {
           "choice": "Choose the first option to continue. The second lists the other likely matches from the search, and the third opens the full manufacturer list.",
           "entity_prefix": "Adds model name or IP to entity IDs. Required when monitoring multiple modems.",
-          "channel_identity": "Channel Number names entities after the modem's row position (stable across reboots). Channel ID uses the DOCSIS Channel ID (matches ISP diagnostics but can change on reboot)."
+          "channel_identity": "'Channel Number (recommended)' names entities by the channel's position in the modem table (stable across reboots). 'Channel ID (DOCSIS)' uses the DOCSIS channel ID (matches ISP diagnostics but can change on reboot)."
         }
       },
       "detect_pick": {
@@ -97,12 +97,12 @@
         "data_description": {
           "model": "Select your modem model from the list.",
           "entity_prefix": "Adds model name or IP to entity IDs. Required when monitoring multiple modems.",
-          "channel_identity": "Channel Number names entities after the modem's row position (stable across reboots). Channel ID uses the DOCSIS Channel ID (matches ISP diagnostics but can change on reboot)."
+          "channel_identity": "'Channel Number (recommended)' names entities by the channel's position in the modem table (stable across reboots). 'Channel ID (DOCSIS)' uses the DOCSIS channel ID (matches ISP diagnostics but can change on reboot)."
         }
       },
       "no_match": {
         "title": "Modem Not Identified",
-        "description": "Auto-detect did not identify your modem. That can mean it is not supported yet.\n\nWhat answered:\n\n{observed}\n\nChoose your modem yourself next. See the [supported modem list]({catalog_url}), or [request support for your modem]({request_url})."
+        "description": "Auto-detect did not identify your modem. That can mean it is not supported yet.\n\nWhat answered:\n\n| Address | Response | Server | Title | WWW-Authenticate | Password field |\n| --- | --- | --- | --- | --- | --- |\n{observed}\n\nChoose your modem yourself next. See the [supported modem list]({catalog_url}), or [request support for your modem]({request_url})."
       }
     },
     "error": {
@@ -286,6 +286,63 @@
       }
     }
   },
+  "selector": {
+    "manufacturer": {
+      "options": {
+        "all_manufacturers": "All",
+        "auto_detect": "Auto-detect"
+      }
+    },
+    "confirm": {
+      "options": {
+        "yes": "Yes, this is my modem",
+        "others": "No, show other likely matches",
+        "manual": "No, I'll choose manually"
+      }
+    },
+    "entity_prefix": {
+      "options": {
+        "none": "Default",
+        "model": "Model",
+        "ip": "IP Address"
+      }
+    },
+    "channel_identity": {
+      "options": {
+        "number": "Channel Number (recommended)",
+        "id": "Channel ID (DOCSIS)"
+      }
+    },
+    "auth_strategy": {
+      "options": {
+        "none": "No Authentication",
+        "basic": "Basic Authentication",
+        "form": "Form Login",
+        "form_cbn": "Form Login CBN",
+        "form_nonce": "Form Login (Nonce)",
+        "form_pbkdf2": "Form Login (PBKDF2)",
+        "form_sjcl": "Form Login (SJCL)",
+        "bearer": "JSON Login",
+        "json_sjcl": "JSON Login (SJCL)"
+      }
+    },
+    "card_field": {
+      "options": {
+        "device_id": "Modem",
+        "include_status_card": "Status card",
+        "include_downstream_power": "Downstream power",
+        "include_downstream_snr": "Downstream SNR",
+        "include_downstream_frequency": "Downstream frequency",
+        "include_upstream_power": "Upstream power",
+        "include_upstream_frequency": "Upstream frequency",
+        "include_errors": "Error totals",
+        "include_error_rates": "Error rates",
+        "include_latency": "Latency",
+        "graph_hours": "Graph hours",
+        "short_titles": "Short titles"
+      }
+    }
+  },
   "exceptions": {
     "no_modem_configured": {
       "message": "No cable modem configured"
@@ -308,5 +365,70 @@
     "config_load_failed_custom": {
       "message": "Failed to load modem configuration from custom config: {error}"
     }
+  },
+  "common": {
+    "onboarding_title": "Cable Modem Monitor: Modem online",
+    "onboarding_message": "{model} is online with {downstream} downstream and {upstream} upstream bonded channels. To add a card for this modem, refresh your browser, open a dashboard, choose Edit → Add card, and pick Cable Modem.",
+    "onboarding_verify_title": "Cable Modem Monitor: Modem online",
+    "onboarding_verify_message": "{model} is online with {downstream} downstream and {upstream} upstream bonded channels. To add a card for this modem, refresh your browser, open a dashboard, choose Edit → Add card, and pick Cable Modem.\n\nThis model has not been confirmed on real hardware yet. If the readings look right, you can help confirm it: Download diagnostics (Settings > Devices & Services > Cable Modem Monitor > ...) and attach the file to a [Verify Working Modem issue]({verification_url}).",
+    "verification_title": "Cable Modem Monitor: Help confirm your modem",
+    "verification_message": "{model} has not been confirmed on real hardware yet. If the readings look right, you can help confirm it: Download diagnostics (Settings > Devices & Services > Cable Modem Monitor > ...) and attach the file to a [Verify Working Modem issue]({verification_url}).",
+    "lockout_title": "Cable Modem Monitor: Modem locked out logins",
+    "lockout_message": "{model} reported a login lockout, so polling has stopped. Wait for the modem to clear it, or power cycle the modem, then reload the integration to resume polling. If it keeps happening, download diagnostics (Settings > Devices & Services > Cable Modem Monitor > ...) and open an issue.",
+    "custom_config_retired_title": "Cable Modem Monitor: Custom config retired",
+    "custom_config_retired_message": "The project's config for **{title}** now matches your custom config, so this modem follows the project's config from now on and gets its future fixes.",
+    "restart_sent_title": "Restart Command Sent [{model}]",
+    "restart_sent_message": "{model} restart command dispatched in {seconds} seconds.",
+    "restart_no_response_title": "Restart Command Sent, No Response [{model}]",
+    "restart_no_response_message": "{model} restart command sent in {seconds} seconds; the modem did not answer.",
+    "restart_failed_title": "Modem Restart Failed [{model}]",
+    "restart_failed_message": "{model} restart did not dispatch: {error}",
+    "reset_probed_title": "Entity Reset Complete",
+    "reset_probed_message": "Removed {count} entities and reloaded the integration.\n\nProbe re-detection: ICMP={icmp}, HEAD={head}",
+    "reset_skipped_title": "Entity Reset Complete",
+    "reset_skipped_message": "Removed {count} entities and reloaded the integration.\n\nProbe re-detection skipped; the stored values were kept.",
+    "probe_yes": "yes",
+    "probe_no": "no",
+    "card_title_status": "Cable Modem Status",
+    "card_row_status": "Status",
+    "card_row_docsis_status": "DOCSIS Status",
+    "card_row_software_version": "Software Version",
+    "card_row_uptime": "Uptime",
+    "card_row_last_boot": "Last Boot",
+    "card_row_downstream_channel_count": "Downstream Channel Count",
+    "card_row_upstream_channel_count": "Upstream Channel Count",
+    "card_row_total_corrected": "Total Corrected Errors",
+    "card_row_total_uncorrected": "Total Uncorrected Errors",
+    "card_restart_name": "Restart Modem",
+    "card_restart_confirmation": "This will restart your modem and temporarily disconnect your internet.",
+    "card_title_ds_power": "Downstream {type} Power Levels (dBmV)",
+    "card_title_ds_power_short": "DS {type} Power (dBmV)",
+    "card_title_ds_snr": "Downstream {type} Signal-to-Noise Ratio (dB)",
+    "card_title_ds_snr_short": "DS {type} SNR (dB)",
+    "card_title_ds_freq": "Downstream {type} Frequency",
+    "card_title_ds_freq_short": "DS {type} Frequency",
+    "card_title_us_power": "Upstream {type} Power Levels (dBmV)",
+    "card_title_us_power_short": "US {type} Power (dBmV)",
+    "card_title_us_freq": "Upstream {type} Frequency",
+    "card_title_us_freq_short": "US {type} Frequency",
+    "card_title_corrected": "Corrected Errors (Total)",
+    "card_title_corrected_short": "Corrected Errors",
+    "card_title_uncorrected": "Uncorrected Errors (Total)",
+    "card_title_uncorrected_short": "Uncorrected Errors",
+    "card_title_corrected_rate": "Corrected Error Rate (errors/min)",
+    "card_title_corrected_rate_short": "Corrected Error Rate",
+    "card_title_uncorrected_rate": "Uncorrected Error Rate (errors/min)",
+    "card_title_uncorrected_rate_short": "Uncorrected Error Rate",
+    "card_label_corrected_count": "Corrected Error Count",
+    "card_label_uncorrected_count": "Uncorrected Error Count",
+    "card_label_corrected_rate": "Corrected Error Rate",
+    "card_label_uncorrected_rate": "Uncorrected Error Rate",
+    "card_title_latency": "Latency",
+    "card_title_error_totals": "Error Totals",
+    "card_no_error_total": "This modem's catalog entry declares no error total, so per-channel error sensors are present but no total is computed.",
+    "card_channel": "Ch {channel}",
+    "card_yaml_title": "Cable Modem Card",
+    "card_yaml_paste": "Paste into Add card > By card > Manual on a dashboard",
+    "card_load_failed": "Could not load the Cable Modem card"
   }
 }

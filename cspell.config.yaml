@@ -50,6 +50,7 @@ ignoreWords:
   - SNTLABS
   - totev
   - UIDSBG # FCC ID UIDSBG7400 (ARRIS SBG7400AC2), cited in the catalog entry
+  - UIDTG # FCC ID UIDTG1682 (ARRIS TG1682G), cited in the catalog entry
   - Vonk
   - Fzcw
   - getdocsis # ARRIS SB8200 AC01 firmware index.html function getdocsisSignal
@@ -61,6 +62,7 @@ ignoreWords:
   - Boby
   - squatto
   - hajekj
+  - jepharaujo
   - dvcm
   - Dsensors
   # German example heading in the link-checker slug tests
@@ -72,8 +74,15 @@ ignoreWords:
   - Authentifizierung
   - fehlgeschlagen
   - Kanalbenennung
+  - Formular
+  - Keine
   - módem
-  # Source citations in catalog modem.yaml: publication name, Dutch product name
+  - Número
+  - Detectar
+  - automaticamente
+  # Source citations in catalog modem.yaml: publication names, FCC ID site, Dutch product name
+  - fccid
+  - Lightwave
   - Telecompaper
   - zwart
   # Source citation in docs/ATTRIBUTION.md: company name
@@ -237,6 +246,7 @@ words:
   - Comcast
   - Datagroup
   - Kabel
+  - Kabelmedien
   - Koodo
   - LIWEST
   - Midco
@@ -430,6 +440,7 @@ words:
   - yamls
 
   # Dev tools / Python packages and builtins
+  - Weblate
   - altinstall
   - antipattern
   - antipatterns
@@ -568,6 +579,7 @@ words:
   - glyphicons
 
   # British / alternate spellings (used in comments and docs)
+  - customisation
   - recognise
   - initialiser
   - analyser
@@ -722,6 +734,11 @@ words:
   - tmpclaude
 
   # Spec/doc vocabulary (incl. British spellings)
+  - dedup
+  - unasserted
+  - prefilter
+  - undercount
+  - unexpressible
   - pageref
   - KEYSIZEBITS
   - Mencrypt

@@ -7,7 +7,8 @@ or upgraded from an older version (not eligible — silent init only).
 
 HA-free so tests can run without mocks. Persistence is handled by
 :mod:`channel_bond_storage`; the coordinator wires both together and
-fires the HA ``persistent_notification.create`` service.
+creates the notification through :mod:`notifications`, whose text is in
+strings.json ``common``.
 
 Tracks bonded channel totals only (downstream + upstream). Changes to
 those totals do not notify; they are published on the DS and US Channel
@@ -87,29 +88,6 @@ def verification_issue_url(identity: ModemIdentity) -> str | None:
         return None
     title = quote(f"[Verification] {identity.manufacturer} {identity.model}")
     return f"{_VERIFICATION_ISSUE_URL}&title={title}"
-
-
-def format_onboarding_message(*, model: str, current: ChannelTotals, verification_url: str | None) -> str:
-    """Body text for the one-time onboarding notification."""
-    message = (
-        f"{model} is online with {current.downstream} downstream and "
-        f"{current.upstream} upstream bonded channels. To add a card for this "
-        f"modem, refresh your browser, open a dashboard, choose Edit → Add card, and "
-        f"pick Cable Modem."
-    )
-    if verification_url is None:
-        return message
-    return f"{message}\n\n{format_verification_request(model='This model', verification_url=verification_url)}"
-
-
-def format_verification_request(*, model: str, verification_url: str) -> str:
-    """Body text asking for the diagnostics that would confirm an unconfirmed model."""
-    return (
-        f"{model} has not been confirmed on real hardware yet. If the readings look "
-        f"right, you can help confirm it: Download diagnostics (Settings > Devices & "
-        f"Services > Cable Modem Monitor > ...) and attach the file to a "
-        f"[Verify Working Modem issue]({verification_url})."
-    )
 
 
 def needs_verification_request(*, current: ChannelTotals, stored: BondState | None, recovery_active: bool) -> bool:

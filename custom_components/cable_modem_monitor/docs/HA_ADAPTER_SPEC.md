@@ -1267,7 +1267,9 @@ editor rejects it.
 
 The action returns `{"yaml": <string>}`. Tools → Actions shows the
 response below the form as `yaml: |-` followed by the card, so the user
-copies the lines after `yaml: |-`.
+copies the lines after `yaml: |-`. The card's text is in the server's
+language
+([TRANSLATION_GUIDE.md § Translating the Card's Layout](../../../docs/TRANSLATION_GUIDE.md#translating-the-cards-layout)).
 
 **Input options (UI form — `services.yaml`):**
 
@@ -1446,6 +1448,11 @@ directions: a DOCSIS 3.1 OFDM carrier that briefly drops and returns moves them
 twice for a single poll of missing data, while an ID-mode channel reassignment,
 the case it was built for, can leave them unchanged. Defaulting identity mode to
 channel number addressed the latter (#197).
+
+Every notification's title and message are `common` strings in
+`strings.json`, created through `notifications.async_notify` in the
+server's language
+([TRANSLATION_GUIDE.md § Translating Persistent Notifications](../../../docs/TRANSLATION_GUIDE.md#translating-persistent-notifications)).
 
 ### Channel bond onboarding
 

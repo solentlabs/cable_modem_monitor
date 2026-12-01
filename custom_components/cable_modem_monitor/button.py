@@ -45,6 +45,7 @@ from .const import (
 )
 from .coordinator import ActiveOperation, CableModemConfigEntry
 from .entity import CableModemEntity
+from .notifications import async_common_text, async_notify
 from .services import async_request_modem_refresh
 
 _LOGGER = logging.getLogger(__name__)
@@ -117,23 +118,6 @@ class _ButtonBase(ButtonEntity, CableModemEntity):
         # CableModemEntity in the MRO defines __init__ today; if one did,
         # super().__init__ would stop reaching this one.
         CableModemEntity.__init__(self, entry)
-
-    async def _notify(
-        self,
-        title: str,
-        message: str,
-        notification_id: str,
-    ) -> None:
-        """Send a persistent notification."""
-        await self.hass.services.async_call(
-            "persistent_notification",
-            "create",
-            {
-                "title": title,
-                "message": message,
-                "notification_id": notification_id,
-            },
-        )
 
 
 # ------------------------------------------------------------------
@@ -210,24 +194,27 @@ class RestartModemButton(_ButtonBase):
 
         if result.success and not result.acknowledged:
             _LOGGER.info("Restart command sent, modem did not answer [%s] in %.1fs", model, result.elapsed_seconds)
-            await self._notify(
-                f"Restart Command Sent, No Response [{model}]",
-                f"{model} restart command sent in {result.elapsed_seconds:.1f} seconds; the modem did not answer.",
-                _NOTIFY_RESTART,
+            await async_notify(
+                self.hass,
+                "restart_no_response",
+                notification_id=_NOTIFY_RESTART,
+                placeholders={"model": model, "seconds": f"{result.elapsed_seconds:.1f}"},
             )
         elif result.success:
             _LOGGER.info("Restart command sent [%s] in %.1fs", model, result.elapsed_seconds)
-            await self._notify(
-                f"Restart Command Sent [{model}]",
-                f"{model} restart command dispatched in {result.elapsed_seconds:.1f} seconds.",
-                _NOTIFY_RESTART,
+            await async_notify(
+                self.hass,
+                "restart_sent",
+                notification_id=_NOTIFY_RESTART,
+                placeholders={"model": model, "seconds": f"{result.elapsed_seconds:.1f}"},
             )
         else:
             _LOGGER.warning("Modem restart failed [%s]: %s", model, result.error)
-            await self._notify(
-                f"Modem Restart Failed [{model}]",
-                f"{model} restart did not dispatch: {result.error}",
-                _NOTIFY_RESTART,
+            await async_notify(
+                self.hass,
+                "restart_failed",
+                notification_id=_NOTIFY_RESTART,
+                placeholders={"model": model, "error": str(result.error)},
             )
 
         # Trigger an immediate refresh so the dashboard reacts to the
@@ -356,21 +343,23 @@ class ResetEntitiesButton(_ButtonBase):
 
         await self.hass.config_entries.async_reload(self._entry.entry_id)
 
-        if updated:
-            probe_msg = (
-                f"\n\nProbe re-detection: ICMP={'yes' if updated.get(CONF_SUPPORTS_ICMP) else 'no'}, "
-                f"HEAD={'yes' if updated.get(CONF_SUPPORTS_HEAD) else 'no'}"
-            )
-        else:
-            probe_msg = "\n\nProbe re-detection skipped; the stored values were kept."
-
         _LOGGER.info("Entity reset complete [%s] — removed %d entities and reloaded", model, len(entities_to_remove))
 
-        await self._notify(
-            "Entity Reset Complete",
-            f"Removed {len(entities_to_remove)} entities and reloaded the integration.{probe_msg}",
-            _NOTIFY_RESET,
-        )
+        count = str(len(entities_to_remove))
+        if updated:
+            yes, no = await async_common_text(self.hass, "probe_yes"), await async_common_text(self.hass, "probe_no")
+            await async_notify(
+                self.hass,
+                "reset_probed",
+                notification_id=_NOTIFY_RESET,
+                placeholders={
+                    "count": count,
+                    "icmp": yes if updated.get(CONF_SUPPORTS_ICMP) else no,
+                    "head": yes if updated.get(CONF_SUPPORTS_HEAD) else no,
+                },
+            )
+        else:
+            await async_notify(self.hass, "reset_skipped", notification_id=_NOTIFY_RESET, placeholders={"count": count})
 
     async def _redetect_probes(self) -> dict[str, bool] | None:
         """Re-detect ICMP and HTTP HEAD support.

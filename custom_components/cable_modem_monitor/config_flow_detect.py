@@ -85,21 +85,33 @@ def markdown_literal(text: str) -> str:
     return _MARKDOWN.sub(r"\\\1", text)
 
 
+_CELL_PIPE = re.compile(r"(\\*)\|")
+
+# A row of the no-match table when nothing answered; the header row is in strings.json.
+NO_ANSWER_ROW = "| - | - | - | - | - | - |"
+
+
+def _cell(text: str) -> str:
+    """Device text as a table cell: a code span whose every ``|`` is escaped, so none can split the cell."""
+    # A table counts the backslashes before a pipe and escapes it only when
+    # the count is odd, so double any already there before adding one.
+    return _CELL_PIPE.sub(lambda m: m.group(1) * 2 + "\\|", code_span(text))
+
+
 def describe_observations(detections: list[Detection]) -> str:
-    """One markdown line per answering address, from ``Detection.observation``; ``-`` when none answered."""
+    """No-match table rows, one per answering address; data only, as the words live in strings.json."""
     if not detections:
-        return "-"
-    lines: list[str] = []
+        return NO_ANSWER_ROW
+    rows: list[str] = []
     for d in detections:
         obs = d.observation
-        parts = [f"{obs.scheme} {obs.status}"]
-        if obs.server:
-            parts.append(f"Server: {code_span(obs.server)}")
-        if obs.title:
-            parts.append(f"Title: {code_span(obs.title)}")
-        if obs.www_authenticate:
-            parts.append(f"WWW-Authenticate: {code_span(obs.www_authenticate)}")
-        if obs.password_field:
-            parts.append("password field")
-        lines.append(f"- {code_span(d.host)}: " + ", ".join(parts))
-    return "\n".join(lines)
+        cells = [
+            _cell(d.host),
+            f"{obs.scheme} {obs.status}",
+            _cell(obs.server) if obs.server else "",
+            _cell(obs.title) if obs.title else "",
+            _cell(obs.www_authenticate) if obs.www_authenticate else "",
+            "✓" if obs.password_field else "",
+        ]
+        rows.append("| " + " | ".join(cells) + " |")
+    return "\n".join(rows)
