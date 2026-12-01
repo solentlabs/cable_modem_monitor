@@ -1345,19 +1345,28 @@ the auto-detected choice.
 
 #### Channel type detection
 
-Examine the data for channel type values and build an explicit map.
-Map only values observed in the HAR. Do not speculatively add values
-for the DOCSIS version or modem family — unrecognized values produce
-a warning at runtime, which surfaces new values for a future config
-update.
+The first row that matches the table's evidence decides its config.
+A map lists only values observed in the HAR, never values guessed for
+the DOCSIS version or modem family: an unrecognized value warns at
+runtime, which surfaces it for a config update.
 
 | Evidence | Config |
 |----------|--------|
-| Modulation column contains "QAM256", "Other" etc. | `channel_type: { field: modulation, map: { "QAM256": "qam", "Other": "ofdm" } }` |
-| Separate tables for QAM and OFDM | `channel_type: { fixed: "qam" }` and `channel_type: { fixed: "ofdm" }` |
-| HNAP channel type field | `channel_type: { index: N, map: { "SC-QAM": "qam", "OFDM": "ofdm" } }` |
-| JSON `channelType` field | `channel_type: { key: "channelType", map: { "sc-qam": "qam", "ofdm": "ofdm" } }` |
-| DOCSIS 3.0 modem (no OFDM) | `channel_type: { fixed: "qam" }` for downstream, `{ fixed: "atdma" }` for upstream |
+| Channel type column, HNAP field or JSON `channelType` key | Map of the observed values: `channel_type: { index: N, map: { "SC-QAM": "qam", "OFDM": "ofdm" } }`, or `key: "channelType"` for JSON |
+| Downstream modulation column, every observed value one Core's derive rule recognizes | `channel_type: { derive: from_modulation }` |
+| Downstream modulation column with a value the rule does not recognize ("Other") | Map of the observed values: `channel_type: { field: modulation, map: { "QAM256": "qam", "Other": "ofdm" } }` |
+| None of the above, including separate tables per channel type | `fixed` by table or direction: `qam` downstream, `atdma` upstream, `ofdm` or `ofdma` for a table of that type |
+
+Derive's rule, in
+[PARSING_SPEC.md § Channel Type Detection](../../cable_modem_monitor_core/docs/PARSING_SPEC.md#channel-type-detection),
+covers every QAM constellation, so a channel that later reports a
+constellation the capture did not show still gets its type. A value it
+does not recognize gets no type and no warning, which is why such a
+column keeps the map. Upstream modulation is not read: OFDMA channels
+report constellations SC-QAM channels also use. An OFDM channel that
+reports its subcarrier constellation (`QAM4096`) as its modulation, in a
+table with no channel type column, is typed `qam` under either derive or
+a map; nothing in the table tells the intake it is OFDM.
 
 #### Unit detection
 

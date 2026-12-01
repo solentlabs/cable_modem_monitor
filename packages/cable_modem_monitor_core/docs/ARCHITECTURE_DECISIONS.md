@@ -2129,14 +2129,17 @@ in real support rather than a permanent approximation.
 
 **Decision:** Auto-detect may narrow the catalog choice to the entries
 a device could be. It sends one credential-free `GET /` to each
-`default_host` address the catalog records and reads that single reply.
+`default_host` address the catalog records and reads that reply.
 It compares the reply with what each entry's own configuration says its
 login surface looks like: the auth strategy reports the paths and cookie
 names its config declares, `parser.yaml` adds its data-page paths, and
 names on the page (manufacturer, model, aliases, brands) and the `Server`
 product add more. These order the candidates. One contradiction removes
 an entry: a password field on the reply removes an entry whose every
-variant is no-auth. The user confirms the result. Contract:
+variant is no-auth. When the reply leaves a tie of entries it does not
+name, one more credential-free `GET` reads the single `system_info` page
+the tie's no-auth entries all declare, and a model named there orders
+that entry first. The user confirms the result. Contract:
 [DETECTION_SPEC.md](DETECTION_SPEC.md).
 
 **Rationale:** Landing pages often name nothing, but the reply still
@@ -2155,7 +2158,12 @@ contradiction is added only while the accuracy report shows it removing
 no real modem. A device that matches nothing sends the user to the
 ordinary manufacturer step with the supported-modem list and the
 support-request path (HAR capture) at hand; there is no fallback.
-Detection does not authenticate. A landing-response marker removes
+Detection does not authenticate. A device gets at most two requests:
+the landing `GET` and one info-page `GET` that follows no redirect and
+only orders candidates. The landing page cannot tell the tie's no-auth
+entries from its login-protected ones, so that request can reach
+login-protected firmware; it is allowed because it carries nothing the
+landing `GET` does not. A landing-response marker removes
 entries at runtime only as
 [INTAKE_PIPELINE.md § Marker accuracy](../../cable_modem_monitor_catalog_tools/docs/INTAKE_PIPELINE.md#marker-accuracy)
 permits.

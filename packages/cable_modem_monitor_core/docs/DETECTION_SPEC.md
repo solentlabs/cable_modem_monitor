@@ -2,9 +2,11 @@
 
 Auto-detect narrows the catalog choice for a user who has not picked a
 modem. It sends one credential-free request to each catalog address,
-reads the single reply (headers, redirect chain and body), compares it
+reads the reply (headers, redirect chain and body), compares it
 with what each catalog entry's own configuration says its login surface
-looks like, and reports the entries the device could be. It never
+looks like, and reports the entries the device could be. When that
+leaves a tie of entries the page does not name, one more credential-free
+request may read a page that names the model (§ Info page). It never
 selects a modem, a variant or an auth strategy; the user confirms the
 result.
 
@@ -63,9 +65,10 @@ class Candidate:
 @dataclass(frozen=True)
 class Detection:
     host: str                      # an address that answered
-    observation: Observation
-    match: PageMatch
+    observation: Observation       # of the landing response
+    match: PageMatch               # landing page and info page combined
     reply: Reply
+    info_path: str | None          # the § Info page path read, or None
     candidates: list[Candidate]    # the entries kept, best first
 
 
@@ -75,7 +78,12 @@ def detect(summaries: list[ModemSummary], *, timeout: float = 3.0) -> list[Detec
 def match_page(text: str, summaries: list[ModemSummary]) -> PageMatch: ...
 
 
-def read_reply(hops: Sequence[tuple[str, Mapping[str, str], bytes]]) -> Reply: ...
+def read_reply(
+    hops: Sequence[tuple[str, Mapping[str, str], bytes]], cookies: Iterable[str] = ()
+) -> Reply: ...
+
+
+def info_path(candidates: list[Candidate], observation: Observation) -> str | None: ...
 
 
 def narrow(
@@ -98,12 +106,15 @@ the text of § Matching: the `Server` header, the `WWW-Authenticate`
 realm, then the body decoded as UTF-8 with replacement and cut at the
 § Sweep body limit, one per line.
 `read_reply()` takes each response of a redirect chain as `(url,
-headers, body)`.
+headers, body)`, and the names of the cookies the chain set.
+`info_path()` is the pure step of § Info page.
 
 `ModemSummary.landing_signals` and `ModemSummary.server_headers` are
 filled by `list_modems()` from the entry's configuration, see
 § Signals. `ModemSummary.auth_strategies` lists the `auth.strategy` of
-every variant of the entry.
+every variant of the entry. `ModemSummary.info_paths` lists the paths of
+the `system_info` resources the entry's `parser.yaml` files read over
+HTTP.
 
 ## Sweep
 
@@ -210,6 +221,37 @@ A name never removes an entry: a page can name another maker, so a
 missing name removes nothing. Missing signals remove nothing either: a
 login driven by script may reference nothing its config declares.
 
+## Info page
+
+Several entries can share a landing page that names none of them, while
+the page their `system_info` reads names the model. `info_path()`
+returns the one path worth reading, or `None`. It returns a path only
+when all of these hold:
+
+- Tier 1 holds more than one candidate, and the page names none of
+  them.
+- The landing response has no password field.
+- Among the tier 1 candidates whose every variant has
+  `auth.strategy: none`, exactly one path is in every such candidate's
+  `info_paths` and not among its found signals.
+
+`detect()` then sends one credential-free `GET` of that path to the
+scheme and host of the final landing response: a fresh session, no
+cookies, no redirects followed. A `200` response's text, built as in
+§ API by `describe_response()`, goes through `match_page()`; its models
+and buckets join the landing match, and `narrow()` runs again on the
+combined match. Any other outcome leaves the landing result as it was.
+The info page only orders candidates: its observation is not read, and
+the contradiction rule reads the landing response alone.
+
+The landing page cannot tell a no-auth entry in the tie from a
+login-protected one, so the request can reach login-protected firmware.
+It carries no credentials and follows no redirect, so it exposes the
+device to nothing the landing `GET` does not. The SBG7400AC2 capture
+shows such firmware answering a credential-free request for a data page
+with a page pointing at its login, which names no model and leaves the
+result unchanged.
+
 ## Observation
 
 The `Observation` is evidence for the user, the log and the accuracy
@@ -222,10 +264,11 @@ permits.
 
 ## Bounds
 
-- Detection never authenticates and never retries. The request is a
+- Detection never authenticates and never retries. Every request is a
   credential-free `GET`, so a probe cannot lock out a modem or collide
   with a session on single-session firmware. No strategy is inferred.
-- One request per distinct address, plus its redirects. Nothing is
-  fetched for any entry or path.
+- At most two requests per distinct address: `GET /` with its
+  redirects, and the one § Info page `GET`. Nothing else is fetched for
+  any entry or path.
 - Nothing is persisted at runtime. Names, signals and servers come from
   `summaries` at call time.
