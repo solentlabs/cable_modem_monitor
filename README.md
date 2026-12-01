@@ -7,7 +7,10 @@
 
 Monitor your cable modem's signal quality, power levels, and error rates from Home Assistant. Spot line issues before they cause outages, and build automations that alert you when something looks off.
 
-## What you get
+> **⭐ If you find this integration useful, please [star it on GitHub](https://github.com/solentlabs/cable_modem_monitor)!**
+> It helps others find the project.
+
+## Features
 
 - **Per-channel signal quality.** Power (dBmV), SNR, and frequency for every downstream and upstream channel.
 - **Error tracking.** Corrected and uncorrected error counts, plus per-minute error rates.
@@ -20,7 +23,7 @@ Monitor your cable modem's signal quality, power levels, and error rates from Ho
 
 ![Cable Modem Health Dashboard](https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/dashboard-screenshot-dark.png)
 
-[More screenshots on GitHub](https://github.com/solentlabs/cable_modem_monitor#see-it-in-action)
+[More screenshots on GitHub](https://github.com/solentlabs/cable_modem_monitor#screenshots)
 
 ## Supported modems
 
