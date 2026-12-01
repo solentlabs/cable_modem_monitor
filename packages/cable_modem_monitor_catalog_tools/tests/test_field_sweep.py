@@ -302,6 +302,12 @@ class TestSweepEntry:
         (gap,) = sweep_entry({}, None, [_entry(body)])
         assert gap.to_dict() == {"section": "channel", "field": "snr", "capture_keys": ["rxMer"]}
 
+    def test_byte_counter_is_never_reported(self) -> None:
+        """A field the catalog never maps is not a gap."""
+        body = json.dumps({"channels": [{"channelId": 1, "octets": 240}]})
+        config = {"downstream": {"fields": [{"key": "channelId", "field": "channel_id", "type": "integer"}]}}
+        assert sweep_entry(config, None, [_entry(body)]) == []
+
     def test_unregistered_keys_are_never_reported(self) -> None:
         """A key with no canonical home is out of scope, not a finding."""
         body = json.dumps({"info": {"serialNumber": "X", "macAddress": "Y"}})

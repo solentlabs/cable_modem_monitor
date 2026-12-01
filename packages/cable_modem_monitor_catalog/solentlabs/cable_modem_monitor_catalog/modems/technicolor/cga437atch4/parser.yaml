@@ -25,9 +25,6 @@ downstream:
         - key: Modulation
           field: modulation
           type: modulation
-        - key: Octets
-          field: bytes
-          type: integer
         - key: LockStatus
           field: lock_status
           type: lock_status

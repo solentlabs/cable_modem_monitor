@@ -24,6 +24,7 @@ from .channel_detection import (
 )
 from .channel_keys import key_candidates, learned_field
 from .field_resolution import (
+    UNMAPPED_FIELDS,
     detect_field_type,
     match_header_to_field,
     match_json_key_to_field,
@@ -124,7 +125,7 @@ def _extract_table_mappings(
 
     for idx, header in enumerate(table.headers):
         field_name, tier, header_unit = match_header_to_field(header)
-        if not field_name:
+        if not field_name or field_name in UNMAPPED_FIELDS:
             continue
 
         # Detect type and unit from data values; header unit takes priority
@@ -194,7 +195,7 @@ def _extract_transposed_mappings(
 
         label = row[0]
         field_name, tier, header_unit = match_header_to_field(label)
-        if not field_name:
+        if not field_name or field_name in UNMAPPED_FIELDS:
             continue
 
         # Sample values from the data columns
@@ -351,7 +352,7 @@ def _extract_js_mappings_from_fleet(
             offset=f["offset"],
         )
         for f in field_defs
-        if isinstance(f, dict) and "field" in f and "offset" in f
+        if isinstance(f, dict) and "field" in f and "offset" in f and f["field"] not in UNMAPPED_FIELDS
     ]
     if not mappings:
         return None
@@ -486,6 +487,8 @@ def _json_array_section(
                 field_name, tier = learned, 1
             elif candidates := key_candidates(key, channel_array, resource, fleet):
                 contested_keys.append((key, candidates))
+        if field_name in UNMAPPED_FIELDS:
+            continue
 
         field_type, unit = detect_field_type(field_name, [str(value)] if value is not None else [])
         # JSON keys emit no unit, except symbol_rate (see transposed).

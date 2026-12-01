@@ -394,22 +394,31 @@ seen it" is a conclusion, not a gap to paper over.
 them with no `state_class`. No catalog modem maps them, and Core has no
 upstream byte field until a modem reports one.
 
-**Rationale:** What the fleet reports does not answer "how much
-traffic". Byte counts are cumulative since boot, not rates. They appear
-on downstream channels only, and no captured modem reports an upstream
-count. The CM3500B, G54 and CGA4236 omit the counter on OFDM channels,
-so a total would undercount, and the CODA56 reports its QAM count as an
-expression. The TC4400's LAN counters are labelled Received and
-Transmitted, and no capture or source says which way each points
-relative to the cable side. A cumulative figure with a partial scope, a
-single direction or an unconfirmed direction invites readings the data
-does not support.
+**Rationale:** What the fleet reports does not answer "how much did I
+download". Each count is cumulative since boot on one downstream
+channel, and no captured modem reports an upstream count.
+
+- **Coverage varies.** The CM3500B and G54 omit the counter on OFDM
+  channels, and the CODA56 reports its QAM count as an expression. The
+  CM820B, TM1602A, SBG7400AC2 and TG1682G report it on every channel,
+  and the CGA4236 and CGA437ATCH4 do in `ErrTbl`.
+- **A sum dips.** A channel that loses lock leaves the total
+  ([PARSING_SPEC.md § Aggregate Fields](PARSING_SPEC.md#aggregate-fields-declared-in-parseryaml)),
+  so the total drops and recovers with no change in traffic.
+- **Scope is unknown.** Downstream is a shared medium. No capture or
+  source says whether a channel's count is this modem's traffic or all
+  traffic on the channel.
+- **Wrap is unknown.** Counts in the CM820B fixture exceed 2^32, but its
+  HAR is synthetic; no capture shows whether a counter wraps.
+- **LAN direction is unknown.** The TC4400 labels its LAN counters
+  Received and Transmitted, and no capture or source says which way
+  each points relative to the cable side.
 
 **Constrains:**
 
-- A catalog modem maps a byte counter only when its capture reports
-  both directions in full, each with an established direction. The
-  upstream field and total are added with the first such modem.
+- No catalog modem maps a byte counter, and intake leaves a `bytes`
+  column unmapped
+  ([ONBOARDING_SPEC.md § Three-tier field mapping](../../cable_modem_monitor_catalog_tools/docs/ONBOARDING_SPEC.md#three-tier-field-mapping)).
 - Per-channel byte counts are not parsed into channel attributes: a
   value that changes every poll writes a recorder row per channel
   per poll (#178). `bytes` is never an attribute.

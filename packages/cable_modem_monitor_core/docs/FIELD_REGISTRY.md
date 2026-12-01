@@ -192,11 +192,9 @@ in bytes (a modem that reports another unit declares `scale` in
 parser.yaml). Core sums it into `total_downstream_bytes`
 ([PARSING_SPEC.md § Aggregate](PARSING_SPEC.md#aggregate-derived-system_info-fields))
 and keeps the per-channel values in its output; consumers must not
-publish them per channel (see § HA Entity Mapping). A modem is mapped
-only when every downstream channel it has reports `bytes`: a modem
-that omits it on OFDM channels, or reports an expression it cannot
-parse faithfully, is left unmapped rather than given a total that
-undercounts.
+publish them per channel (see § HA Entity Mapping). No catalog modem
+maps `bytes`
+([ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped](ARCHITECTURE_DECISIONS.md#byte-counters-are-expressible-not-mapped)).
 
 The provisioned fields come from one of two sources: a service flow list
 reduced with `child_aggregates` ([SYSTEM_INFO_SPEC](SYSTEM_INFO_SPEC.md#service-flow-units)),

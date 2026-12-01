@@ -629,7 +629,10 @@ vocabulary is the shipped alias maps (`field_registry.json`,
 addresses, boot filenames, event logs and MTA lines have no registry
 field — they are new-schema questions gated by
 [ARCHITECTURE_DECISIONS.md § Core Schema Model](../../cable_modem_monitor_core/docs/ARCHITECTURE_DECISIONS.md),
-and several are PII-adjacent. Keys are printed, never values, for the
+and several are PII-adjacent. Byte counters resolve in the alias maps
+but are never mapped
+([ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped](../../cable_modem_monitor_core/docs/ARCHITECTURE_DECISIONS.md#byte-counters-are-expressible-not-mapped)),
+so they are not reported. Keys are printed, never values, for the
 same reason as unread resources.
 
 **Known blind spots**, all consequences of reading names off the wire:

@@ -511,8 +511,7 @@ returns every match, each is converted with the field's `type`, and the
 field carries their total. A match that does not convert is skipped; no
 match, or none that converts, omits the field. The selector must pick
 data cells only (for example `td:nth-child(2):not(.hd)` to leave the
-header cells out). The TC4400's LAN statistics table, one row per
-interface, uses it to total each counter:
+header cells out). For a LAN statistics table, one row per interface:
 
 ```yaml
 - css: "tr > td:nth-child(2):not(.hd)"

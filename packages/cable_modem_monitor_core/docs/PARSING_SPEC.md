@@ -1285,12 +1285,10 @@ field is omitted from `system_info`. It is not set to zero.
 
 **Byte totals.** `total_downstream_bytes` sums `bytes` over every
 downstream channel, any type, because a byte is one unit on SC-QAM and
-OFDM alike (unlike FEC codewords, below). The total is declared only for
-a modem whose every downstream channel reports `bytes`. A modem that
-omits it on its OFDM channels (G54, CGA4236) or reports an expression
-(CODA56) declares no total. The sum is taken over locked channels'
-reported values; a channel that drops lock leaves the sum, so the total
-can fall without a reboot.
+OFDM alike (unlike FEC codewords, below). No catalog modem maps `bytes`
+([ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped](ARCHITECTURE_DECISIONS.md#byte-counters-are-expressible-not-mapped)).
+The sum is taken over locked channels' reported values; a channel that
+drops lock leaves the sum, so the total can fall without a reboot.
 
 **DOCSIS version scoping.** DOCSIS 3.0 modems use `channels: downstream`
 (all channels are SC-QAM). DOCSIS 3.1 modems use `channels: downstream.qam`

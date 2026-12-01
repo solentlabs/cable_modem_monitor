@@ -55,7 +55,7 @@ from ..validation.har_utils import content_type_of, decode_body, is_static_resou
 from .format.http import analyze_page
 from .format.table_analysis import is_channel_table
 from .format.types import PageAnalysis
-from .mapping.field_resolution import HEADER_FIELD_MAP, JSON_KEY_MAP
+from .mapping.field_resolution import HEADER_FIELD_MAP, JSON_KEY_MAP, UNMAPPED_FIELDS
 from .mapping.service_flows import detect_service_flow_aggregates
 from .mapping.system_info import _ID_FIELD_MAP, _JSON_SYSINFO_MAP, _LABEL_FIELD_MAP
 
@@ -106,7 +106,7 @@ def sweep_entry(
     gaps = [
         FieldGap("channel", field, tuple(sorted(keys)))
         for field, keys in sorted(channel_seen.items())
-        if field not in channel_extracted
+        if field not in channel_extracted and field not in UNMAPPED_FIELDS
     ]
     gaps += [
         FieldGap("system_info", field, tuple(sorted(keys)))

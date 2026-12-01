@@ -1129,6 +1129,12 @@ The analysis tool must map ALL detected fields, not just canonical ones:
 **Do not skip unrecognized fields.** The graduation path (Tier 3 to
 Tier 2) only works if fields are captured in the first place.
 
+**Byte counters are recognized, not mapped.** `field_registry.json`
+resolves the modems' "Octets" columns and keys to `bytes`, and intake
+leaves that column out of the section, so it is neither mapped nor
+emitted as a Tier 3 `octets` field
+([ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped](../../cable_modem_monitor_core/docs/ARCHITECTURE_DECISIONS.md#byte-counters-are-expressible-not-mapped)).
+
 Table, JavaScript and JSON channel mappings in the analysis output carry
 their `tier` (HNAP mappings are positional and carry none), and each
 Tier 3 field raises one warning naming its source text, its generated

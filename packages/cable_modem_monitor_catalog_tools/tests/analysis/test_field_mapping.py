@@ -7,6 +7,7 @@ filter detection, and three-tier field name resolution.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from solentlabs.cable_modem_monitor_catalog_tools.analysis.format.types import (
@@ -301,6 +302,43 @@ def test_json_field_extraction(fixture_path: Path) -> None:
     if mod is not None:
         assert mod.type == "modulation", f"expected type='modulation', got {mod.type!r}"
         assert mod.map == {}, f"modulation map should be empty; got {mod.map!r}"
+
+
+# =====================================================================
+# Byte counters are recognized, not mapped - table-driven
+# =====================================================================
+
+
+def _table(headers: list[str], rows: list[list[str]]) -> DetectedTable:
+    """A bare DetectedTable for inline cases."""
+    return DetectedTable(
+        table_id="", css_class="", headers=headers, rows=rows, preceding_text="", title_row_text="", table_index=0
+    )
+
+
+# fmt: off
+BYTE_COUNTER_CASES = [
+    # (fmt,                kwargs,                                                                        desc)
+    ("table",            {"table": _table(["Frequency", "Power", "Octets"], [["507", "3.2", "240"]])}, "table column"),
+    ("table_transposed", {"table": _table(["", "Ch 1"], [["Frequency", "507"], ["Octets", "240"]])}, "transposed row"),
+    ("json",             {"json_data": {"ds": [{"frequency": "507", "power": "3.2", "octets": "240"}]}}, "json key"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(
+    ("fmt", "kwargs", "desc"),
+    BYTE_COUNTER_CASES,
+    ids=[c[2] for c in BYTE_COUNTER_CASES],
+)
+def test_byte_counter_not_mapped(fmt: str, kwargs: dict[str, Any], desc: str) -> None:
+    """A byte counter is left out of the section, neither as bytes nor as a Tier 3 field."""
+    section = extract_section_mappings(fmt=fmt, resource="/status", direction="downstream", warnings=[], **kwargs)
+
+    assert section is not None
+    fields = {m.field for m in section.mappings}
+    assert "frequency" in fields
+    assert fields.isdisjoint({"bytes", "octets"})
 
 
 # =====================================================================
