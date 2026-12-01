@@ -1119,7 +1119,9 @@ The coordinator applies the derivation post-extraction (it knows
 direction from the section name). Combine with ``type: modulation`` on
 the modulation field so canonicalization runs before derivation.
 
-Use ``map:`` (below) instead when the modem publishes a sentinel
+A value the rule does not recognize leaves the channel with no
+`channel_type` and logs no warning. Use ``map:`` (below) instead when
+the modem publishes a sentinel
 value the universal rule doesn't recognize, or when the channel_type
 column is a separate field with non-canonical labels.
 

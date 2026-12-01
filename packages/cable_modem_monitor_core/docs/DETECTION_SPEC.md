@@ -97,17 +97,16 @@ def describe_response(
 ```
 
 `detect()` returns one `Detection` per address that answered. An empty
-list means nothing answered. `match_page()`, `read_reply()` and
-`narrow()` are the pure steps: `detect()` calls them on each probed
-host, and the accuracy report calls them on captured replies, so
+list means nothing answered. `match_page()`, `read_reply()`, `narrow()`
+and `info_path()` are the pure steps: `detect()` calls them on each
+probed host, and the accuracy report calls them on captured replies, so
 runtime and report cannot drift. `describe_response()` turns a landing
-response into its `Observation` and the text `match_page()` reads, with
+or info page response into its `Observation` and the text `match_page()` reads, with
 the text of § Matching: the `Server` header, the `WWW-Authenticate`
 realm, then the body decoded as UTF-8 with replacement and cut at the
 § Sweep body limit, one per line.
 `read_reply()` takes each response of a redirect chain as `(url,
 headers, body)`, and the names of the cookies the chain set.
-`info_path()` is the pure step of § Info page.
 
 `ModemSummary.landing_signals` and `ModemSummary.server_headers` are
 filled by `list_modems()` from the entry's configuration, see
@@ -133,7 +132,8 @@ Per host, one credential-free `GET /`:
 - The body is read up to 256 KiB.
 
 A host that refuses, times out or errors is not an answering host. That
-request, and its redirects, is all a probe sends.
+request, and its redirects, is all the landing probe sends; § Info page
+may add one more `GET`.
 
 ## Matching
 
@@ -231,9 +231,9 @@ when all of these hold:
 - Tier 1 holds more than one candidate, and the page names none of
   them.
 - The landing response has no password field.
-- Among the tier 1 candidates whose every variant has
-  `auth.strategy: none`, exactly one path is in every such candidate's
-  `info_paths` and not among its found signals.
+- At least one tier 1 candidate has `auth.strategy: none` in every
+  variant, and exactly one path is in the `info_paths` of every such
+  candidate and in none of their `Candidate.signals`.
 
 `detect()` then sends one credential-free `GET` of that path to the
 scheme and host of the final landing response: a fresh session, no
@@ -267,8 +267,7 @@ permits.
 - Detection never authenticates and never retries. Every request is a
   credential-free `GET`, so a probe cannot lock out a modem or collide
   with a session on single-session firmware. No strategy is inferred.
-- At most two requests per distinct address: `GET /` with its
-  redirects, and the one § Info page `GET`. Nothing else is fetched for
-  any entry or path.
+- Per distinct address, the landing probe of § Sweep and at most one
+  § Info page `GET`. Nothing else is fetched for any entry or path.
 - Nothing is persisted at runtime. Names, signals and servers come from
   `summaries` at call time.

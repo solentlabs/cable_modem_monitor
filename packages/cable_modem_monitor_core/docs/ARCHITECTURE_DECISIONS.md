@@ -2158,12 +2158,10 @@ contradiction is added only while the accuracy report shows it removing
 no real modem. A device that matches nothing sends the user to the
 ordinary manufacturer step with the supported-modem list and the
 support-request path (HAR capture) at hand; there is no fallback.
-Detection does not authenticate. A device gets at most two requests:
-the landing `GET` and one info-page `GET` that follows no redirect and
-only orders candidates. The landing page cannot tell the tie's no-auth
-entries from its login-protected ones, so that request can reach
-login-protected firmware; it is allowed because it carries nothing the
-landing `GET` does not. A landing-response marker removes
+Detection does not authenticate. Beyond the landing probe, a device gets
+at most the one info-page `GET`, which only orders candidates
+([DETECTION_SPEC.md § Bounds](DETECTION_SPEC.md#bounds)). A
+landing-response marker removes
 entries at runtime only as
 [INTAKE_PIPELINE.md § Marker accuracy](../../cable_modem_monitor_catalog_tools/docs/INTAKE_PIPELINE.md#marker-accuracy)
 permits.

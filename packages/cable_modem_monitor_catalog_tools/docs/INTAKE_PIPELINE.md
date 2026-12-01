@@ -514,8 +514,8 @@ response.
 
 When `detection.info_path()` returns a path
 ([DETECTION_SPEC.md § Info page](../../cable_modem_monitor_core/docs/DETECTION_SPEC.md#info-page)),
-the info page is the HAR's recorded `GET` of that path on the landing
-host sent without a `Cookie` header, since a request made after login
+the info page is the HAR's recorded `GET` of that path on the scheme and
+host of the final landing response, sent without a `Cookie` header, since a request made after login
 does not show what a credential-free one returns. A HAR with no such
 request is graded on the landing reply alone. The report prints how many
 HARs called for an info page, how many recorded it credential-free, and
