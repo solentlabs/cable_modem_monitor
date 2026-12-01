@@ -2,7 +2,7 @@
 
 > Auto-generated. Run `scripts/generate_catalog_index.py` to refresh.
 
-**53 configurations supported** — 39 confirmed on real hardware, 14 awaiting verification.
+**54 configurations supported** — 39 confirmed on real hardware, 15 awaiting verification.
 
 ---
 
@@ -54,6 +54,7 @@ and share a diagnostics snapshot.
 
 | Modem | Transport | ISPs | Capture | Restart |
 |-------|-----------|------|---------|---------|
+| TG1682G | HTML | Comcast, Cox, Xfinity | — | n/a |
 | G54 | HTML | Cox, Spectrum, Xfinity | generated | n/a |
 | CM2000 | HTML | Comcast, Cox, Spectrum, Xfinity | reconstructed | captured |
 | CM2500 | HTML | Comcast, Cox, Spectrum | reconstructed | captured |

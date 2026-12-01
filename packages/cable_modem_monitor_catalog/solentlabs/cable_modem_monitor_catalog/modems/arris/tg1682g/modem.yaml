@@ -1,0 +1,51 @@
+manufacturer: ARRIS
+model: TG1682G
+brands:
+  - "Touchstone"
+transport: http
+default_host: "192.168.100.1"
+
+auth:
+  strategy: none
+
+hardware:
+  docsis_version: "3.0"
+  chipset: Intel Puma 6
+  release_date: "2015"
+
+detection:
+  http_headers:
+    - "lighttpd"
+
+status: awaiting_verification
+
+sources:
+  release_date: "[ARRIS press release](https://prnewswire.com/news-releases/arris-announces-newest-broadband-deployment-with-comcast-300141891.html) on launching the TG1682 with Comcast as part of its XB3 service; [Lightwave, 2015-09-14](https://lightwaveonline.com/broadband/article/55025180/comcast-deploys-arris-docsis-gateway) reports the Comcast deployment. FCC grant UIDTG1682 dates to 2014-05-19 ([fccid.io](https://fccid.io/UIDTG1682))."
+  brands: "HAR capture (#241): vers_cgi reports 'ARRIS DOCSIS 3.0 / PacketCable 2.0 Touchstone Residential Gateway' and the page title is 'Touchstone'"
+  auth_config: "HAR capture (#241) — no login required"
+  chipset: "[TechInfoDepot](https://techinfodepot.shoutwiki.com/wiki/Arris_TG1682G) lists Intel Puma; its [Intel Puma page](https://techinfodepot.shoutwiki.com/wiki/Intel/Intel_Puma) places the TG1682G in the Puma 6/6MG group"
+  isps: "[Cox TG1682 support page](https://www.cox.com/residential/support/arris-tg1682.html); [ARRIS press release](https://prnewswire.com/news-releases/arris-announces-newest-broadband-deployment-with-comcast-300141891.html) on the Comcast XB3 launch. #241 reports the unit as Cox 'Panoramic' branded."
+
+attribution:
+  contributors:
+    - github: https://github.com/lstewart15
+      contribution: "HAR capture (Issue #241)"
+
+isps:
+  - Comcast
+  - Cox
+  - Xfinity
+
+notes: |
+  DOCSIS 3.0 / PacketCable 2.0 residential gateway (eMTA + WiFi).
+  No authentication required on the cable-side address 192.168.100.1.
+  Same CGI structure as the TM1602A: /cgi-bin/status_cgi (channels,
+  uptime, CM status) and /cgi-bin/vers_cgi (firmware/hardware version).
+  Version info parsed from the "System:" blob via parser.yaml
+  label/pattern rules.
+  Downstream bytes are not parsed: the DS table has an Octets column, one count per channel.
+  See ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped.
+
+references:
+  issues:
+    - "[#241 — [Modem Request] Arris TG1682G](https://github.com/solentlabs/cable_modem_monitor/issues/241)"
