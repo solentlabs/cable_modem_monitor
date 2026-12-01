@@ -23,10 +23,15 @@ from custom_components.cable_modem_monitor.card.commands import (
     ws_card_config,
 )
 from custom_components.cable_modem_monitor.const import VERSION
+from custom_components.cable_modem_monitor.dev_tools import async_card_text
 from custom_components.cable_modem_monitor.services import SERVICE_GENERATE_DASHBOARD_CARD_SCHEMA
 
 _BUILD = "custom_components.cable_modem_monitor.card.commands.build_card_config"
 _WATCH = "custom_components.cable_modem_monitor.card.commands.card_watch_entities"
+_TEXT_LOADER = "custom_components.cable_modem_monitor.card.commands.async_card_text"
+_TEXT = {"title_status": "Kabelmodem-Status"}
+# The handler beneath async_response, which only schedules it as a task.
+_handle = ws_card_config.__wrapped__  # type: ignore[attr-defined]  # rationale: functools.wraps in async_response sets it
 _FRONTEND = Path(__file__).parents[2] / "custom_components" / "cable_modem_monitor" / "card" / "frontend"
 _CARD = {"type": "vertical-stack", "cards": []}
 
@@ -47,7 +52,7 @@ OPTIONS_CASES: list[tuple[dict[str, Any] | None, dict[str, Any], str]] = [
 
 
 @pytest.mark.parametrize("options,expected,desc", OPTIONS_CASES, ids=[c[2] for c in OPTIONS_CASES])
-def test_card_config_passes_validated_options(
+async def test_card_config_passes_validated_options(
     options: dict[str, Any] | None, expected: dict[str, Any], desc: str
 ) -> None:
     """The message schema applies the generator's defaults before the builder runs."""
@@ -56,21 +61,69 @@ def test_card_config_passes_validated_options(
         msg["options"] = options
     validated = ws_card_config._ws_schema(msg)  # type: ignore[attr-defined]  # rationale: the decorator stores the schema here; HA validates with it before dispatch
     connection = MagicMock()
-    with patch(_BUILD, return_value=_CARD) as build, patch(_WATCH, return_value=["sensor.ds", "sensor.us"]):
-        ws_card_config(MagicMock(), connection, validated)
+    with (
+        patch(_BUILD, return_value=_CARD) as build,
+        patch(_WATCH, return_value=["sensor.ds", "sensor.us"]),
+        patch(_TEXT_LOADER, AsyncMock(return_value=_TEXT)),
+    ):
+        await _handle(MagicMock(), connection, validated)
     passed = build.call_args.args[1]
+    assert build.call_args.args[2] == _TEXT
     assert {key: passed[key] for key in expected} == expected, desc
     connection.send_result.assert_called_once_with(7, {"card": _CARD, "watch": ["sensor.ds", "sensor.us"]})
     connection.send_error.assert_not_called()
 
 
-def test_card_config_unavailable_modem_sends_error() -> None:
+async def test_card_config_unavailable_modem_sends_error() -> None:
     """A modem that cannot be resolved reaches the card as an error with the reason."""
     connection = MagicMock()
-    with patch(_BUILD, side_effect=ServiceValidationError("No cable modem configured")):
-        ws_card_config(MagicMock(), connection, {"id": 3, "options": {}})
+    with (
+        patch(_BUILD, side_effect=ServiceValidationError("No cable modem configured")),
+        patch(_TEXT_LOADER, AsyncMock(return_value=_TEXT)),
+    ):
+        await _handle(MagicMock(), connection, {"id": 3, "options": {}})
     connection.send_error.assert_called_once_with(3, ERR_CARD_UNAVAILABLE, "No cable modem configured")
     connection.send_result.assert_not_called()
+
+
+# ┌──────────────────┬──────────────────────┬────────────────────────────────┐
+# │ message language │ language loaded      │ description                    │
+# ├──────────────────┼──────────────────────┼────────────────────────────────┤
+# │ "de"             │ "de"                 │ the viewer's language          │
+# │ "zh-Hans"        │ "zh-Hans"            │ a tag with a subtag            │
+# │ omitted          │ the server's ("fr")  │ an older card sends none       │
+# └──────────────────┴──────────────────────┴────────────────────────────────┘
+# fmt: off
+LANGUAGE_CASES: list[tuple[str | None, str, str]] = [
+    ("de",      "de",      "viewer_language"),
+    ("zh-Hans", "zh-Hans", "subtagged_language"),
+    (None,      "fr",      "server_language_fallback"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize("language,loaded,desc", LANGUAGE_CASES, ids=[c[2] for c in LANGUAGE_CASES])
+async def test_card_config_builds_in_the_requested_language(language: str | None, loaded: str, desc: str) -> None:
+    """The layout's text is loaded in the message's language, else the server's."""
+    msg: dict[str, Any] = {"id": 5, "type": CARD_CONFIG_COMMAND}
+    if language is not None:
+        msg["language"] = language
+    validated = ws_card_config._ws_schema(msg)  # type: ignore[attr-defined]  # rationale: schema stored by the decorator
+    hass = MagicMock()
+    hass.config.language = "fr"
+    loader = AsyncMock(return_value=_TEXT)
+    with patch(_BUILD, return_value=_CARD), patch(_WATCH, return_value=[]), patch(_TEXT_LOADER, loader):
+        await _handle(hass, MagicMock(), validated)
+    loader.assert_awaited_once_with(hass, loaded)
+
+
+@pytest.mark.parametrize("language", ["../../secrets", "xx-a1", ""], ids=["traversal", "unknown_tag", "empty"])
+def test_card_config_rejects_a_language_home_assistant_does_not_know(language: str) -> None:
+    """The language names a translation file, so only one of Home Assistant's languages is accepted."""
+    with pytest.raises(vol.Invalid):
+        ws_card_config._ws_schema(  # type: ignore[attr-defined]  # rationale: schema stored by the decorator
+            {"id": 1, "type": CARD_CONFIG_COMMAND, "language": language}
+        )
 
 
 def test_card_config_rejects_invalid_options() -> None:
@@ -170,3 +223,21 @@ def test_editor_label_fallbacks_match_the_translated_labels() -> None:
     strings = json.loads((_FRONTEND.parents[1] / "strings.json").read_text(encoding="utf-8"))
     assert fallbacks == strings["selector"]["card_field"]["options"]
     assert 'LABEL_KEY = "component.cable_modem_monitor.selector.card_field.options."' in source
+
+
+def test_load_failure_fallback_matches_the_translated_message() -> None:
+    """The card's English load-failure message is strings.json common.card_load_failed, under the key it asks for."""
+    source = (_FRONTEND / CARD_MODULE).read_text()
+    strings = json.loads((_FRONTEND.parents[1] / "strings.json").read_text(encoding="utf-8"))
+    assert f'const LOAD_FAILED = "{strings["common"]["card_load_failed"]}";' in source
+    assert 'LOAD_FAILED_KEY = "component.cable_modem_monitor.common.card_load_failed"' in source
+
+
+async def test_card_text_loads_through_home_assistant(hass: Any, enable_custom_integrations: Any) -> None:
+    """Home Assistant's own loader returns the English card text, and German for a German viewer."""
+    common = json.loads((_FRONTEND.parents[1] / "strings.json").read_text(encoding="utf-8"))["common"]
+    english = await async_card_text(hass, "en")
+    german = await async_card_text(hass, "de")
+    assert english == {key.removeprefix("card_"): value for key, value in common.items() if key.startswith("card_")}
+    assert german.keys() == english.keys()
+    assert german["restart_confirmation"] != english["restart_confirmation"]

@@ -30,6 +30,12 @@ _SOURCES = sorted(_COMPONENT_DIR.rglob("*.py"))
 # Functions that choose a form's step and placeholders at runtime, with the steps they show.
 _RUNTIME = {"_show_options_form": ("options", ("init", "custom_config"))}
 
+# dev_tools.py fills the card's common.card_* strings with str.format: a
+# legend label with its channel, a channel graph title with its channel
+# type. Any other card string takes none. test_services.py renders both.
+_CARD_LABEL_FILLS = {"card_channel": {"channel"}}
+_CARD_CHANNEL_TITLES = ("card_title_ds_", "card_title_us_")
+
 
 def _placeholders(text: str) -> set[str]:
     """Placeholder names as Home Assistant parses them."""
@@ -121,6 +127,7 @@ def _problems(sources: dict[str, str], strings: dict[str, Any], runtime: dict[st
                 problems.append(f"{where}: passes placeholders for a step or key the test cannot resolve")
             for path in paths:
                 problems.extend(_check_call(where, path, passed, strings, filled))
+    problems.extend(_check_card_text(strings, filled))
     for path in _placeholder_strings(strings):
         if not any(path == f or path.startswith(f + ".") for f in filled):
             problems.append(f"{path}: has placeholders but no call fills them")
@@ -151,6 +158,19 @@ def _check_common(
     if given != used:
         return [f"{where}: common.{key} uses {sorted(used)}, code passes {sorted(given)}"]
     return []
+
+
+def _check_card_text(strings: dict[str, Any], filled: set[str]) -> list[str]:
+    """Compare each card string's placeholders with the ones dev_tools.py fills it with."""
+    problems: list[str] = []
+    for key, text in strings.get("common", {}).items():
+        if not key.startswith("card_"):
+            continue
+        allowed = _CARD_LABEL_FILLS.get(key, {"type"} if key.startswith(_CARD_CHANNEL_TITLES) else set())
+        if used := _placeholders(text) - allowed:
+            problems.append(f"common.{key}: uses {sorted(used)}, the card fills only {sorted(allowed)}")
+        filled.add(f"common.{key}")
+    return problems
 
 
 def _check_call(where: str, path: str, passed: ast.expr | None, strings: dict[str, Any], filled: set[str]) -> list[str]:
@@ -258,6 +278,32 @@ def test_unfilled_fix_flow_step_is_reported() -> None:
     call = 'ir.async_create_issue(h, D, "i", translation_key="stale")'
     problems = _problems({"config_flow.py": _FLOW.format(call=call)}, strings, {})
     assert any("issues.stale.fix_flow.step.confirm.description: has placeholders" in p for p in problems), problems
+
+
+# ┌──────────────────────┬────────────────────────┬───────────────────────────────┐
+# │ card string          │ text                   │ description                   │
+# ├──────────────────────┼────────────────────────┼───────────────────────────────┤
+# │ card_row_status      │ "Status {model}"       │ a row takes no placeholder    │
+# │ card_channel         │ "Ch {number}"          │ the label is filled by channel│
+# │ card_title_ds_power  │ "DS {kind} Power"      │ a title is filled by type     │
+# │ card_title_latency   │ "Latency {type}"       │ only channel titles take type │
+# └──────────────────────┴────────────────────────┴───────────────────────────────┘
+# fmt: off
+CARD_VIOLATIONS = [
+    pytest.param("card_row_status",     "Status {model}",  "card_row_status: uses ['model']",     id="row"),
+    pytest.param("card_channel",        "Ch {number}",     "card_channel: uses ['number']",       id="label"),
+    pytest.param("card_title_ds_power", "DS {kind} Power", "card_title_ds_power: uses ['kind']",  id="title"),
+    pytest.param("card_title_latency",  "Latency {type}",  "card_title_latency: uses ['type']",   id="other_title"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(("key", "text", "expected"), CARD_VIOLATIONS)
+def test_card_string_with_a_placeholder_the_card_does_not_fill_is_reported(key: str, text: str, expected: str) -> None:
+    """A card string may use only the placeholder dev_tools.py fills it with."""
+    strings = {**_STRINGS_FIXTURE, "common": {**_STRINGS_FIXTURE["common"], key: text}}
+    problems = _problems({"config_flow.py": _FLOW.format(call="pass")}, strings, {})
+    assert any(expected in p for p in problems), problems
 
 
 def test_matching_calls_pass() -> None:

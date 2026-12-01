@@ -1267,7 +1267,9 @@ editor rejects it.
 
 The action returns `{"yaml": <string>}`. Tools → Actions shows the
 response below the form as `yaml: |-` followed by the card, so the user
-copies the lines after `yaml: |-`.
+copies the lines after `yaml: |-`. The card's text is in the server's
+language
+([TRANSLATION_GUIDE.md § Translating the Card's Layout](../../../docs/TRANSLATION_GUIDE.md#translating-the-cards-layout)).
 
 **Input options (UI form — `services.yaml`):**
 

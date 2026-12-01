@@ -52,10 +52,12 @@ from v3.9.0 until it was renamed `zh-Hans.json`.
 **In the code.** Code refers to text by key: a `translation_key` on
 selectors, raised exceptions and repair issues, plus
 `description_placeholders` or `translation_placeholders` for values known
-only at runtime. The variant dropdown's labels and the persistent
-notifications are built in code from translated strings (see
-[Translating Selector Options](#translating-selector-options) and
-[Translating Persistent Notifications](#translating-persistent-notifications)).
+only at runtime. The variant dropdown's labels, the persistent
+notifications and the dashboard card's layout are built in code from
+translated strings (see
+[Translating Selector Options](#translating-selector-options),
+[Translating Persistent Notifications](#translating-persistent-notifications)
+and [Translating the Card's Layout](#translating-the-cards-layout)).
 
 **In the files.** `strings.json` holds the English and is copied
 verbatim to `translations/en.json`. Each other language carries only the
@@ -96,16 +98,19 @@ The translated sections are:
   editor
 - **Persistent notifications**: in `common`, see
   [Translating Persistent Notifications](#translating-persistent-notifications)
+- **Dashboard card layout**: in `common`, see
+  [Translating the Card's Layout](#translating-the-cards-layout)
 
 ### Translated Scope
 
-Every user-facing surface is translated except entity names and icons,
-and the dashboard card's own content. The card's settings form follows
-the viewer's language (`selector.card_field`). Its graph titles and row
-names stay English: they name the same sensors in the same technical
-vocabulary as the entity names. Its messages stay English with the
-content. Home Assistant gives the card-picker description and the
-editor's setup errors no translation lookup.
+Every user-facing surface is translated except entity names and icons.
+The dashboard card's titles, row names and restart confirmation are
+translated; they are the card's own text, set with `name:`, so the
+entities underneath keep their English names and IDs. Protocol names
+(Ping, TCP, HTTP), the DS and US abbreviations and channel types stay as
+they are. Rows for a modem's pass-through fields are named from the
+field and stay English. Home Assistant gives the card-picker name and
+description and the editor's setup errors no translation lookup.
 
 Entity names stay English because in 8 of our 11 other languages, those
 in `NATIVE_ENTITY_IDS` (`homeassistant/generated/languages.py`), Home
@@ -193,8 +198,8 @@ only visible by reading the diff.
 - Use formal but approachable tone
 - Match Home Assistant's existing terminology for your language
 - When a string names a Home Assistant button or menu, quote that
-  language's Home Assistant label exactly. Card titles the integration
-  generates stay in English, as the card shows them
+  language's Home Assistant label exactly. A string that quotes a card
+  title quotes that language's `common.card_*` title
 - Keep error messages helpful and actionable
 - Preserve placeholders like `{manufacturer}`, `{variant}` and `{error}`,
   spelled exactly; the checker fails on any difference
@@ -294,6 +299,21 @@ one per field in the card's `getConfigForm` schema. The card's
 back to its `LABELS`, which must equal the English in `strings.json`
 (`test_editor_label_fallbacks_match_the_translated_labels`). A new field
 needs both.
+
+### Translating the Card's Layout
+
+The layout's text is `common.card_*`. `async_card_text` in `dev_tools.py`
+loads it and the builders take it as an argument. The card sends the
+viewer's `hass.language` with its request and reloads when it changes;
+the action's YAML follows the server's language.
+
+A channel graph title carries `{type}`, the channel type (QAM, OFDM) when
+the graph shows one. Otherwise `{type}` and its space are dropped, so
+place it as a separate word, never inside a hyphenated compound.
+
+The card's load-failure message is `common.card_load_failed`; its English
+fallback, `LOAD_FAILED` in the card module, must equal it
+(`test_load_failure_fallback_matches_the_translated_message`).
 
 ### Adding a New Language
 

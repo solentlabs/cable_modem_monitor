@@ -233,7 +233,7 @@
         },
         "short_titles": {
           "name": "Usar títulos curtos",
-          "description": "Curto: 'DS Power (dBmV)' versus longo: 'Downstream Power Levels (dBmV)'."
+          "description": "Curto: 'Potência DS (dBmV)' versus longo: 'Níveis de potência de downstream (dBmV)'."
         }
       }
     },
@@ -388,6 +388,47 @@
     "reset_skipped_title": "Redefinição de entidades concluída",
     "reset_skipped_message": "{count} entidades removidas e integração recarregada.\n\nNova detecção dos testes ignorada; os valores salvos foram mantidos.",
     "probe_yes": "sim",
-    "probe_no": "não"
+    "probe_no": "não",
+    "card_title_status": "Status do modem a cabo",
+    "card_row_status": "Status",
+    "card_row_docsis_status": "Status DOCSIS",
+    "card_row_software_version": "Versão do software",
+    "card_row_uptime": "Tempo de atividade",
+    "card_row_last_boot": "Última inicialização",
+    "card_row_downstream_channel_count": "Número de canais de downstream",
+    "card_row_upstream_channel_count": "Número de canais de upstream",
+    "card_row_total_corrected": "Total de erros corrigidos",
+    "card_row_total_uncorrected": "Total de erros não corrigidos",
+    "card_restart_name": "Reiniciar modem",
+    "card_restart_confirmation": "Isso vai reiniciar seu modem e desconectar sua internet temporariamente.",
+    "card_title_ds_power": "Níveis de potência de downstream {type} (dBmV)",
+    "card_title_ds_power_short": "Potência DS {type} (dBmV)",
+    "card_title_ds_snr": "Relação sinal-ruído de downstream {type} (dB)",
+    "card_title_ds_snr_short": "SNR DS {type} (dB)",
+    "card_title_ds_freq": "Frequência de downstream {type}",
+    "card_title_ds_freq_short": "Frequência DS {type}",
+    "card_title_us_power": "Níveis de potência de upstream {type} (dBmV)",
+    "card_title_us_power_short": "Potência US {type} (dBmV)",
+    "card_title_us_freq": "Frequência de upstream {type}",
+    "card_title_us_freq_short": "Frequência US {type}",
+    "card_title_corrected": "Erros corrigidos (total)",
+    "card_title_corrected_short": "Erros corrigidos",
+    "card_title_uncorrected": "Erros não corrigidos (total)",
+    "card_title_uncorrected_short": "Erros não corrigidos",
+    "card_title_corrected_rate": "Taxa de erros corrigidos (erros/min)",
+    "card_title_corrected_rate_short": "Taxa de erros corrigidos",
+    "card_title_uncorrected_rate": "Taxa de erros não corrigidos (erros/min)",
+    "card_title_uncorrected_rate_short": "Taxa de erros não corrigidos",
+    "card_label_corrected_count": "Contagem de erros corrigidos",
+    "card_label_uncorrected_count": "Contagem de erros não corrigidos",
+    "card_label_corrected_rate": "Taxa de erros corrigidos",
+    "card_label_uncorrected_rate": "Taxa de erros não corrigidos",
+    "card_title_latency": "Latência",
+    "card_title_error_totals": "Totais de erros",
+    "card_no_error_total": "A entrada do catálogo deste modem não declara um total de erros, então há sensores de erros por canal, mas nenhum total é calculado.",
+    "card_channel": "Canal {channel}",
+    "card_yaml_title": "Cartão Cable Modem",
+    "card_yaml_paste": "Cole em um painel por \"Adicionar cartão\" > \"Por cartão\" > \"Manual\"",
+    "card_load_failed": "Não foi possível carregar o cartão Cable Modem"
   }
 }

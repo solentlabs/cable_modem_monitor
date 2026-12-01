@@ -233,7 +233,7 @@
         },
         "short_titles": {
           "name": "使用简短标题",
-          "description": "简短：'DS Power (dBmV)'，完整：'Downstream Power Levels (dBmV)'。"
+          "description": "简短：'DS 功率 (dBmV)'，完整：'下行功率电平 (dBmV)'。"
         }
       }
     },
@@ -388,6 +388,47 @@
     "reset_skipped_title": "实体重置完成",
     "reset_skipped_message": "已删除 {count} 个实体并重新加载集成。\n\n已跳过重新检测探测；保留了已存储的值。",
     "probe_yes": "是",
-    "probe_no": "否"
+    "probe_no": "否",
+    "card_title_status": "线缆调制解调器状态",
+    "card_row_status": "状态",
+    "card_row_docsis_status": "DOCSIS 状态",
+    "card_row_software_version": "软件版本",
+    "card_row_uptime": "运行时间",
+    "card_row_last_boot": "上次启动",
+    "card_row_downstream_channel_count": "下行信道数",
+    "card_row_upstream_channel_count": "上行信道数",
+    "card_row_total_corrected": "已纠正错误总数",
+    "card_row_total_uncorrected": "未纠正错误总数",
+    "card_restart_name": "重启调制解调器",
+    "card_restart_confirmation": "这将重启调制解调器，并暂时断开网络连接。",
+    "card_title_ds_power": "下行功率电平 {type} (dBmV)",
+    "card_title_ds_power_short": "DS {type} 功率 (dBmV)",
+    "card_title_ds_snr": "下行信噪比 {type} (dB)",
+    "card_title_ds_snr_short": "DS {type} 信噪比 (dB)",
+    "card_title_ds_freq": "下行频率 {type}",
+    "card_title_ds_freq_short": "DS {type} 频率",
+    "card_title_us_power": "上行功率电平 {type} (dBmV)",
+    "card_title_us_power_short": "US {type} 功率 (dBmV)",
+    "card_title_us_freq": "上行频率 {type}",
+    "card_title_us_freq_short": "US {type} 频率",
+    "card_title_corrected": "已纠正错误（总计）",
+    "card_title_corrected_short": "已纠正错误",
+    "card_title_uncorrected": "未纠正错误（总计）",
+    "card_title_uncorrected_short": "未纠正错误",
+    "card_title_corrected_rate": "已纠正错误率（错误/分钟）",
+    "card_title_corrected_rate_short": "已纠正错误率",
+    "card_title_uncorrected_rate": "未纠正错误率（错误/分钟）",
+    "card_title_uncorrected_rate_short": "未纠正错误率",
+    "card_label_corrected_count": "已纠正错误数",
+    "card_label_uncorrected_count": "未纠正错误数",
+    "card_label_corrected_rate": "已纠正错误率",
+    "card_label_uncorrected_rate": "未纠正错误率",
+    "card_title_latency": "延迟",
+    "card_title_error_totals": "错误总计",
+    "card_no_error_total": "此调制解调器的目录条目未声明错误总数，因此有按信道的错误传感器，但不计算总数。",
+    "card_channel": "信道 {channel}",
+    "card_yaml_title": "Cable Modem 卡片",
+    "card_yaml_paste": "在仪表板上通过“添加卡片”>“按卡片”>“手动”粘贴",
+    "card_load_failed": "无法加载 Cable Modem 卡片"
   }
 }

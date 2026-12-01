@@ -233,7 +233,7 @@
         },
         "short_titles": {
           "name": "Używaj krótkich tytułów",
-          "description": "Krótki: 'DS Power (dBmV)', długi: 'Downstream Power Levels (dBmV)'."
+          "description": "Krótki: 'Moc DS (dBmV)', długi: 'Poziomy mocy downstream (dBmV)'."
         }
       }
     },
@@ -388,6 +388,47 @@
     "reset_skipped_title": "Reset encji zakończony",
     "reset_skipped_message": "Usunięto encje ({count}) i przeładowano integrację.\n\nPominięto ponowne wykrycie testów; zachowano zapisane wartości.",
     "probe_yes": "tak",
-    "probe_no": "nie"
+    "probe_no": "nie",
+    "card_title_status": "Stan modemu kablowego",
+    "card_row_status": "Stan",
+    "card_row_docsis_status": "Stan DOCSIS",
+    "card_row_software_version": "Wersja oprogramowania",
+    "card_row_uptime": "Czas pracy",
+    "card_row_last_boot": "Ostatnie uruchomienie",
+    "card_row_downstream_channel_count": "Liczba kanałów downstream",
+    "card_row_upstream_channel_count": "Liczba kanałów upstream",
+    "card_row_total_corrected": "Łącznie poprawionych błędów",
+    "card_row_total_uncorrected": "Łącznie niepoprawionych błędów",
+    "card_restart_name": "Uruchom ponownie modem",
+    "card_restart_confirmation": "Spowoduje to ponowne uruchomienie modemu i chwilowe rozłączenie internetu.",
+    "card_title_ds_power": "Poziomy mocy downstream {type} (dBmV)",
+    "card_title_ds_power_short": "Moc DS {type} (dBmV)",
+    "card_title_ds_snr": "Stosunek sygnału do szumu downstream {type} (dB)",
+    "card_title_ds_snr_short": "SNR DS {type} (dB)",
+    "card_title_ds_freq": "Częstotliwość downstream {type}",
+    "card_title_ds_freq_short": "Częstotliwość DS {type}",
+    "card_title_us_power": "Poziomy mocy upstream {type} (dBmV)",
+    "card_title_us_power_short": "Moc US {type} (dBmV)",
+    "card_title_us_freq": "Częstotliwość upstream {type}",
+    "card_title_us_freq_short": "Częstotliwość US {type}",
+    "card_title_corrected": "Poprawione błędy (łącznie)",
+    "card_title_corrected_short": "Poprawione błędy",
+    "card_title_uncorrected": "Niepoprawione błędy (łącznie)",
+    "card_title_uncorrected_short": "Niepoprawione błędy",
+    "card_title_corrected_rate": "Częstość poprawionych błędów (błędy/min)",
+    "card_title_corrected_rate_short": "Częstość poprawionych błędów",
+    "card_title_uncorrected_rate": "Częstość niepoprawionych błędów (błędy/min)",
+    "card_title_uncorrected_rate_short": "Częstość niepoprawionych błędów",
+    "card_label_corrected_count": "Liczba poprawionych błędów",
+    "card_label_uncorrected_count": "Liczba niepoprawionych błędów",
+    "card_label_corrected_rate": "Częstość poprawionych błędów",
+    "card_label_uncorrected_rate": "Częstość niepoprawionych błędów",
+    "card_title_latency": "Opóźnienie",
+    "card_title_error_totals": "Sumy błędów",
+    "card_no_error_total": "Wpis katalogu dla tego modemu nie deklaruje sumy błędów, więc czujniki błędów dla poszczególnych kanałów są dostępne, ale suma nie jest obliczana.",
+    "card_channel": "Kanał {channel}",
+    "card_yaml_title": "Karta Cable Modem",
+    "card_yaml_paste": "Wklej na pulpicie przez „Dodaj kartę” > „Według karty” > „Edytor konfiguracji YAML”",
+    "card_load_failed": "Nie można załadować karty Cable Modem"
   }
 }

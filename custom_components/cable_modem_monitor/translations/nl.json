@@ -233,7 +233,7 @@
         },
         "short_titles": {
           "name": "Korte titels gebruiken",
-          "description": "Kort: 'DS Power (dBmV)' tegenover lang: 'Downstream Power Levels (dBmV)'."
+          "description": "Kort: 'DS-vermogen (dBmV)' tegenover lang: 'Downstream-vermogensniveaus (dBmV)'."
         }
       }
     },
@@ -388,6 +388,47 @@
     "reset_skipped_title": "Entiteiten opnieuw ingesteld",
     "reset_skipped_message": "{count} entiteiten verwijderd en de integratie herladen.\n\nOpnieuw detecteren van tests overgeslagen; de opgeslagen waarden zijn behouden.",
     "probe_yes": "ja",
-    "probe_no": "nee"
+    "probe_no": "nee",
+    "card_title_status": "Status kabelmodem",
+    "card_row_status": "Status",
+    "card_row_docsis_status": "DOCSIS-status",
+    "card_row_software_version": "Softwareversie",
+    "card_row_uptime": "Bedrijfstijd",
+    "card_row_last_boot": "Laatste opstart",
+    "card_row_downstream_channel_count": "Aantal downstreamkanalen",
+    "card_row_upstream_channel_count": "Aantal upstreamkanalen",
+    "card_row_total_corrected": "Totaal gecorrigeerde fouten",
+    "card_row_total_uncorrected": "Totaal niet-gecorrigeerde fouten",
+    "card_restart_name": "Modem herstarten",
+    "card_restart_confirmation": "Hiermee wordt je modem herstart en wordt je internetverbinding tijdelijk verbroken.",
+    "card_title_ds_power": "Downstream-vermogensniveaus {type} (dBmV)",
+    "card_title_ds_power_short": "DS-vermogen {type} (dBmV)",
+    "card_title_ds_snr": "Downstream-signaal-ruisverhouding {type} (dB)",
+    "card_title_ds_snr_short": "DS-SNR {type} (dB)",
+    "card_title_ds_freq": "Downstream-frequentie {type}",
+    "card_title_ds_freq_short": "DS-frequentie {type}",
+    "card_title_us_power": "Upstream-vermogensniveaus {type} (dBmV)",
+    "card_title_us_power_short": "US-vermogen {type} (dBmV)",
+    "card_title_us_freq": "Upstream-frequentie {type}",
+    "card_title_us_freq_short": "US-frequentie {type}",
+    "card_title_corrected": "Gecorrigeerde fouten (totaal)",
+    "card_title_corrected_short": "Gecorrigeerde fouten",
+    "card_title_uncorrected": "Niet-gecorrigeerde fouten (totaal)",
+    "card_title_uncorrected_short": "Niet-gecorrigeerde fouten",
+    "card_title_corrected_rate": "Gecorrigeerde foutfrequentie (fouten/min)",
+    "card_title_corrected_rate_short": "Gecorrigeerde foutfrequentie",
+    "card_title_uncorrected_rate": "Niet-gecorrigeerde foutfrequentie (fouten/min)",
+    "card_title_uncorrected_rate_short": "Niet-gecorrigeerde foutfrequentie",
+    "card_label_corrected_count": "Aantal gecorrigeerde fouten",
+    "card_label_uncorrected_count": "Aantal niet-gecorrigeerde fouten",
+    "card_label_corrected_rate": "Gecorrigeerde foutfrequentie",
+    "card_label_uncorrected_rate": "Niet-gecorrigeerde foutfrequentie",
+    "card_title_latency": "Latentie",
+    "card_title_error_totals": "Fouttotalen",
+    "card_no_error_total": "De catalogusvermelding van deze modem geeft geen fouttotaal op. Er zijn foutsensoren per kanaal, maar er wordt geen totaal berekend.",
+    "card_channel": "Kanaal {channel}",
+    "card_yaml_title": "Cable Modem-kaart",
+    "card_yaml_paste": "Plak op een dashboard via 'Kaart toevoegen' > 'Per kaart' > 'Handmatig'",
+    "card_load_failed": "Kan de Cable Modem-kaart niet laden"
   }
 }

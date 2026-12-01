@@ -7,7 +7,7 @@ key names in the UI.
 
 Translated scope is _TRANSLATED_SCOPE: config and options flows, their
 selectors, exception messages, repair issues, services (actions) and
-the persistent notifications in common. A
+the persistent notifications and dashboard card text in common. A
 section outside it stays in English only and relies on Home Assistant's
 per-key fallback. See docs/TRANSLATION_GUIDE.md for why.
 
@@ -68,6 +68,7 @@ _ALLOW_IDENTICAL = frozenset(
         "Variant",
         "no",  # es, it: the probe result "no" is the same word
         "Modem",  # the card form's modem field, the same word in most languages
+        "Status",  # de, nl, pt-BR, sv: the card's Status row is the same word
     }
 )
 

@@ -233,7 +233,7 @@
         },
         "short_titles": {
           "name": "Короткие заголовки",
-          "description": "Короткий: 'DS Power (dBmV)', длинный: 'Downstream Power Levels (dBmV)'."
+          "description": "Короткий: 'Мощность DS (dBmV)', длинный: 'Мощность нисходящих каналов (dBmV)'."
         }
       }
     },
@@ -388,6 +388,47 @@
     "reset_skipped_title": "Сброс сущностей завершён",
     "reset_skipped_message": "Удалено сущностей: {count}; интеграция перезагружена.\n\nПовторное определение тестов пропущено; сохранённые значения оставлены.",
     "probe_yes": "да",
-    "probe_no": "нет"
+    "probe_no": "нет",
+    "card_title_status": "Состояние кабельного модема",
+    "card_row_status": "Состояние",
+    "card_row_docsis_status": "Состояние DOCSIS",
+    "card_row_software_version": "Версия ПО",
+    "card_row_uptime": "Время работы",
+    "card_row_last_boot": "Последняя загрузка",
+    "card_row_downstream_channel_count": "Число нисходящих каналов",
+    "card_row_upstream_channel_count": "Число восходящих каналов",
+    "card_row_total_corrected": "Всего исправленных ошибок",
+    "card_row_total_uncorrected": "Всего неисправленных ошибок",
+    "card_restart_name": "Перезагрузить модем",
+    "card_restart_confirmation": "Модем будет перезагружен, а подключение к интернету временно прервётся.",
+    "card_title_ds_power": "Мощность нисходящих каналов {type} (dBmV)",
+    "card_title_ds_power_short": "Мощность DS {type} (dBmV)",
+    "card_title_ds_snr": "Отношение сигнал/шум нисходящих каналов {type} (dB)",
+    "card_title_ds_snr_short": "SNR DS {type} (dB)",
+    "card_title_ds_freq": "Частота нисходящих каналов {type}",
+    "card_title_ds_freq_short": "Частота DS {type}",
+    "card_title_us_power": "Мощность восходящих каналов {type} (dBmV)",
+    "card_title_us_power_short": "Мощность US {type} (dBmV)",
+    "card_title_us_freq": "Частота восходящих каналов {type}",
+    "card_title_us_freq_short": "Частота US {type}",
+    "card_title_corrected": "Исправленные ошибки (всего)",
+    "card_title_corrected_short": "Исправленные ошибки",
+    "card_title_uncorrected": "Неисправленные ошибки (всего)",
+    "card_title_uncorrected_short": "Неисправленные ошибки",
+    "card_title_corrected_rate": "Частота исправленных ошибок (ошибок/мин)",
+    "card_title_corrected_rate_short": "Частота исправленных ошибок",
+    "card_title_uncorrected_rate": "Частота неисправленных ошибок (ошибок/мин)",
+    "card_title_uncorrected_rate_short": "Частота неисправленных ошибок",
+    "card_label_corrected_count": "Число исправленных ошибок",
+    "card_label_uncorrected_count": "Число неисправленных ошибок",
+    "card_label_corrected_rate": "Частота исправленных ошибок",
+    "card_label_uncorrected_rate": "Частота неисправленных ошибок",
+    "card_title_latency": "Задержка",
+    "card_title_error_totals": "Итоги ошибок",
+    "card_no_error_total": "В записи каталога для этого модема не указан общий счётчик ошибок, поэтому датчики ошибок по каналам есть, но итог не вычисляется.",
+    "card_channel": "Канал {channel}",
+    "card_yaml_title": "Карточка Cable Modem",
+    "card_yaml_paste": "Вставьте на панель через «Добавить карточку» > «Карточки» > «Ручная настройка»",
+    "card_load_failed": "Не удалось загрузить карточку Cable Modem"
   }
 }

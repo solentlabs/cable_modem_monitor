@@ -233,7 +233,7 @@
         },
         "short_titles": {
           "name": "Kurze Titel verwenden",
-          "description": "Kurz: 'DS Power (dBmV)' statt lang: 'Downstream Power Levels (dBmV)'."
+          "description": "Kurz: 'DS-Pegel (dBmV)' statt lang: 'Downstream-Pegel (dBmV)'."
         }
       }
     },
@@ -388,6 +388,47 @@
     "reset_skipped_title": "Entitäten zurückgesetzt",
     "reset_skipped_message": "{count} Entitäten entfernt und die Integration neu geladen.\n\nErneute Erkennung der Tests übersprungen; die gespeicherten Werte wurden beibehalten.",
     "probe_yes": "ja",
-    "probe_no": "nein"
+    "probe_no": "nein",
+    "card_title_status": "Kabelmodem-Status",
+    "card_row_status": "Status",
+    "card_row_docsis_status": "DOCSIS-Status",
+    "card_row_software_version": "Softwareversion",
+    "card_row_uptime": "Betriebszeit",
+    "card_row_last_boot": "Letzter Start",
+    "card_row_downstream_channel_count": "Anzahl Downstream-Kanäle",
+    "card_row_upstream_channel_count": "Anzahl Upstream-Kanäle",
+    "card_row_total_corrected": "Korrigierte Fehler gesamt",
+    "card_row_total_uncorrected": "Nicht korrigierte Fehler gesamt",
+    "card_restart_name": "Modem neu starten",
+    "card_restart_confirmation": "Dadurch wird dein Modem neu gestartet und deine Internetverbindung vorübergehend getrennt.",
+    "card_title_ds_power": "Downstream-Pegel {type} (dBmV)",
+    "card_title_ds_power_short": "DS-Pegel {type} (dBmV)",
+    "card_title_ds_snr": "Downstream-Signal-Rausch-Abstand {type} (dB)",
+    "card_title_ds_snr_short": "DS-SNR {type} (dB)",
+    "card_title_ds_freq": "Downstream-Frequenz {type}",
+    "card_title_ds_freq_short": "DS-Frequenz {type}",
+    "card_title_us_power": "Upstream-Pegel {type} (dBmV)",
+    "card_title_us_power_short": "US-Pegel {type} (dBmV)",
+    "card_title_us_freq": "Upstream-Frequenz {type}",
+    "card_title_us_freq_short": "US-Frequenz {type}",
+    "card_title_corrected": "Korrigierte Fehler (gesamt)",
+    "card_title_corrected_short": "Korrigierte Fehler",
+    "card_title_uncorrected": "Nicht korrigierte Fehler (gesamt)",
+    "card_title_uncorrected_short": "Nicht korrigierte Fehler",
+    "card_title_corrected_rate": "Rate korrigierter Fehler (Fehler/min)",
+    "card_title_corrected_rate_short": "Rate korrigierter Fehler",
+    "card_title_uncorrected_rate": "Rate nicht korrigierter Fehler (Fehler/min)",
+    "card_title_uncorrected_rate_short": "Rate nicht korrigierter Fehler",
+    "card_label_corrected_count": "Anzahl korrigierter Fehler",
+    "card_label_uncorrected_count": "Anzahl nicht korrigierter Fehler",
+    "card_label_corrected_rate": "Rate korrigierter Fehler",
+    "card_label_uncorrected_rate": "Rate nicht korrigierter Fehler",
+    "card_title_latency": "Latenz",
+    "card_title_error_totals": "Fehlersummen",
+    "card_no_error_total": "Der Katalogeintrag dieses Modems gibt keine Fehlersumme an. Es gibt Fehlersensoren pro Kanal, aber keine Summe.",
+    "card_channel": "Kanal {channel}",
+    "card_yaml_title": "Cable Modem-Karte",
+    "card_yaml_paste": "Auf einem Dashboard unter „Karte hinzufügen“ > „Nach Karte“ > „Manuell“ einfügen",
+    "card_load_failed": "Die Cable Modem-Karte konnte nicht geladen werden"
   }
 }

@@ -233,7 +233,7 @@
         },
         "short_titles": {
           "name": "Använd korta titlar",
-          "description": "Kort: 'DS Power (dBmV)' jämfört med lång: 'Downstream Power Levels (dBmV)'."
+          "description": "Kort: 'DS-effekt (dBmV)' jämfört med lång: 'Nedströms effektnivåer (dBmV)'."
         }
       }
     },
@@ -388,6 +388,47 @@
     "reset_skipped_title": "Återställning av entiteter klar",
     "reset_skipped_message": "Tog bort {count} entiteter och laddade om integrationen.\n\nNy identifiering av tester hoppades över; de sparade värdena behölls.",
     "probe_yes": "ja",
-    "probe_no": "nej"
+    "probe_no": "nej",
+    "card_title_status": "Kabelmodemstatus",
+    "card_row_status": "Status",
+    "card_row_docsis_status": "DOCSIS-status",
+    "card_row_software_version": "Programvaruversion",
+    "card_row_uptime": "Drifttid",
+    "card_row_last_boot": "Senaste start",
+    "card_row_downstream_channel_count": "Antal nedströmskanaler",
+    "card_row_upstream_channel_count": "Antal uppströmskanaler",
+    "card_row_total_corrected": "Totalt korrigerade fel",
+    "card_row_total_uncorrected": "Totalt okorrigerade fel",
+    "card_restart_name": "Starta om modemet",
+    "card_restart_confirmation": "Detta startar om ditt modem och kopplar tillfälligt bort din internetanslutning.",
+    "card_title_ds_power": "Nedströms effektnivåer {type} (dBmV)",
+    "card_title_ds_power_short": "DS-effekt {type} (dBmV)",
+    "card_title_ds_snr": "Nedströms signal-brusförhållande {type} (dB)",
+    "card_title_ds_snr_short": "DS-SNR {type} (dB)",
+    "card_title_ds_freq": "Nedströms frekvens {type}",
+    "card_title_ds_freq_short": "DS-frekvens {type}",
+    "card_title_us_power": "Uppströms effektnivåer {type} (dBmV)",
+    "card_title_us_power_short": "US-effekt {type} (dBmV)",
+    "card_title_us_freq": "Uppströms frekvens {type}",
+    "card_title_us_freq_short": "US-frekvens {type}",
+    "card_title_corrected": "Korrigerade fel (totalt)",
+    "card_title_corrected_short": "Korrigerade fel",
+    "card_title_uncorrected": "Okorrigerade fel (totalt)",
+    "card_title_uncorrected_short": "Okorrigerade fel",
+    "card_title_corrected_rate": "Korrigerad felfrekvens (fel/min)",
+    "card_title_corrected_rate_short": "Korrigerad felfrekvens",
+    "card_title_uncorrected_rate": "Okorrigerad felfrekvens (fel/min)",
+    "card_title_uncorrected_rate_short": "Okorrigerad felfrekvens",
+    "card_label_corrected_count": "Antal korrigerade fel",
+    "card_label_uncorrected_count": "Antal okorrigerade fel",
+    "card_label_corrected_rate": "Korrigerad felfrekvens",
+    "card_label_uncorrected_rate": "Okorrigerad felfrekvens",
+    "card_title_latency": "Latens",
+    "card_title_error_totals": "Felsummor",
+    "card_no_error_total": "Modemets katalogpost anger ingen felsumma, så det finns felsensorer per kanal men ingen summa beräknas.",
+    "card_channel": "Kanal {channel}",
+    "card_yaml_title": "Cable Modem-kort",
+    "card_yaml_paste": "Klistra in på en instrumentpanel via ”Lägg till kort” > ”Efter kort” > ”Manuell”",
+    "card_load_failed": "Det gick inte att läsa in Cable Modem-kortet"
   }
 }
