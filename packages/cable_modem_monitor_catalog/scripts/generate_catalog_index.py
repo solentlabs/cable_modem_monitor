@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import yaml
@@ -237,8 +238,8 @@ _STATUS_ICONS = {
 }
 
 
-def _build_summary(supported: list[dict]) -> tuple[str, str]:
-    """Build status summary and auth strategy strings."""
+def _build_summary(supported: list[dict]) -> str:
+    """Build the status summary string."""
     counts: dict[str, int] = {}
     for m in supported:
         s = m["status"]
@@ -249,15 +250,7 @@ def _build_summary(supported: list[dict]) -> tuple[str, str]:
         status_parts.append(f"{counts['confirmed']} ✅ confirmed")
     if counts.get("awaiting_verification"):
         status_parts.append(f"{counts['awaiting_verification']} ⏳ awaiting")
-    summary = f" ({', '.join(status_parts)})" if status_parts else ""
-
-    auth_counts: dict[str, int] = {}
-    for m in supported:
-        a = m["auth_strategy"]
-        auth_counts[a] = auth_counts.get(a, 0) + 1
-    auth_str = ", ".join(f"{k} ({v})" for k, v in sorted(auth_counts.items(), key=lambda x: -x[1]))
-
-    return summary, auth_str
+    return f" ({', '.join(status_parts)})" if status_parts else ""
 
 
 def _modem_table_row(m: dict, model_display: str) -> str:
@@ -306,7 +299,8 @@ def generate_index(output_path: Path | None = None) -> str:
         for gap in gaps:
             print(gap, file=sys.stderr)
 
-    summary, auth_str = _build_summary(supported)
+    summary = _build_summary(supported)
+    auth_counts = Counter(m["auth_strategy"] for m in supported)
     model_count = len({m["path"] for m in supported})
 
     lines = [
@@ -341,8 +335,6 @@ def generate_index(output_path: Path | None = None) -> str:
         "",
         f"**{model_count} modems, {len(supported)} configurations**{summary}",
         "",
-        f"**Auth strategies:** {auth_str}",
-        "",
         "## Directory Structure",
         "",
         "Each modem has a self-contained directory in the catalog package:",
@@ -359,6 +351,7 @@ def generate_index(output_path: Path | None = None) -> str:
         "            └── modem.expected.json",
         "```",
         "",
+        # READMEs and the config flow link to #supported-modems; renaming this heading breaks them.
         "## Supported Modems",
         "",
         "| Manufacturer | Model | DOCSIS | Transport | Chipset | Auth | ISPs | Names | Status |",
@@ -405,12 +398,10 @@ def generate_index(output_path: Path | None = None) -> str:
             + "![CBN](https://img.shields.io/badge/-CBN-8B6914?style=flat-square) = CBN SOAP-based protocol",
         ]
     )
-    lines.extend(generate_auth_legend())
-    lines.extend(
-        [
-            "",
-        ]
-    )
+    # Auth gets a table, not a bullet: it carries per-strategy counts.
+    lines.extend(["", "**Auth**: configurations per strategy, grouped by family", ""])
+    lines.extend(generate_auth_legend(auth_counts))
+    lines.append("")
 
     lines.extend(generate_chipset_reference())
     lines.append("")

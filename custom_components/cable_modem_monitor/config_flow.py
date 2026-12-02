@@ -113,9 +113,7 @@ _DEFAULT_VARIANT = "__default__"
 
 # Supported-modem list linked from the model step. Passed as the {catalog_url}
 # description placeholder, not written into strings.json, so translators never touch the URL.
-_CATALOG_MODEM_LIST_URL = (
-    "https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md"
-)
+_CATALOG_MODEM_LIST_URL = "https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md#supported-modems"
 
 # Modem-request guide linked from the no-match page, passed as the {request_url}
 # description placeholder like the catalog list URL.

@@ -23,8 +23,6 @@ Auto-generated index of the v3.14 modem catalog.
 
 **49 modems, 54 configurations** (40 ✅ confirmed, 14 ⏳ awaiting)
 
-**Auth strategies:** form (17), none (9), hnap (7), basic (6), url_token (3), bearer (3), form_pbkdf2 (3), form_cbn (2), form_nonce (1), form_sjcl (1), json_sjcl (1), json_rpc (1)
-
 ## Directory Structure
 
 Each modem has a self-contained directory in the catalog package:
@@ -172,12 +170,23 @@ _Scale: 2010-2026 (16 years)_
 - **Names**: All model names and part numbers that share this config (searchable)
 - **Status**: ✅ Confirmed | ⏳ Awaiting Verification | 🚫 Unsupported
 - **Transport**: ![HTML](https://img.shields.io/badge/-HTML-E34C26?style=flat-square) = web scraping | ![REST](https://img.shields.io/badge/-REST-5B9A5B?style=flat-square) = JSON REST API | [![HNAP](https://img.shields.io/badge/-HNAP-5B8FBF?style=flat-square)](https://en.wikipedia.org/wiki/Home_Network_Administration_Protocol) = SOAP-based, requires auth | ![CBN](https://img.shields.io/badge/-CBN-8B6914?style=flat-square) = CBN SOAP-based protocol
-- **Auth**:
-  - No auth: ![none](https://img.shields.io/badge/-none-808080?style=flat-square) No Authentication
-  - Simple: ![basic](https://img.shields.io/badge/-basic-C07820?style=flat-square) Basic Authentication
-  - Form-based: ![form](https://img.shields.io/badge/-form-4A7FB8?style=flat-square) Form Login | ![nonce](https://img.shields.io/badge/-nonce-3A6A9E?style=flat-square) Form Login (Nonce) | ![pbkdf2](https://img.shields.io/badge/-pbkdf2-4A9A5B?style=flat-square) Form Login (PBKDF2) | ![sjcl](https://img.shields.io/badge/-sjcl-7B4FB8?style=flat-square) Form Login (SJCL) | ![cbn](https://img.shields.io/badge/-cbn-8B6914?style=flat-square) Form Login CBN
-  - Token-based: ![token](https://img.shields.io/badge/-token-0E9A8B?style=flat-square) URL Token | ![bearer](https://img.shields.io/badge/-bearer-1A7FAA?style=flat-square) JSON Login | ![json-sjcl](https://img.shields.io/badge/-json--sjcl-9B6FD8?style=flat-square) JSON Login (SJCL)
-  - Protocol: ![hnap](https://img.shields.io/badge/-hnap-5B8FBF?style=flat-square) HNAP | ![rpc](https://img.shields.io/badge/-rpc-C0507A?style=flat-square) JSON-RPC
+
+**Auth**: configurations per strategy, grouped by family
+
+| Auth family | Strategy | Configs |
+|-------------|----------|--------:|
+| No auth | ![none](https://img.shields.io/badge/-none-808080?style=flat-square "No Authentication") No Authentication | 9 |
+| Simple | ![basic](https://img.shields.io/badge/-basic-C07820?style=flat-square "Basic Authentication") Basic Authentication | 6 |
+| Form-based | ![form](https://img.shields.io/badge/-form-4A7FB8?style=flat-square "Form Login") Form Login | 17 |
+|  | ![nonce](https://img.shields.io/badge/-nonce-3A6A9E?style=flat-square "Form Login (Nonce)") Form Login (Nonce) | 1 |
+|  | ![pbkdf2](https://img.shields.io/badge/-pbkdf2-4A9A5B?style=flat-square "Form Login (PBKDF2)") Form Login (PBKDF2) | 3 |
+|  | ![sjcl](https://img.shields.io/badge/-sjcl-7B4FB8?style=flat-square "Form Login (SJCL)") Form Login (SJCL) | 1 |
+|  | ![cbn](https://img.shields.io/badge/-cbn-8B6914?style=flat-square "Form Login CBN") Form Login CBN | 2 |
+| Token-based | ![token](https://img.shields.io/badge/-token-0E9A8B?style=flat-square "URL Token") URL Token | 3 |
+|  | ![bearer](https://img.shields.io/badge/-bearer-1A7FAA?style=flat-square "JSON Login") JSON Login | 3 |
+|  | ![json-sjcl](https://img.shields.io/badge/-json--sjcl-9B6FD8?style=flat-square "JSON Login (SJCL)") JSON Login (SJCL) | 1 |
+| Protocol | ![hnap](https://img.shields.io/badge/-hnap-5B8FBF?style=flat-square "HNAP") HNAP | 7 |
+|  | ![rpc](https://img.shields.io/badge/-rpc-C0507A?style=flat-square "JSON-RPC") JSON-RPC | 1 |
 
 ## Chipset Reference
 

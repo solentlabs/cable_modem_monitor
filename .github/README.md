@@ -2,8 +2,8 @@
 
 <!-- Versions & Install -->
 [![GitHub Release](https://img.shields.io/github/v/release/solentlabs/cable_modem_monitor?include_prereleases)](https://github.com/solentlabs/cable_modem_monitor/releases)
-[![Core](https://img.shields.io/badge/core-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/solentlabs-cable-modem-monitor-core/)
-[![Catalog](https://img.shields.io/badge/catalog-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/)
+[![Core](https://img.shields.io/badge/core-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/solentlabs-cable-modem-monitor-core/#history)
+[![Catalog](https://img.shields.io/badge/catalog-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/#history)
 [![HA analytics installs](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=HA%20analytics&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.cable_modem_monitor.total)](https://analytics.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -144,7 +144,7 @@ Track your cable modem's health with comprehensive dashboards and real-time moni
 
 This integration supports modems from ARRIS, CommScope, Compal, Hitron, Motorola, Netgear, Sagemcom, SDMC, Sercomm, Technicolor and Ubee, including ISP-branded boxes such as Virgin Media and Xfinity. Compatibility varies with firmware and ISP customization.
 
-> **[View the Supported Modems List](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/)** - Complete list with DOCSIS versions, ISP compatibility, verification status, and model timelines.
+> **[View the Supported Modems List](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md#supported-modems)** - Complete list with DOCSIS versions, ISP compatibility, verification status, and model timelines.
 
 ## Adding a Modem
 

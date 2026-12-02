@@ -1709,9 +1709,7 @@ async def test_host_dedup_with_different_entity_prefix(
 
 _COMPONENT_DIR = Path(__file__).resolve().parents[2] / "custom_components" / "cable_modem_monitor"
 _STRINGS = json.loads((_COMPONENT_DIR / "strings.json").read_text(encoding="utf-8"))
-_CATALOG_MODEM_LIST_URL = (
-    "https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md"
-)
+_CATALOG_MODEM_LIST_URL = "https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md#supported-modems"
 
 
 def _abort_reasons(class_name: str) -> set[str]:
