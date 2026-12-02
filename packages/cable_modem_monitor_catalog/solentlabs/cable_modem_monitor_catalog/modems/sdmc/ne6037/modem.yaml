@@ -33,7 +33,7 @@ detection:
   http_headers:
     - "lighttpd"
 
-status: awaiting_verification
+status: confirmed
 
 sources:
   auth_config: "[Issue #215 HAR](https://github.com/solentlabs/cable_modem_monitor/issues/215) — MGMT.login answers result.token, sent back as ?token= on every call (entries 89, 161-251). Error codes from the captured firmware JS: login.htm sends msgUserLockedText to its lockout message and every other code to the login error; common.js (checkLoginExpired) treats msgLoginExpiredText as a lapsed login. A wrong password answers msgBadLoginText under HTTP 200 (second capture on the issue, entry 36)"
@@ -64,6 +64,8 @@ notes: |
   one-minute block. The capture's only `bandwidth` key is in the Wi-Fi
   access-point list (STATUS.getApList), so the DOCSIS channel arrays
   carry no channel width to map.
+  Restart is not yet confirmed on hardware: the #215 confirmation
+  covers polling only; the reboot check still needs validation.
 
 references:
   issues:

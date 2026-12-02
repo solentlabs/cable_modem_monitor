@@ -2,7 +2,7 @@
 
 > Auto-generated. Run `scripts/generate_catalog_index.py` to refresh.
 
-**54 configurations supported** — 39 confirmed on real hardware, 15 awaiting verification.
+**54 configurations supported** — 40 confirmed on real hardware, 14 awaiting verification.
 
 ---
 
@@ -59,7 +59,6 @@ and share a diagnostics snapshot.
 | CM2000 | HTML | Comcast, Cox, Spectrum, Xfinity | reconstructed | captured |
 | CM2500 | HTML | Comcast, Cox, Spectrum | reconstructed | captured |
 | CM600 | HTML | Comcast, Cox, Spectrum, TWC | synthetic | not captured |
-| NE6037 | JSON-RPC | Play | — | captured |
 | CGA2121 | HTML | Telia | generated | n/a |
 | CGA4236 | HTML | Unknown | — | n/a |
 | CGA6444VF | HTML | Vodafone | — | n/a |
@@ -117,6 +116,7 @@ Entries with an open capability gap are listed above, not here.
 | CM3000 | HTML | Comcast, Cox, Spectrum, Xfinity | — | n/a |
 | F3896LG-VMB | HTML | Virgin Media UK | generated | captured |
 | F3896LG-ZG | HTML | Ziggo | — | not captured |
+| NE6037 | JSON-RPC | Play | — | captured |
 | DM1000 | HTML | Koodo | hybrid | captured |
 | CGA437ATCH4 | HTML | Vectra | — | captured |
 | XB10 | HTML | Xfinity | — | not captured |

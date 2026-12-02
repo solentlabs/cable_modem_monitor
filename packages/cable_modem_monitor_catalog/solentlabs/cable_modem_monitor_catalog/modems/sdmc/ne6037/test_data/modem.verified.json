@@ -1,0 +1,136 @@
+{
+  "verified_at": "2026-12-02",
+  "version": "3.14.15-beta.2",
+  "config_entry": {
+    "title": "SDMC NE6037 (192.168.0.1)",
+    "host": "192.168.0.1",
+    "manufacturer": "SDMC",
+    "model": "NE6037",
+    "variant": null,
+    "protocol": "https",
+    "legacy_ssl": false,
+    "has_credentials": true,
+    "supports_icmp": true,
+    "supports_head": true,
+    "channel_identity": "number"
+  },
+  "core_diagnostics": {
+    "poll_duration": 0.6717206463217735,
+    "auth_failure_streak": 0,
+    "circuit_breaker_open": false,
+    "circuit_trip_signal": null,
+    "session_is_valid": true,
+    "auth_strategy": "jsonrpc",
+    "connectivity_streak": 0,
+    "connectivity_backoff_remaining": 0,
+    "stale_session_recovery_streak": 0,
+    "session_reuse_disabled": false,
+    "resource_fetches": [
+      {
+        "path": "CM.getDownstream",
+        "duration_ms": 401.1,
+        "size_bytes": 5892,
+        "status_code": 200,
+        "content_type": "application/json"
+      },
+      {
+        "path": "CM.getUpstream",
+        "duration_ms": 104.0,
+        "size_bytes": 883,
+        "status_code": 200,
+        "content_type": "application/json"
+      },
+      {
+        "path": "CM.getStatus",
+        "duration_ms": 82.7,
+        "size_bytes": 230,
+        "status_code": 200,
+        "content_type": "application/json"
+      },
+      {
+        "path": "CM.getMisc",
+        "duration_ms": 81.0,
+        "size_bytes": 304,
+        "status_code": 200,
+        "content_type": "application/json"
+      }
+    ],
+    "last_poll_at": "2026-11-16T21:56:24.637096+00:00",
+    "last_stub_body": {},
+    "system_info_fields_missing": [],
+    "system_info_fields_failed": {}
+  },
+  "data_coordinator": {
+    "last_update_success": true,
+    "update_interval": "0:10:00"
+  },
+  "health_coordinator": {
+    "last_update_success": true,
+    "update_interval": "0:00:30"
+  },
+  "modem_data": {
+    "connection_status": "online",
+    "collector_signal": "ok",
+    "health_status": "responsive",
+    "icmp_latency_ms": 1.922,
+    "tcp_latency_ms": 2.0121228881180286,
+    "http_latency_ms": 69.84187711188197,
+    "error": ""
+  },
+  "system_info": {
+    "system_uptime": "6 days 12h:28m:52s",
+    "docsis_status": "Operational",
+    "model_name": "NE6037",
+    "hardware_version": "1.0",
+    "software_version": "7.1.12.3.37",
+    "downstream_channel_count": 33,
+    "upstream_channel_count": 6,
+    "total_corrected": 129987,
+    "total_uncorrected": 871,
+    "rate_corrected": 0.798930045656305,
+    "rate_uncorrected": 0.0
+  },
+  "downstream_channels": [
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 15, "channel_number": 1, "modulation": "QAM256", "frequency": 626000000, "power": -3.5, "snr": 37.6, "corrected": 11, "uncorrected": 15},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 1, "channel_number": 2, "modulation": "QAM256", "frequency": 490000000, "power": -2.8, "snr": 39.0, "corrected": 9, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 2, "channel_number": 3, "modulation": "QAM256", "frequency": 498000000, "power": -2.7, "snr": 38.6, "corrected": 12, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 3, "channel_number": 4, "modulation": "QAM256", "frequency": 506000000, "power": -2.6, "snr": 36.6, "corrected": 117744, "uncorrected": 1},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 4, "channel_number": 5, "modulation": "QAM256", "frequency": 514000000, "power": -2.8, "snr": 39.0, "corrected": 29, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 5, "channel_number": 6, "modulation": "QAM256", "frequency": 522000000, "power": -2.9, "snr": 39.0, "corrected": 28, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 6, "channel_number": 7, "modulation": "QAM256", "frequency": 530000000, "power": -3.1, "snr": 38.6, "corrected": 24, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 7, "channel_number": 8, "modulation": "QAM256", "frequency": 538000000, "power": -3.2, "snr": 39.0, "corrected": 21, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 8, "channel_number": 9, "modulation": "QAM256", "frequency": 546000000, "power": -3.2, "snr": 38.6, "corrected": 11, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 9, "channel_number": 10, "modulation": "QAM256", "frequency": 578000000, "power": -3.7, "snr": 38.6, "corrected": 11, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 10, "channel_number": 11, "modulation": "QAM256", "frequency": 586000000, "power": -3.4, "snr": 38.6, "corrected": 10, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 11, "channel_number": 12, "modulation": "QAM256", "frequency": 594000000, "power": -3.4, "snr": 38.6, "corrected": 16, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 12, "channel_number": 13, "modulation": "QAM256", "frequency": 602000000, "power": -3.1, "snr": 38.6, "corrected": 17, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 13, "channel_number": 14, "modulation": "QAM256", "frequency": 610000000, "power": -3.3, "snr": 39.0, "corrected": 15, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 14, "channel_number": 15, "modulation": "QAM256", "frequency": 618000000, "power": -3.6, "snr": 38.6, "corrected": 10, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 16, "channel_number": 16, "modulation": "QAM256", "frequency": 634000000, "power": -3.4, "snr": 39.0, "corrected": 9, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 17, "channel_number": 17, "modulation": "QAM256", "frequency": 642000000, "power": -2.9, "snr": 38.6, "corrected": 7, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 18, "channel_number": 18, "modulation": "QAM256", "frequency": 650000000, "power": -3.0, "snr": 37.6, "corrected": 9, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 19, "channel_number": 19, "modulation": "QAM256", "frequency": 658000000, "power": -2.9, "snr": 37.6, "corrected": 16, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 20, "channel_number": 20, "modulation": "QAM256", "frequency": 666000000, "power": -3.3, "snr": 37.6, "corrected": 17, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 21, "channel_number": 21, "modulation": "QAM256", "frequency": 674000000, "power": -3.7, "snr": 37.4, "corrected": 22, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 22, "channel_number": 22, "modulation": "QAM256", "frequency": 682000000, "power": -3.9, "snr": 37.6, "corrected": 44, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 23, "channel_number": 23, "modulation": "QAM256", "frequency": 690000000, "power": -3.8, "snr": 37.6, "corrected": 44, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 24, "channel_number": 24, "modulation": "QAM256", "frequency": 698000000, "power": -3.5, "snr": 37.4, "corrected": 33, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 25, "channel_number": 25, "modulation": "QAM256", "frequency": 706000000, "power": -3.1, "snr": 37.4, "corrected": 66, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 26, "channel_number": 26, "modulation": "QAM256", "frequency": 714000000, "power": -3.2, "snr": 37.4, "corrected": 43, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 27, "channel_number": 27, "modulation": "QAM256", "frequency": 722000000, "power": -3.5, "snr": 37.6, "corrected": 1248, "uncorrected": 2},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 28, "channel_number": 28, "modulation": "QAM256", "frequency": 730000000, "power": -4.0, "snr": 37.6, "corrected": 9821, "uncorrected": 853},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 29, "channel_number": 29, "modulation": "QAM256", "frequency": 738000000, "power": -4.3, "snr": 37.6, "corrected": 93, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 30, "channel_number": 30, "modulation": "QAM256", "frequency": 746000000, "power": -4.4, "snr": 37.4, "corrected": 79, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 31, "channel_number": 31, "modulation": "QAM256", "frequency": 754000000, "power": -3.9, "snr": 37.6, "corrected": 246, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 32, "channel_number": 32, "modulation": "QAM256", "frequency": 762000000, "power": -4.3, "snr": 37.4, "corrected": 222, "uncorrected": 0},
+    {"lock_status": "locked", "channel_type": "ofdm", "channel_id": 159, "channel_number": 33, "frequency": 767000000, "power": -5.2, "snr": 39.0, "active_subcarriers": 1840}
+  ],
+  "upstream_channels": [
+    {"lock_status": "locked", "channel_type": "atdma", "channel_id": 10, "channel_number": 1, "modulation": "QAM64", "frequency": 47700000, "symbol_rate": 5120000, "power": 47.0},
+    {"lock_status": "locked", "channel_type": "atdma", "channel_id": 14, "channel_number": 2, "modulation": "QAM64", "frequency": 29200000, "symbol_rate": 2560000, "power": 46.5},
+    {"lock_status": "locked", "channel_type": "atdma", "channel_id": 13, "channel_number": 3, "modulation": "QAM64", "frequency": 61100000, "symbol_rate": 5120000, "power": 48.0},
+    {"lock_status": "locked", "channel_type": "atdma", "channel_id": 12, "channel_number": 4, "modulation": "QAM64", "frequency": 34300000, "symbol_rate": 5120000, "power": 47.0},
+    {"lock_status": "locked", "channel_type": "atdma", "channel_id": 11, "channel_number": 5, "modulation": "QAM64", "frequency": 54400000, "symbol_rate": 5120000, "power": 47.5},
+    {"lock_status": "locked", "channel_type": "atdma", "channel_id": 9, "channel_number": 6, "modulation": "QAM64", "frequency": 41000000, "symbol_rate": 5120000, "power": 47.0}
+  ]
+}
