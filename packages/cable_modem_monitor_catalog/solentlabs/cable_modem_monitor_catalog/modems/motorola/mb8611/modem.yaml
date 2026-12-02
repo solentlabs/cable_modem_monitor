@@ -12,9 +12,9 @@ actions:
     type: hnap
     action_name: SetStatusSecuritySettings
     # "XXX" is NOT a placeholder. The firmware's MotoStatusSecurity.html
-    # really calls GetMotoStatusSecXXX and sends MotoStatusSecXXX: "XXX".
-    # Confirmed by cvonk's restart-flow HAR (issue #60, June 2026): modem
-    # replied SetStatusSecuritySettingsResult: OK, Action: REBOOT.
+    # really calls GetMotoStatusSecXXX and sends MotoStatusSecXXX: "XXX"
+    # (restart-flow HAR, #60). Restart confirmed through the integration
+    # on firmware 8611-19.2.18 (#60, June 2026).
     pre_fetch_action: GetMotoStatusSecXXX
     params:
       MotoStatusSecXXX: XXX

@@ -14,8 +14,7 @@ actions:
     action_name: SetStatusSecuritySettings
     # "XXX" is NOT a placeholder. The firmware really calls
     # GetMotoStatusSecXXX and sends MotoStatusSecXXX: "XXX". Confirmed on
-    # the MB8611 (same firmware family) via cvonk's restart-flow HAR
-    # (issue #60, June 2026); see motorola/mb8611/modem.yaml.
+    # the MB8611 (same firmware family, #60); see motorola/mb8611/modem.yaml.
     pre_fetch_action: GetMotoStatusSecXXX
     params:
       MotoStatusSecXXX: XXX
