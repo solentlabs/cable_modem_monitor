@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **SDMC NE6037 confirmed on hardware (#215).** Hardware 1.0, software
+  7.1.12.3.37, 33 downstream and 6 upstream channels locked. Restart is
+  not yet confirmed on hardware.
+
+### Changed
+
+- **Critical fixes ship in the next beta.** There are no patch releases
+  off a stable version. A stable user who needs a fix before the next
+  stable can turn on pre-releases in HACS.
+- **Contributor PRs move to the beta branch.** Open a PR against `main`
+  as usual; it is moved to the open beta branch before review. Until
+  then its "Require a release branch" step in Changelog Check fails,
+  which is expected and needs no fix.
+
 ### Fixed
 
 - **The custom config error names a phrase the log contains (#243).**
@@ -17,13 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   @jepharaujo.
 - **The setup title keeps the product name.** It reads "Cable Modem
   Monitor" in every language; eight had translated it.
-
-### Changed
-
-- **Contributor PRs move to the beta branch.** Open a PR against `main`
-  as usual; it is moved to the open beta branch before review. Until
-  then its "Require a release branch" step in Changelog Check fails,
-  which is expected and needs no fix.
+- **Intake leaves byte counters out.** It mapped any Octets column to
+  per-channel bytes, which the catalog does not map; the CGA437ATCH4
+  entry drops the counts it shipped. No sensor read them.
 
 ## [3.14.15-beta.11] - 2026-12-01
 
