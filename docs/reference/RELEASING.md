@@ -382,6 +382,10 @@ moving a PR re-runs them. A fork's runs then wait for maintainer
 approval, as #239's did. CodeQL scans the beta branch on push, after
 the merge.
 
+The required `Changelog Check` fails a PR into `main` unless its head is
+a `feature/vX.Y.Z[-beta.N]` or `hotfix/X.Y.Z` branch of this repo, so a
+PR left on `main` shows red before an `--admin` merge.
+
 ### CHANGELOG ownership
 
 Contributors don't write CHANGELOG entries. The maintainer reconciles
