@@ -6,7 +6,7 @@ This document describes how to create a new release of Cable Modem Monitor.
 
 Releases follow a PR-based workflow:
 
-1. **Develop on feature branch** → Run release script (prepares version bump)
+1. **Develop on release branch** → Run release script (prepares version bump)
 2. **Create/update PR** → CI validates, review changes
 3. **Merge to main** → Creates clean history
 4. **Tag main** → Triggers GitHub release workflow
@@ -33,7 +33,7 @@ Releases follow a PR-based workflow:
 
 ## Step-by-Step Release
 
-### 1. Prepare the Release (on feature branch)
+### 1. Prepare the Release (on the release branch)
 
 `make validate-ci` ends with `scripts/check_owned_deps.py`. It is
 informational and always exits 0. It lists only declared versions that
@@ -42,8 +42,8 @@ need a commit and known CVEs in our `==` pins; bump them with the
 release.
 
 ```bash
-# Ensure you're on your feature branch with all changes committed
-git checkout feature/your-branch
+# Ensure you're on the release branch with all changes committed
+git checkout release/vX.Y.Z-beta.N
 git status  # Should be clean
 
 # Run the release script
@@ -89,8 +89,8 @@ git diff
 git add <changed-files>
 git commit -m "chore: bump version to 3.14.0"
 
-# Push your feature branch
-git push origin feature/your-branch
+# Push the release branch
+git push origin release/vX.Y.Z-beta.N
 
 # Create PR if it doesn't exist, or it will update the existing one
 gh pr create --title "feat: v3.14.0 - Your Release Title" --body "..."
@@ -177,7 +177,7 @@ nothing installs until the user chooses it.
 **Where tags live:**
 
 All tags live on `main`, beta and stable alike. A release is cut on a
-short-lived branch off current `main` (`feature/vX.Y.Z-beta.N` for a
+short-lived branch off current `main` (`release/vX.Y.Z-beta.N` for a
 beta), opened as a PR, gated by required-status-checks + commitlint,
 then merged and tagged on the merge commit. Delete the branch after.
 
@@ -197,7 +197,7 @@ stable; that is precedent, not a rule.
 
   ```bash
   git fetch origin
-  git checkout -b feature/vX.Y.Z-beta.N origin/main
+  git checkout -b release/vX.Y.Z-beta.N origin/main
   ```
 
   To bring local `main` current without checking it out, run
@@ -344,20 +344,20 @@ the `custom_components.cable_modem_monitor` logger is captured.
 
 ## Branching and Merging
 
-### Applying a fix to multiple feature branches: rebase, don't cherry-pick
+### Applying a fix to multiple release branches: rebase, don't cherry-pick
 
-When the same fix needs to land on multiple in-flight feature branches
+When the same fix needs to land on multiple in-flight release branches
 (e.g., v3.11.0 and v3.12.0):
 
 1. Commit the fix to the base branch first (e.g., v3.11.0).
 2. Rebase the child branch onto the updated parent:
-   `git checkout feature/v3.12.0 && git rebase feature/v3.11.0`
+   `git checkout release/v3.12.0 && git rebase release/v3.11.0`
 3. Force push the rebased branch: `git push --force-with-lease`
 
 Cherry-picking creates duplicate commits with different SHAs; when the
 branches eventually merge to main, you get duplicate history or merge
 conflicts. The exception is backporting to *unrelated* branches (e.g.,
-a hotfix into an older release line) — cherry-pick is fine there.
+an older release line) — cherry-pick is fine there.
 
 ### Release branches → main: merge commits, not squash
 
@@ -372,19 +372,19 @@ tag*, not the default branch.
 ### Contributor PRs target the open beta branch
 
 Contributors open PRs against `main` (GitHub's default); the maintainer
-retargets each to the open `feature/vX.Y.Z-beta.N` branch with
+retargets each to the open `release/vX.Y.Z-beta.N` branch with
 `gh api repos/solentlabs/cable_modem_monitor/pulls/<n> -X PATCH -f base=<branch>`
 (`gh pr edit --base` fails on a GitHub GraphQL deprecation). The beta
 branch is then the only PR into `main`, so a release arrives as one
-reviewed range. Tests and hassfest run on PRs into `feature/*` as
+reviewed range. Tests and hassfest run on PRs into `release/*` as
 well as `main`, including the `edited` event a base change sends, so
 moving a PR re-runs them. A fork's runs then wait for maintainer
 approval, as #239's did. CodeQL scans the beta branch on push, after
 the merge.
 
 The required `Changelog Check` fails a PR into `main` unless its head is
-a `feature/vX.Y.Z[-beta.N]` or `hotfix/X.Y.Z` branch of this repo, so a
-PR left on `main` shows red before an `--admin` merge.
+a `release/vX.Y.Z[-beta.N]` branch of this repo, so a PR left on `main`
+shows red before an `--admin` merge.
 
 ### CHANGELOG ownership
 
@@ -431,20 +431,14 @@ has failed its reader.
 `Highlights` and `Upgrade Notes` carry a higher bar: those are read
 mid-update. A change can be real, logged, and still not belong there.
 
-## Hotfix Releases
+## Critical Fixes
 
-For urgent fixes to a released version:
-
-```bash
-# Create hotfix branch from the release tag
-git checkout -b hotfix/3.14.1 v3.14.0
-
-# Make fixes, commit, then follow normal release process
-.venv/bin/python scripts/release.py 3.14.1
-# Stage and commit version bump, then push
-git push origin hotfix/3.14.1
-# Create PR, merge, then tag main
-```
+A critical fix ships as the next beta, like any other change: there is
+no hotfix release off a stable tag. Stable users get it at the next
+stable release, or sooner by turning on pre-releases in HACS. A stable
+patch would hide every beta in HACS until the next beta, since HACS
+lists only pre-releases published after the latest stable, and betas
+are the main release path.
 
 ## Release Checklist
 
@@ -453,7 +447,7 @@ git push origin hotfix/3.14.1
 - [ ] CHANGELOG.md `[Unreleased]` reconciled against `git log <last-tag>..HEAD --oneline` — every user-facing commit has an entry (`release.py` promotes `[Unreleased]` verbatim; it does not generate entries)
 - [ ] Version numbers consistent (manifest.json, const.py)
 - [ ] PR reviewed and merged to main
-- [ ] Tag created on main (not feature branch)
+- [ ] Tag created on main (not the release branch)
 - [ ] GitHub Release created automatically
 - [ ] Verify the Marketplace picks up the new version
 

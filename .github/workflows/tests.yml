@@ -2,9 +2,9 @@ name: Tests
 
 on:
   push:
-    branches: [main, "feature/*"]
+    branches: [main, "release/*"]
   pull_request:
-    branches: [main, "feature/*"]
+    branches: [main, "release/*"]
     # "edited" covers a base-branch retarget onto a beta branch.
     types: [opened, edited, synchronize, reopened]
   workflow_dispatch:

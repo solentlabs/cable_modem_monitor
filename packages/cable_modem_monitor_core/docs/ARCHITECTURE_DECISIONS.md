@@ -2543,7 +2543,7 @@ wording survives because a changed string is edited, not retranslated.
 
 **Constrains:** No translation platform writes the language files. A
 hosted platform such as Weblate pushes to one configured branch, while
-each release is cut on a new `feature/*` branch. The process lives in
+each release is cut on a new `release/*` branch. The process lives in
 [TRANSLATION_GUIDE.md](../../../docs/TRANSLATION_GUIDE.md#adding-or-changing-strings).
 
 ## References

@@ -48,7 +48,7 @@ Cable Modem Monitor is maintained by one person, in the evenings, around a day j
 
 ## Privacy and security
 
-The integration reads from the modem's local web interface; the only write action is a user-invoked restart button. GitHub CodeQL scans every push to the main and feature branches, every pull request to main, and weekly.
+The integration reads from the modem's local web interface; the only write action is a user-invoked restart button. GitHub CodeQL scans every push to the main and release branches, every pull request to main, and weekly.
 
 ## Using the integration
 

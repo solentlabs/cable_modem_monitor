@@ -431,7 +431,7 @@ Home Assistant grades only its built-in integrations against its [Integration Qu
 
 ### Security Features
 
-- **CodeQL Scanning**: Automated security analysis on every push to the main and feature branches, every pull request to main, and weekly.
+- **CodeQL Scanning**: Automated security analysis on every push to the main and release branches, every pull request to main, and weekly.
   - **Standard CodeQL Python suite**: 100+ security queries covering OWASP Top 10 and broad CWE coverage — command injection, hardcoded credentials, SSL/TLS misuse, path traversal, XXE, and more.
   - **Custom queries**: One project-specific query at `cable-modem-monitor-ql/queries/no_timeout.ql` flags HTTP requests without explicit timeouts, which would otherwise hang the integration on unreachable modems.
 - **Security Documentation**: See [CodeQL Testing Guide](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/reference/CODEQL_TESTING_GUIDE.md) for details

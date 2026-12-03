@@ -21,7 +21,7 @@ _mod = load_script("scripts/release.py")
 
 _REPO_ROOT = Path("/repo")
 _MAIN = "refs/heads/main"
-_BRANCH = "refs/heads/feature/v9.9.9-beta.1"
+_BRANCH = "refs/heads/release/v9.9.9-beta.1"
 _ALERT = "#1 py/unused-local-variable (note) tests/x.py:10"
 _HEAD_SHA = "a" * 40
 _OLD_SHA = "b" * 40
@@ -32,7 +32,7 @@ class _FakeRun:
 
     def __init__(
         self,
-        branch: str = "feature/v9.9.9-beta.1",
+        branch: str = "release/v9.9.9-beta.1",
         alerts: dict[str, list[str]] | None = None,
         unanalysed: tuple[str, ...] = (),
         analysed_at: dict[str, str] | None = None,

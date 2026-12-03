@@ -260,8 +260,8 @@ commit-lint:
 # changelog-check job. Reports only on lines this branch touches (working
 # tree vs branch point), so published entries that predate the rules are
 # read for context but never flagged. Its two PR-into-main steps (a code
-# change must also change CHANGELOG.md; the head must be a release or
-# hotfix branch of this repo) need the PR's base and head, so they have
+# change must also change CHANGELOG.md; the head must be a release
+# branch of this repo) need the PR's base and head, so they have
 # no local mirror. See RELEASING.md § CHANGELOG ownership and § Contributor
 # PRs target the open beta branch.
 changelog-check:
