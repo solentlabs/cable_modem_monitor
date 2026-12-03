@@ -113,7 +113,7 @@
       "session_rejected": "Login realizado com sucesso, mas o modem recusou a requisição de dados.\n\nO login funcionou, portanto não é um problema de usuário ou senha. O log do Home Assistant já contém um aviso sobre a requisição que falhou, com a resposta do modem.",
       "parse_failed": "Conectado, mas não foi possível ler os dados do modem.\n\nIsso pode significar que seu modem precisa de uma seleção de variante diferente. Tente voltar e selecionar outra opção, ou verifique se o firmware do seu modem é suportado.",
       "unknown": "Erro inesperado. Verifique os logs do Home Assistant para detalhes.",
-      "custom_yaml_invalid": "A configuração do modem não é um YAML válido ou não segue o formato do modem.yaml. Os detalhes estão no relatório de configuração personalizada no log do Home Assistant.",
+      "custom_yaml_invalid": "A configuração do modem não é um YAML válido ou não segue o formato do modem.yaml. Para ver os detalhes, abra o log do Home Assistant e pesquise \"custom config report\".",
       "custom_attempt_failed": "O teste falhou. Abra o log do Home Assistant e pesquise \"custom config report\": ele mostra cada etapa e o que o modem respondeu. Aqui, uma falha de login pode vir da sua configuração editada, não só do usuário ou da senha."
     },
     "abort": {
@@ -174,7 +174,7 @@
       "parse_failed": "Conectado, mas não foi possível ler os dados do modem.",
       "unknown": "Erro inesperado. Verifique os logs do Home Assistant.",
       "custom_attempt_failed": "O teste falhou. Abra o log do Home Assistant e pesquise \"custom config report\": ele mostra cada etapa e o que o modem respondeu. Aqui, uma falha de login pode vir da sua configuração editada, não só do usuário ou da senha.",
-      "custom_yaml_invalid": "A configuração do modem não é um YAML válido ou não segue o formato do modem.yaml. Os detalhes estão no relatório de configuração personalizada no log do Home Assistant.",
+      "custom_yaml_invalid": "A configuração do modem não é um YAML válido ou não segue o formato do modem.yaml. Para ver os detalhes, abra o log do Home Assistant e pesquise \"custom config report\".",
       "scan_interval_out_of_range": "Digite 00:00:00 para desativar a consulta, ou um tempo de 30 segundos a 24 horas.",
       "health_check_interval_out_of_range": "Digite 00:00:00 para desativar as verificações de saúde, ou um tempo de 10 segundos a 24 horas."
     },
