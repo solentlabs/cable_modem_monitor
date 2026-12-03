@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Kabelmodem Monitor",
+        "title": "Cable Modem Monitor",
         "description": "{icon}Hoe wil je je modem toevoegen?",
         "menu_options": {
           "manufacturer": "Modem toevoegen",
@@ -10,7 +10,7 @@
         }
       },
       "manufacturer": {
-        "title": "Kabelmodem Monitor",
+        "title": "Cable Modem Monitor",
         "description": "Selecteer een fabrikant of kies 'Alle'. Met 'Automatisch detecteren' kun je je modem op het netwerk zoeken.",
         "data": {
           "manufacturer": "Fabrikant"
@@ -113,7 +113,7 @@
       "session_rejected": "Aanmelding geslaagd, maar de modem weigerde het gegevensverzoek.\n\nDe aanmelding werkte, dus dit is geen probleem met de gebruikersnaam of het wachtwoord. Het Home Assistant-logboek bevat al een waarschuwing over het mislukte verzoek met het antwoord van de modem.",
       "parse_failed": "Verbonden, maar kon de modemgegevens niet lezen.\n\nDit kan betekenen dat uw modem een andere variantselectie nodig heeft. Probeer terug te gaan en een andere optie te kiezen, of controleer of de firmware van uw modem wordt ondersteund.",
       "unknown": "Onverwachte fout. Controleer de Home Assistant-logs voor details.",
-      "custom_yaml_invalid": "De modemconfiguratie is geen geldige YAML of past niet bij het modem.yaml-formaat. De details staan in het custom-config-rapport in het Home Assistant-logboek.",
+      "custom_yaml_invalid": "De modemconfiguratie is geen geldige YAML of past niet bij het modem.yaml-formaat. Open voor de details het Home Assistant-logboek en zoek op \"custom config report\".",
       "custom_attempt_failed": "De test is mislukt. Open het Home Assistant-logboek en zoek op \"custom config report\": daar staat elke stap en wat de modem antwoordde. Een mislukte aanmelding kan hier ook door je bewerkte configuratie komen, niet alleen door gebruikersnaam of wachtwoord."
     },
     "abort": {
@@ -174,7 +174,7 @@
       "parse_failed": "Verbonden, maar kon de modemgegevens niet lezen.",
       "unknown": "Onverwachte fout. Controleer de Home Assistant-logs.",
       "custom_attempt_failed": "De test is mislukt. Open het Home Assistant-logboek en zoek op \"custom config report\": daar staat elke stap en wat de modem antwoordde. Een mislukte aanmelding kan hier ook door je bewerkte configuratie komen, niet alleen door gebruikersnaam of wachtwoord.",
-      "custom_yaml_invalid": "De modemconfiguratie is geen geldige YAML of past niet bij het modem.yaml-formaat. De details staan in het custom-config-rapport in het Home Assistant-logboek.",
+      "custom_yaml_invalid": "De modemconfiguratie is geen geldige YAML of past niet bij het modem.yaml-formaat. Open voor de details het Home Assistant-logboek en zoek op \"custom config report\".",
       "scan_interval_out_of_range": "Voer 00:00:00 in om het opvragen uit te schakelen, of een tijd van 30 seconden tot 24 uur.",
       "health_check_interval_out_of_range": "Voer 00:00:00 in om de bereikbaarheidscontroles uit te schakelen, of een tijd van 10 seconden tot 24 uur."
     },

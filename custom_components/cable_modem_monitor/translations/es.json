@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Monitor de Módem de Cable",
+        "title": "Cable Modem Monitor",
         "description": "{icon}¿Cómo quieres añadir tu módem?",
         "menu_options": {
           "manufacturer": "Añadir módem",
@@ -10,7 +10,7 @@
         }
       },
       "manufacturer": {
-        "title": "Monitor de Módem de Cable",
+        "title": "Cable Modem Monitor",
         "description": "Selecciona un fabricante o elige 'Todos'. Con 'Detectar automáticamente' puedes buscar tu módem en la red.",
         "data": {
           "manufacturer": "Fabricante"
@@ -113,7 +113,7 @@
       "session_rejected": "Inicio de sesión correcto, pero el módem rechazó la solicitud de datos.\n\nEl inicio de sesión funcionó, así que no es un problema de usuario ni de contraseña. El registro de Home Assistant ya contiene una advertencia sobre la solicitud fallida con la respuesta del módem.",
       "parse_failed": "Conectado, pero no se pudieron leer los datos del módem.\n\nEsto puede significar que tu módem necesita una selección de variante diferente. Intenta volver atrás y seleccionar otra opción, o verifica que el firmware de tu módem sea compatible.",
       "unknown": "Error inesperado. Revisa los registros de Home Assistant para más detalles.",
-      "custom_yaml_invalid": "La configuración del módem no es YAML válido o no coincide con el formato de modem.yaml. Los detalles están en el informe de configuración personalizada del registro de Home Assistant.",
+      "custom_yaml_invalid": "La configuración del módem no es YAML válido o no coincide con el formato de modem.yaml. Para ver los detalles, abre el registro de Home Assistant y busca \"custom config report\".",
       "custom_attempt_failed": "La prueba falló. Abre el registro de Home Assistant y busca \"custom config report\": muestra cada paso y lo que respondió el módem. Aquí un fallo de inicio de sesión puede deberse a tu configuración editada, no solo al usuario o la contraseña."
     },
     "abort": {
@@ -174,7 +174,7 @@
       "parse_failed": "Conectado, pero no se pudieron leer los datos del módem.",
       "unknown": "Error inesperado. Revisa los registros de Home Assistant.",
       "custom_attempt_failed": "La prueba falló. Abre el registro de Home Assistant y busca \"custom config report\": muestra cada paso y lo que respondió el módem. Aquí un fallo de inicio de sesión puede deberse a tu configuración editada, no solo al usuario o la contraseña.",
-      "custom_yaml_invalid": "La configuración del módem no es YAML válido o no coincide con el formato de modem.yaml. Los detalles están en el informe de configuración personalizada del registro de Home Assistant.",
+      "custom_yaml_invalid": "La configuración del módem no es YAML válido o no coincide con el formato de modem.yaml. Para ver los detalles, abre el registro de Home Assistant y busca \"custom config report\".",
       "scan_interval_out_of_range": "Introduce 00:00:00 para desactivar la consulta, o un tiempo de 30 segundos a 24 horas.",
       "health_check_interval_out_of_range": "Introduce 00:00:00 para desactivar las verificaciones de estado, o un tiempo de 10 segundos a 24 horas."
     },

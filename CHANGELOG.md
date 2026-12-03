@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The custom config error names a phrase the log contains (#243).**
+  When a custom config is not valid YAML, the setup and Configure error
+  tells you to search the Home Assistant log for "custom config report".
+  Every language but English had translated that phrase, which the
+  English-only log never contains. Contributed for Portuguese by
+  @jepharaujo.
+- **The setup title keeps the product name.** It reads "Cable Modem
+  Monitor" in every language; eight had translated it.
+
+### Changed
+
+- **Contributor PRs move to the beta branch.** Open a PR against `main`
+  as usual; it is moved to the open beta branch before review. Until
+  then its "Require a release branch" step in Changelog Check fails,
+  which is expected and needs no fix.
+
 ## [3.14.15-beta.11] - 2026-12-01
 
 ### Added

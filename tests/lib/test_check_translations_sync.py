@@ -2,9 +2,10 @@
 
 strings.json is the source of truth for a HA custom component and
 translations/*.json is what the UI renders. Drift shows users raw key
-names. Five distinct failures are gated: structural drift, values left
-identical to English, placeholders that differ from English, English
-changed since the languages were translated, and silent de-accenting.
+names. Six distinct failures are gated: structural drift, values left
+identical to English, placeholders that differ from English, kept-English
+terms translated, English changed since the languages were translated,
+and silent de-accenting.
 
 That last one is why this script matters most. In cd0376a1, regenerating
 the locale files stripped accents wholesale — French diacritic density
@@ -14,7 +15,7 @@ rather than "is correct". The density floors exist to catch exactly that
 collapse, and until now nothing proved they still fire.
 
 Coverage breakdown per docs/CODE_REVIEW.md § Test File Standards:
-- The seven pure checkers — table-driven and behavioural on small dicts.
+- The eight pure checkers — table-driven and behavioural on small dicts.
 - ``main`` — behavioural, with the module's path constants pointed at a
   tmp_path tree.
 - Guard cases (_ALLOW_IDENTICAL, out-of-scope keys, unlisted locales)
@@ -191,6 +192,42 @@ def test_out_of_scope_placeholders_are_ignored() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Kept English — names and log text a translation must not translate
+# ---------------------------------------------------------------------------
+
+
+# fmt: off
+KEPT_ENGLISH = [
+    pytest.param('Find "custom config report"', 'Cherchez "custom config report"', True,  id="kept"),
+    pytest.param("Ping and HTTP",               "ping et HTTP",                    True,  id="case-differs"),
+    pytest.param("Home Assistant network",      "Home Assistants nätverk",         True,  id="inflected"),
+    pytest.param("No terms here",               "Aucun terme ici",                 True,  id="english-uses-none"),
+    pytest.param("In the mapping",              "Dans la table",                   True,  id="en-term-in-word"),
+    pytest.param("Home Assistant log",          "打开Home Assistant日志",            True,  id="kept-next-to-cjk"),
+    pytest.param("Ping times",                  "Temps du mapping",                False, id="tr-term-in-word"),
+    pytest.param("Basic settings",              "Paramètres de base",              True,  id="everyday-word"),
+    pytest.param("The custom config report",    "Le rapport de configuration",     False, id="report-translated"),
+    pytest.param("Cable Modem Monitor",         "Moniteur de Modem Câble",         False, id="product-translated"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(("english", "translated", "passes"), KEPT_ENGLISH)
+def test_check_kept_english(english: str, translated: str, passes: bool) -> None:
+    """A term the English uses must survive translation; matched case-insensitively from a word start."""
+    errors = _mod._check_kept_english(
+        {"config.step.title": english}, {"config": {"step": {"title": translated}}}, "fr.json"
+    )
+    assert (errors == []) is passes
+
+
+def test_out_of_scope_kept_english_is_ignored() -> None:
+    """Out-of-scope keys are not in language files, so they are not compared."""
+    en = {"entity.sensor.status.name": "Cable Modem Monitor"}
+    assert _mod._check_kept_english(en, {"entity": {"sensor": {"status": {"name": "Moniteur"}}}}, "fr.json") == []
+
+
+# ---------------------------------------------------------------------------
 # English snapshot — a changed English string must reach every language
 # ---------------------------------------------------------------------------
 
@@ -333,6 +370,15 @@ def test_gate_fails_on_a_changed_placeholder(gate, capsys: pytest.CaptureFixture
     fr = {"config": {"step": {"user": {"title": "Configurer", "description": "Saisissez l'adresse {hote}"}}}}
     assert gate(strings, {"en": strings, "fr": fr}) == 1
     assert "placeholders differ from English" in capsys.readouterr().out
+
+
+def test_gate_fails_on_a_translated_kept_term(gate, capsys: pytest.CaptureFixture[str]) -> None:
+    strings = {"config": {"step": {"user": {"title": "Set up", "description": 'Search for "custom config report"'}}}}
+    fr = {
+        "config": {"step": {"user": {"title": "Configurer", "description": "Recherchez le rapport de configuration"}}}
+    }
+    assert gate(strings, {"en": strings, "fr": fr}) == 1
+    assert "translated that stay in English" in capsys.readouterr().out
 
 
 _STRINGS_EDITED = {
