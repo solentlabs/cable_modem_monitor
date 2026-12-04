@@ -17,7 +17,7 @@ detection:
   http_headers:
     - "lighttpd"
 
-status: awaiting_verification
+status: confirmed
 
 sources:
   release_date: "[ARRIS press release](https://prnewswire.com/news-releases/arris-announces-newest-broadband-deployment-with-comcast-300141891.html) on launching the TG1682 with Comcast as part of its XB3 service; [Lightwave, 2015-09-14](https://lightwaveonline.com/broadband/article/55025180/comcast-deploys-arris-docsis-gateway) reports the Comcast deployment. FCC grant UIDTG1682 dates to 2014-05-19 ([fccid.io](https://fccid.io/UIDTG1682))."

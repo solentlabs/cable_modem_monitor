@@ -745,8 +745,8 @@ Related to #<issue>
 ```
 
 Reply on the originating issue with a short, personal close: thank
-the contributor, point them at the `Cable Modem Monitor: Generate
-Dashboard Card` action under **Tools > Actions**, and invite a
+the contributor, point them at the Cable Modem card (open a
+dashboard, **Edit > Add card**, pick **Cable Modem**), and invite a
 fresh issue if anything looks off later. Then close the issue.
 
 ## Confirmation Gotchas

@@ -2,7 +2,7 @@
 
 > Auto-generated. Run `scripts/generate_catalog_index.py` to refresh.
 
-**54 configurations supported** — 40 confirmed on real hardware, 14 awaiting verification.
+**54 configurations supported** — 41 confirmed on real hardware, 13 awaiting verification.
 
 ---
 
@@ -54,7 +54,6 @@ and share a diagnostics snapshot.
 
 | Modem | Transport | ISPs | Capture | Restart |
 |-------|-----------|------|---------|---------|
-| TG1682G | HTML | Comcast, Cox, Xfinity | — | n/a |
 | G54 | HTML | Cox, Spectrum, Xfinity | generated | n/a |
 | CM2000 | HTML | Comcast, Cox, Spectrum, Xfinity | reconstructed | captured |
 | CM2500 | HTML | Comcast, Cox, Spectrum | reconstructed | captured |
@@ -99,6 +98,7 @@ Entries with an open capability gap are listed above, not here.
 | SB8200 (php) | HTML | RCN | — | n/a |
 | SBG7400AC2 | HTML | Cox | — | captured |
 | SBG8300 | HTML | Comcast, Cox, Spectrum | — | captured |
+| TG1682G | HTML | Comcast, Cox, Xfinity | — | n/a |
 | TG3442DE | HTML | Vodafone DE | — | captured |
 | TG3442S | HTML | LIWEST | — | captured |
 | TM1602A | HTML | Spectrum | — | n/a |
