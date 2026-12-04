@@ -14,6 +14,7 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
+import voluptuous as vol
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.translation import async_get_translations
@@ -102,18 +103,26 @@ async def _start(hass: HomeAssistant, detections: list[Detection]) -> Any:
 def _selector_config(result: Any, field: str) -> dict[str, Any]:
     schema = result["data_schema"].schema
     key = next(k for k in schema if k == field)
-    return schema[key].serialize()["selector"]["select"]
+    config: dict[str, Any] = schema[key].serialize()["selector"]["select"]
+    return config
 
 
 def _options(result: Any, field: str) -> list[dict[str, str]]:
     return list(_selector_config(result, field)["options"])
 
 
-async def test_auto_detect_is_the_second_step_1a_option(hass: HomeAssistant):
-    """Auto-detect sits below All while its matching is a best attempt."""
+def _default(result: Any, field: str) -> Any:
+    """The preselected value of ``field``, or None when the form preselects nothing."""
+    key = next(k for k in result["data_schema"].schema if k == field)
+    return None if key.default is vol.UNDEFINED else key.default()
+
+
+async def test_auto_detect_is_the_preselected_step_1a_option(hass: HomeAssistant):
+    """Auto-detect is preselected, listed second below All."""
     with patch(f"{_CF}.load_modem_catalog", return_value=CATALOG):
         result: Any = await start_add_modem(hass)
 
+    assert _default(result, "manufacturer") == "auto_detect"
     manufacturer = _selector_config(result, "manufacturer")
     assert manufacturer["translation_key"] == "manufacturer"
     assert [option["value"] for option in manufacturer["options"]] == [
@@ -314,6 +323,7 @@ async def test_choose_manually_goes_straight_to_step_1a_with_the_host_carried(ha
         result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input={"choice": "manual"})
         assert result.get("step_id") == "manufacturer"
         assert "auto_detect" not in [o["value"] for o in _options(result, "manufacturer")]
+        assert _default(result, "manufacturer") is None
 
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], user_input={"manufacturer": "all_manufacturers"}

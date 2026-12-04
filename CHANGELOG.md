@@ -22,6 +22,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as usual; it is moved to the open beta branch before review. Until
   then its "Require a release branch" step in Changelog Check fails,
   which is expected and needs no fix.
+- **Auto-detect is preselected.** The first setup step opens with
+  Auto-detect chosen, so Submit looks for your modem on the network.
+  Pick a manufacturer or All to choose by hand.
 - **Intake types downstream channels by modulation.** When Core
   recognizes every modulation a downstream table shows, the generated
   config derives each channel's type from its modulation, in place of

@@ -306,14 +306,16 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
         options = [selector.SelectOptionDict(value=_ALL_MANUFACTURERS, label=_ALL_MANUFACTURERS)] + [
             selector.SelectOptionDict(value=m, label=m) for m in get_manufacturers(self._summaries)
         ]
+        manufacturer = vol.Required("manufacturer")
         if not self._detect_attempted:
             options.insert(1, selector.SelectOptionDict(value=_AUTO_DETECT, label=_AUTO_DETECT))
+            manufacturer = vol.Required("manufacturer", default=_AUTO_DETECT)
 
         return self.async_show_form(
             step_id="manufacturer",
             data_schema=vol.Schema(
                 {
-                    vol.Required("manufacturer"): selector.SelectSelector(
+                    manufacturer: selector.SelectSelector(
                         selector.SelectSelectorConfig(
                             options=options,
                             translation_key="manufacturer",
