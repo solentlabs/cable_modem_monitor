@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Supported Modems](https://img.shields.io/badge/Supported%20Modems-View%20Catalog-blue.svg)](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md#supported-modems)
 
-A Home Assistant integration for DOCSIS cable modems. Your modem's status page only shows right now. When the internet drops at 9 pm, the evidence is gone by morning. Cable Modem Monitor keeps watching: it notices when the modem stops answering, and keeps a history of every channel's power, signal to noise and errors, so the bad hour is still there when you go looking.
+A Home Assistant integration for DOCSIS cable modems. It records every channel's power, signal to noise and error counts over time, and flags when the modem stops responding, so you have a history to check when the connection acts up.
 
 Reads straight from the modem, nothing leaves your network. Works with ARRIS, Motorola, Netgear, Technicolor and more: [check yours](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md#supported-modems).
 
