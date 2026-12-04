@@ -1,26 +1,21 @@
 name: Check Commit Email Privacy
 
-# pull_request_target, not pull_request: a PR from a fork runs pull_request
-# with a read-only token, so the informational comment 403s and the check
-# reports failure even though it passed. pull_request_target runs with this
-# repo's token instead.
-#
-# SAFETY: this workflow must never execute code from the PR. It checks out
-# the base branch (the default under pull_request_target) and reads only
-# commit metadata (author name and email) from the PR head. Do not add a
-# checkout of the PR head, and do not run scripts, builds, or installs from
-# it.
+# A reminder, never a block: commits authored with a personal email get a
+# warning on the PR's checks and a note in the run summary. The job stays
+# green. It needs only read access, so it runs on pull_request, including
+# PRs from forks. It names the commit and author, never the address: the run
+# is public.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
 
 jobs:
   check-email:
     name: Check for Personal Emails
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
 
     steps:
       - name: Checkout code
@@ -29,167 +24,55 @@ jobs:
           fetch-depth: 0
 
       - name: Check commit author emails
-        id: check-emails
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          # Metadata only. Fetch the PR head into a local ref; nothing from it
-          # is ever executed.
-          git fetch origin ${{ github.base_ref }}
-          git fetch origin refs/pull/${{ github.event.pull_request.number }}/head:pr-head
-
           # Allowed email patterns
           ALLOWED_PATTERNS=(
             "@users.noreply.github.com$"
             "^noreply@anthropic.com$"
             "^noreply@github.com$"
-            "^.*\[bot\]@users.noreply.github.com$"
           )
 
-          # Check each commit
-          FOUND_PERSONAL=0
-          PERSONAL_EMAIL_COMMITS=""
-
-          for commit in $(git rev-list origin/${{ github.base_ref }}..pr-head); do
-            EMAIL=$(git log -1 --format='%ae' $commit)
-            AUTHOR=$(git log -1 --format='%an' $commit)
-            SHORT=$(git rev-parse --short $commit)
-
+          FOUND=""
+          for commit in $(git rev-list "$BASE_SHA..$HEAD_SHA"); do
+            EMAIL=$(git log -1 --format='%ae' "$commit")
+            echo "::add-mask::$EMAIL"
             ALLOWED=0
             for pattern in "${ALLOWED_PATTERNS[@]}"; do
-              if echo "$EMAIL" | grep -qE "$pattern"; then
+              if grep -qE "$pattern" <<< "$EMAIL"; then
                 ALLOWED=1
                 break
               fi
             done
-
             if [ $ALLOWED -eq 0 ]; then
-              # The address is never carried past this step. Naming a commit
-              # and its author is enough for the contributor to act, and the
-              # comment is permanently public, so printing the address there
-              # creates the exposure the check exists to warn about. The mask
-              # keeps a later debug echo from reintroducing it via the log.
-              echo "::add-mask::$EMAIL"
-              FOUND_PERSONAL=1
-              PERSONAL_EMAIL_COMMITS="${PERSONAL_EMAIL_COMMITS}\n- \`${SHORT}\` by ${AUTHOR}"
+              FOUND="${FOUND}- \`$(git rev-parse --short "$commit")\` by $(git log -1 --format='%an' "$commit")"$'\n'
             fi
           done
 
-          if [ $FOUND_PERSONAL -eq 1 ]; then
-            echo "found_personal=true" >> $GITHUB_OUTPUT
-            echo "commits<<EOF" >> $GITHUB_OUTPUT
-            echo -e "$PERSONAL_EMAIL_COMMITS" >> $GITHUB_OUTPUT
-            echo "EOF" >> $GITHUB_OUTPUT
-            echo ""
-            echo "⚠️  Personal email(s) detected in commits (informational only)"
-            echo "    This check does NOT block the PR - it's just a friendly reminder."
-          else
-            echo "found_personal=false" >> $GITHUB_OUTPUT
-            echo "✅ All commit emails are privacy-safe!"
+          if [ -z "$FOUND" ]; then
+            echo "✅ All commit emails are privacy-safe."
+            exit 0
           fi
 
-      - name: Comment on PR (informational)
-        if: steps.check-emails.outputs.found_personal == 'true'
-        uses: actions/github-script@v9
-        env:
-          PERSONAL_EMAIL_COMMITS: ${{ steps.check-emails.outputs.commits }}
-        with:
-          script: |
-            // Check if we already commented on this PR to avoid spam.
-            // Paginated: an unpaginated read stops at 30 comments, and missing
-            // the existing comment on a long thread posts the address twice.
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-            });
-
-            const botComment = comments.find(comment =>
-              comment.body.includes('Personal Email Detected in Commits') &&
-              comment.user.type === 'Bot'
-            );
-
-            if (botComment) {
-              console.log('Already commented on this PR, skipping');
-              return;
-            }
-
-            const commits = process.env.PERSONAL_EMAIL_COMMITS;
-
-            const message = [
-              '## :information_source: Personal Email Detected in Commits',
-              '',
-              '> **Note:** This is an informational check only. It does **not** block your PR.',
-              '',
-              'These commits were authored with a personal email address rather than',
-              'a GitHub noreply address:',
-              commits,
-              '',
-              'The address is deliberately not repeated here, because this comment is',
-              'public. To see it: `git log --format=\'%h %ae\' -2`',
-              '',
-              '### Why This Matters',
-              'Personal emails in git history are **permanently public** and can be harvested by spammers.',
-              '',
-              '### How to Fix (Optional but Recommended)',
-              '',
-              '1. **Configure GitHub email privacy:**',
-              '   - Go to [GitHub Email Settings](https://github.com/settings/emails)',
-              '   - Check "Keep my email addresses private"',
-              '   - Copy your noreply address (e.g., `ID+username@users.noreply.github.com`)',
-              '',
-              '2. **For this repo, run the setup script:**',
-              '   ```bash',
-              '   ./scripts/dev/setup-git-email.sh',
-              '   ```',
-              '',
-              '3. **Or use VS Code task:** "Setup Git Email Privacy"',
-              '',
-              '### For Future Commits',
-              'Once configured, all your future commits will use the privacy-safe email automatically.',
-              '',
-              '---',
-              '*This check helps protect contributor privacy. Feel free to merge if you\'re okay with the email being public.*',
-            ].join('\n');
-
-            await github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: message
-            });
-
-      # The comment must not outlive the fix it asks for. Once the contributor
-      # has rewritten their commits the check passes, but the comment stays on
-      # the PR with the address in plain text and only a maintainer can remove
-      # it. Deleting it here closes that gap without anyone having to ask.
-      - name: Remove the comment once the emails are fixed
-        if: steps.check-emails.outputs.found_personal == 'false'
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-            });
-
-            const botComment = comments.find(comment =>
-              comment.body.includes('Personal Email Detected in Commits') &&
-              comment.user.type === 'Bot'
-            );
-
-            if (!botComment) {
-              return;
-            }
-
-            // Best effort: a cleanup failure must not turn the check red for a
-            // contributor whose commits are already correct.
-            try {
-              await github.rest.issues.deleteComment({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                comment_id: botComment.id,
-              });
-              console.log(`Removed the stale comment ${botComment.id}`);
-            } catch (error) {
-              core.warning(`Could not remove the stale comment: ${error.message}`);
-            }
+          echo "::warning title=Personal email in commits::Some commits carry a personal email address, which stays public in git history. This does not block the PR; the run summary says how to fix it."
+          {
+            echo "## Personal email in commits"
+            echo
+            echo "These commits were authored with a personal email address rather"
+            echo "than a GitHub noreply address. It does not block the PR, but the"
+            echo "address stays public in git history once merged."
+            echo
+            echo -n "$FOUND"
+            echo
+            echo "To see the address: \`git log --format='%h %ae' $BASE_SHA..HEAD\`"
+            echo
+            echo "**To fix (optional):**"
+            echo
+            echo "1. In [GitHub email settings](https://github.com/settings/emails),"
+            echo "   check \"Keep my email addresses private\" and copy your noreply address."
+            echo "2. Use it for this repository: \`./scripts/dev/setup-git-email.sh\`"
+            echo "3. Rewrite the commits, e.g. \`git rebase --exec 'git commit --amend --no-edit --reset-author' $BASE_SHA\`,"
+            echo "   then force-push the branch."
+          } >> "$GITHUB_STEP_SUMMARY"
