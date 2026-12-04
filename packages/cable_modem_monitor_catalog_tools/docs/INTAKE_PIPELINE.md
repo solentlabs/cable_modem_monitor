@@ -519,7 +519,8 @@ host of the final landing response, sent without a `Cookie` header, since a requ
 does not show what a credential-free one returns. A HAR with no such
 request is graded on the landing reply alone. The report prints how many
 HARs called for an info page, how many recorded it credential-free, and
-how many of those named their own entry.
+how many of those named their own entry, then one line per HAR with the
+path and the entries the page named.
 
 ### Entry outcomes
 

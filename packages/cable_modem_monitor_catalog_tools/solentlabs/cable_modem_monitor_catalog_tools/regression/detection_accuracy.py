@@ -21,7 +21,9 @@ from solentlabs.cable_modem_monitor_core.detection import (
     Observation,
     PageMatch,
     Reply,
+    combine,
     describe_response,
+    info_path,
     match_page,
     narrow,
     read_reply,
@@ -66,6 +68,11 @@ class DetectionResult:
     candidates: int = 0
     tier_1: int = 0
     declared: list[str] = field(default_factory=list)
+    # DETECTION_SPEC.md § Info page: the path info_path() asked for, whether the HAR
+    # recorded a credential-free GET of it, and the entries that page named.
+    info_path: str | None = None
+    info_recorded: bool = False
+    info_models: list[Path] = field(default_factory=list)
 
 
 def _is_root_get(entry: dict[str, Any]) -> bool:
@@ -133,6 +140,22 @@ def landing_response(entries: list[dict[str, Any]]) -> LandingResponse | None:
     )
 
 
+def info_response(entries: list[dict[str, Any]], landing_url: str, path: str) -> dict[str, Any] | None:
+    """The recorded ``GET`` of ``path`` on the landing response's scheme and host, sent without a ``Cookie``."""
+    origin = urlparse(landing_url)
+    for e in entries:
+        request = e.get("request", {})
+        url = urlparse(request.get("url", ""))
+        if (
+            request.get("method", "").upper() == "GET"
+            and (url.scheme, url.netloc, url.path) == (origin.scheme, origin.netloc, path)
+            and not url.query
+            and not any(h["name"].lower() == "cookie" for h in request.get("headers", []))
+        ):
+            return dict(e["response"])
+    return None
+
+
 def _cookie_names(response: dict[str, Any]) -> list[str]:
     """Names of the cookies one recorded response sets, from its Set-Cookie headers and its cookies list."""
     names = [
@@ -175,6 +198,15 @@ def grade_har(
     match = match_page(text, summaries)
     reply = read_reply(landing.hops, landing.cookies)
     candidates = narrow(summaries, match, reply, observation)
+    path = info_path(candidates, observation)
+    recorded = info_response(entries, landing.url, path) if path else None
+    info_models: list[Path] = []
+    if recorded is not None and recorded.get("status") == 200:
+        _, info_text = describe_response(urljoin(landing.url, path), 200, _header_map(recorded), _body(recorded))
+        info = match_page(info_text, summaries)
+        info_models = [s.path for s in info.models]
+        match = combine(match, info)
+        candidates = narrow(summaries, match, reply, observation)
     own = next((c for c in candidates if c.summary.path == entry.path), None)
     return DetectionResult(
         modem,
@@ -189,6 +221,9 @@ def grade_har(
         candidates=len(candidates),
         tier_1=sum(1 for c in candidates if c.tier == 1),
         declared=[*entry.landing_signals.paths, *entry.landing_signals.cookies],
+        info_path=path,
+        info_recorded=recorded is not None,
+        info_models=info_models,
     )
 
 
@@ -237,6 +272,8 @@ def render_detection_report(results: list[DetectionResult]) -> str:
             f" tier 1 mean {sum(r.tier_1 for r in graded) / len(graded):.1f}"
         )
 
+    lines.extend(_info_page_lines(results))
+
     lost = [r for r in results if r.entry_outcome == "LOST"]
     lines.append("  LOST: none" if not lost else "  LOST (a real modem removed, fails the regression):")
     for r in lost:
@@ -261,6 +298,24 @@ def render_detection_report(results: list[DetectionResult]) -> str:
         assert r.observation is not None
         lines.append(f"    {r.modem} ({r.har_file}): {_describe_observation(r.observation)}")
     return "\n".join(lines)
+
+
+def _info_page_lines(results: list[DetectionResult]) -> list[str]:
+    """How many HARs called for an info page, recorded it credential-free and named their own entry; one line each."""
+    called = [r for r in results if r.info_path]
+    recorded = [r for r in called if r.info_recorded]
+    own = [r for r in recorded if r.entry_path in r.info_models]
+    lines = [
+        f"  Info page: called for {len(called)}, recorded credential-free {len(recorded)},"
+        f" named its own entry {len(own)}"
+    ]
+    for r in called:
+        if not r.info_recorded:
+            seen = "not recorded credential-free"
+        else:
+            seen = "names " + (", ".join(p.name for p in r.info_models) or "nothing")
+        lines.append(f"    {r.modem} ({r.har_file}): {r.info_path} {seen}")
+    return lines
 
 
 def landing_captures(results: list[DetectionResult]) -> list[Capture]:

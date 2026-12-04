@@ -86,6 +86,9 @@ def read_reply(
 def info_path(candidates: list[Candidate], observation: Observation) -> str | None: ...
 
 
+def combine(landing: PageMatch, info: PageMatch) -> PageMatch: ...
+
+
 def narrow(
     summaries: list[ModemSummary], match: PageMatch, reply: Reply, observation: Observation
 ) -> list[Candidate]: ...
@@ -97,8 +100,8 @@ def describe_response(
 ```
 
 `detect()` returns one `Detection` per address that answered. An empty
-list means nothing answered. `match_page()`, `read_reply()`, `narrow()`
-and `info_path()` are the pure steps: `detect()` calls them on each
+list means nothing answered. `match_page()`, `read_reply()`, `narrow()`,
+`info_path()` and `combine()` are the pure steps: `detect()` calls them on each
 probed host, and the accuracy report calls them on captured replies, so
 runtime and report cannot drift. `describe_response()` turns a landing
 or info page response into its `Observation` and the text `match_page()` reads, with
@@ -238,9 +241,10 @@ when all of these hold:
 `detect()` then sends one credential-free `GET` of that path to the
 scheme and host of the final landing response: a fresh session, no
 cookies, no redirects followed. A `200` response's text, built as in
-§ API by `describe_response()`, goes through `match_page()`; its models
-and buckets join the landing match, and `narrow()` runs again on the
-combined match. Any other outcome leaves the landing result as it was.
+§ API by `describe_response()`, goes through `match_page()`; `combine()`
+adds its models, buckets and matched names to the landing match, each
+once, and `narrow()` runs again on the combined match. Any other outcome
+leaves the landing result as it was.
 The info page only orders candidates: its observation is not read, and
 the contradiction rule reads the landing response alone.
 

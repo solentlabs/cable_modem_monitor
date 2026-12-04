@@ -203,9 +203,14 @@ def read_reply(hops: Sequence[tuple[str, Mapping[str, str], bytes]], cookies: It
 # ---------------------------------------------------------------------------
 
 
+def _no_auth(entry: ModemSummary) -> bool:
+    """True when every variant of the entry has ``auth.strategy: none``."""
+    return bool(entry.auth_strategies) and set(entry.auth_strategies) == {"none"}
+
+
 def _contradicted(entry: ModemSummary, observation: Observation) -> bool:
     """A login form contradicts an entry every variant of which needs no login."""
-    return observation.password_field and bool(entry.auth_strategies) and set(entry.auth_strategies) == {"none"}
+    return observation.password_field and _no_auth(entry)
 
 
 def narrow(summaries: list[ModemSummary], match: PageMatch, reply: Reply, observation: Observation) -> list[Candidate]:
@@ -229,6 +234,30 @@ def narrow(summaries: list[ModemSummary], match: PageMatch, reply: Reply, observ
         ranked.append(Candidate(entry, tier, signals, named=id(entry) in named))
     # Stable: catalog order within a group. A named model outranks a shared signal.
     return sorted(ranked, key=lambda c: (c.tier, not c.named))
+
+
+def info_path(candidates: list[Candidate], observation: Observation) -> str | None:
+    """The one page worth reading when tier 1 is a tie the landing page names none of; else None."""
+    tier_1 = [c for c in candidates if c.tier == 1]
+    if len(tier_1) < 2 or any(c.named for c in tier_1) or observation.password_field:
+        return None
+    no_auth = [c for c in tier_1 if _no_auth(c.summary)]
+    if not no_auth:
+        return None
+    found = {signal for c in no_auth for signal in c.signals}
+    shared = [p for p in no_auth[0].summary.info_paths if p not in found]
+    shared = [p for p in shared if all(p in c.summary.info_paths for c in no_auth[1:])]
+    return shared[0] if len(shared) == 1 else None
+
+
+def combine(landing: PageMatch, info: PageMatch) -> PageMatch:
+    """The landing match with the info page's models, makers and names added, each once."""
+    models = list(landing.models) + [m for m in info.models if all(m is not s for s in landing.models)]
+    return PageMatch(
+        models=models,
+        buckets=list(dict.fromkeys([*landing.buckets, *info.buckets])),
+        matched=list(dict.fromkeys([*landing.matched, *info.matched])),
+    )
 
 
 # ---------------------------------------------------------------------------

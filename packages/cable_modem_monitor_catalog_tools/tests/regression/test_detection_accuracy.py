@@ -342,3 +342,79 @@ def test_report_lists_lost_and_unranked_entries_with_what_the_config_declared() 
     assert "declared /login.cgi, SID; the reply points at 2 paths, cookies: PHPSESSID, server: lighttpd" in report
     assert "LOST (a real modem removed" in report and "c/three" in report
     assert "a/one (modem.har): declared" not in report
+
+
+# ---------------------------------------------------------------------------
+# Info page (DETECTION_SPEC.md § Info page)
+# ---------------------------------------------------------------------------
+
+
+def _twin(model: str, path: str) -> ModemSummary:
+    return ModemSummary(
+        manufacturer="Acme",
+        model=model,
+        path=Path(path),
+        auth_strategies=["none"],
+        landing_signals=_SIG(("/app.js",)),
+        info_paths=["/app.js", "/info.cgi"],
+    )
+
+
+def _info(*, body: str = "Model AB700", status: int = 200, cookie: bool = False) -> dict[str, Any]:
+    entry = _entry("http://h/info.cgi", status=status, body=body)
+    if cookie:
+        entry["request"]["headers"] = [{"name": "Cookie", "value": "SID=1"}]
+    return entry
+
+
+# ┌──────────────────────────────────────┬──────────┬─────────────────┬──────────────┐
+# │ HAR records /info.cgi                │ recorded │ info page names │ first        │
+# ├──────────────────────────────────────┼──────────┼─────────────────┼──────────────┤
+# │ credential-free, 200, names the entry│ yes      │ the entry       │ the entry    │
+# │ only with a Cookie                   │ no       │ -               │ catalog order│
+# │ not at all                           │ no       │ -               │ catalog order│
+# │ credential-free, not 200             │ yes      │ -               │ catalog order│
+# └──────────────────────────────────────┴──────────┴─────────────────┴──────────────┘
+#
+# fmt: off
+INFO_PAGE_CASES = [
+    ([_info()],             True,  ["acme/ab700"], "acme/ab700", "names_own"),
+    ([_info(cookie=True)],  False, [],             "acme/ab600", "cookie_sent"),
+    ([],                    False, [],             "acme/ab600", "not_recorded"),
+    ([_info(status=302)],   True,  [],             "acme/ab600", "not_200"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(
+    ("extra", "recorded", "named", "first", "case_id"), INFO_PAGE_CASES, ids=[c[-1] for c in INFO_PAGE_CASES]
+)
+def test_grade_har_reads_the_info_page(
+    extra: list[dict[str, Any]], recorded: bool, named: list[str], first: str, case_id: str
+) -> None:
+    a, b = _twin("AB600", "acme/ab600"), _twin("AB700", "acme/ab700")
+    entries = [_entry("http://h/", body='<script src="/app.js">'), *extra]
+
+    result = grade_har("acme/ab700", "modem.har", entries, b, [a, b], {"h"})
+
+    assert result.info_path == "/info.cgi"
+    assert result.info_recorded is recorded
+    assert [str(p) for p in result.info_models] == named
+    assert result.match is not None
+    assert str((result.match.models or [a])[0].path) == first
+
+
+def test_report_counts_info_pages_and_lists_each() -> None:
+    results = [
+        _result(
+            "a/one", "EXACT", entry_path=Path("a/one"), info_path="/i", info_recorded=True, info_models=[Path("a/one")]
+        ),
+        _result("b/two", "EXACT", info_path="/i"),
+        _result("c/three", "EXACT"),
+    ]
+
+    report = render_detection_report(results)
+
+    assert "Info page: called for 2, recorded credential-free 1, named its own entry 1" in report
+    assert "a/one (modem.har): /i names one" in report
+    assert "b/two (modem.har): /i not recorded credential-free" in report

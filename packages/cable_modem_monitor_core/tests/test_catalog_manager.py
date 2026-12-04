@@ -613,6 +613,18 @@ downstream:
 """
 
 
+_SYSTEM_INFO_YAML = """\
+system_info:
+  sources:
+    - format: html_fields
+      resource: /info.html
+      fields:
+        - field: software_version
+          label: Software Version
+          type: string
+"""
+
+
 def _identity(model: str, **extra: Any) -> dict[str, Any]:
     return {
         "manufacturer": "Solent Labs",
@@ -671,6 +683,7 @@ class TestDetectionFields:
         assert summary.landing_signals == LandingSignals()
         assert summary.server_headers == []
         assert summary.auth_strategies == ["none"]
+        assert summary.info_paths == []
 
     def test_unreadable_auth_or_parser_costs_the_signals_not_the_entry(self, tmp_path: Path) -> None:
         entry = tmp_path / "solent" / "t100"
@@ -682,3 +695,19 @@ class TestDetectionFields:
         assert summary.model == "T100"
         assert summary.landing_signals == LandingSignals()
         assert summary.auth_strategies == ["not_a_strategy"]
+
+    def test_info_paths_are_the_system_info_pages_an_http_directory_reads(self, tmp_path: Path) -> None:
+        entry = tmp_path / "solent" / "t100"
+        _write_modem_yaml(entry, _identity("T100"))
+        (entry / "parser.yaml").write_text(_PARSER_YAML + _SYSTEM_INFO_YAML)
+
+        assert list_modems(tmp_path)[0].info_paths == ["/info.html"]
+
+    def test_info_paths_skip_a_sibling_on_a_single_endpoint_transport(self, tmp_path: Path) -> None:
+        primary = tmp_path / "solent" / "t100"
+        _write_modem_yaml(primary, _identity("T100"))
+        sibling = tmp_path / "solent" / "t100-cbn"
+        _write_modem_yaml(sibling, _identity("T100", transport="cbn"))
+        (sibling / "parser.yaml").write_text(_SYSTEM_INFO_YAML)
+
+        assert list_modems(tmp_path)[0].info_paths == []
