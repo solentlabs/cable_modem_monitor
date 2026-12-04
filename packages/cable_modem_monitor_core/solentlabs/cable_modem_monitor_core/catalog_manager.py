@@ -238,12 +238,9 @@ def _info_paths(dirs: list[Path], reads: dict[Path, Any]) -> list[str]:
     """The GET paths of the ``system_info`` resources the HTTP-transport directories' parser.yaml read."""
     paths: list[str] = []
     for directory in dirs:
+        # Every grouped directory's summary file already parsed, so this read is cached and cannot fail.
         source = _summary_source(directory)
-        try:
-            raw = _read_yaml(source, reads) if source else None
-        except Exception:
-            _logger.debug("Unreadable variant file: %s", source, exc_info=True)
-            continue
+        raw = _read_yaml(source, reads) if source else None
         # HNAP, CBN and JSON-RPC read through one endpoint; only HTTP names a page per resource.
         if not isinstance(raw, dict) or raw.get("transport", "http") != "http":
             continue

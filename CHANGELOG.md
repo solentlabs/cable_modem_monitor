@@ -33,6 +33,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   @jepharaujo.
 - **The setup title keeps the product name.** It reads "Cable Modem
   Monitor" in every language; eight had translated it.
+- **Auto-detect names a modem its landing page does not (#241).** When
+  that page leaves several no-login modems tied, Auto-detect reads the
+  one page all of them read their system info from, with no login, and
+  offers the modem that page names. On the TG1682G this ends a five-way
+  Arris tie.
 - **Intake leaves byte counters out.** It mapped any Octets column to
   per-channel bytes, which the catalog does not map; the CGA437ATCH4
   entry drops the counts it shipped. No sensor read them.

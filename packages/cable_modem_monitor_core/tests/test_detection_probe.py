@@ -649,3 +649,98 @@ def test_a_host_that_breaks_the_probe_does_not_hide_an_answering_one(monkeypatch
 
     assert [d.host for d in result] == [site.host]
     assert_event_emitted(events, DetectionProbeResult, host=broken, observation=None, reason="ValueError")
+
+
+# ---------------------------------------------------------------------------
+# Info page (DETECTION_SPEC.md § Info page)
+# ---------------------------------------------------------------------------
+
+
+def _tie(host: str) -> list[ModemSummary]:
+    """Two no-auth entries the landing page ties on /status.cgi; both read /info.cgi for system info."""
+    return [
+        ModemSummary(
+            manufacturer="Acme",
+            model=model,
+            default_host=host,
+            auth_strategies=["none"],
+            landing_signals=LandingSignals(("/status.cgi",)),
+            info_paths=["/status.cgi", "/info.cgi"],
+        )
+        for model in ("AB600", "AB700")
+    ]
+
+
+def _drop() -> None:
+    raise ConnectionAbortedError("the handler closes without answering")
+
+
+_TIED_LANDING = '<meta http-equiv="refresh" content="0; url=/status.cgi">'
+
+
+# ┌──────────────────────────────┬───────────────┬────────────────────────┐
+# │ /info.cgi answers            │ requests sent │ tier 1, best first     │
+# ├──────────────────────────────┼───────────────┼────────────────────────┤
+# │ 200 naming AB700             │ / , /info.cgi │ AB700 named, AB600     │
+# │ 302 to a page naming AB700   │ / , /info.cgi │ AB600, AB700 (as was)  │
+# │ 404                          │ / , /info.cgi │ AB600, AB700 (as was)  │
+# │ connection dropped           │ / , /info.cgi │ AB600, AB700 (as was)  │
+# └──────────────────────────────┴───────────────┴────────────────────────┘
+#
+# fmt: off
+INFO_REPLY_CASES = [
+    (_page("<html>Model AB700</html>"),                          [("AB700", True), ("AB600", False)], "named"),
+    (Reply(status=302, headers={"Location": "/named.html"}),    [("AB600", False), ("AB700", False)], "no_redirect"),
+    (Reply(status=404),                                          [("AB600", False), ("AB700", False)], "not_found"),
+    (Reply(before=_drop), [("AB600", False), ("AB700", False)], "dropped"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(("info", "tier_1", "case_id"), INFO_REPLY_CASES, ids=[c[-1] for c in INFO_REPLY_CASES])
+def test_an_unnamed_tie_reads_the_info_page_once(info: Reply, tier_1: list[tuple[str, bool]], case_id: str) -> None:
+    with serve() as site:
+        site.routes["/"] = _page(_TIED_LANDING)
+        site.routes["/info.cgi"] = info
+        site.routes["/named.html"] = _page("<html>Model AB700</html>")
+
+        result = detect(_tie(site.host), timeout=TIMEOUT)
+
+    detection = result[0]
+    assert detection.info_path == "/info.cgi"
+    assert [path for path, _ in site.seen] == ["/", "/info.cgi"]
+    assert [(c.summary.model, c.named) for c in detection.candidates if c.tier == 1] == tier_1
+
+
+def test_the_info_page_request_carries_no_cookie_the_landing_set() -> None:
+    with serve() as site:
+        site.routes["/"] = Reply(
+            headers={"Content-Type": "text/html", "Set-Cookie": "SID=1; Path=/"}, body=_TIED_LANDING.encode()
+        )
+        site.routes["/info.cgi"] = _page("<html>Model AB700</html>")
+
+        detect(_tie(site.host), timeout=TIMEOUT)
+
+    _, headers = site.seen[-1]
+    assert not {"authorization", "cookie", "proxy-authorization"} & headers.keys()
+
+
+def test_a_named_landing_page_sends_no_info_request() -> None:
+    with serve() as site:
+        site.routes["/"] = _page(_TIED_LANDING + "<title>Acme AB600</title>")
+
+        result = detect(_tie(site.host), timeout=TIMEOUT)
+
+    assert result[0].info_path is None
+    assert site.requests_for("/info.cgi") == 0
+
+
+def test_the_info_page_path_is_logged_with_what_it_named() -> None:
+    with serve() as site:
+        site.routes["/"] = _page(_TIED_LANDING)
+        site.routes["/info.cgi"] = _page("<html>Model AB700</html>")
+
+        with capture_events() as events:
+            detect(_tie(site.host), timeout=TIMEOUT)
+
+    assert_event_emitted(events, DetectionMatched, host=site.host, models=["Acme AB700"], info_path="/info.cgi")

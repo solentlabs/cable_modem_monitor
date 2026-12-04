@@ -1,10 +1,12 @@
 """Auto-detect — narrow the catalog choice from a device's landing page.
 
 ``detect()`` sweeps the catalog's ``default_host`` addresses with one
-credential-free ``GET /`` each and reports which catalog names the
-landing page carries. ``match_page()`` is the pure matcher both the
-sweep and the intake accuracy report call. Nothing here selects a modem,
-a variant or an auth strategy; the user confirms the result.
+credential-free ``GET /`` each, plus at most one info-page ``GET`` when
+the landing page ties entries it does not name, and reports which
+catalog names the device's pages carry. ``match_page()`` is the pure
+matcher both the sweep and the intake accuracy report call. Nothing here
+selects a modem, a variant or an auth strategy; the user confirms the
+result.
 
 Synchronous and blocking: async consumers call ``detect()`` in an
 executor.
@@ -88,6 +90,7 @@ class Detection:
     match: PageMatch
     reply: Reply
     candidates: list[Candidate]
+    info_path: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -277,6 +280,7 @@ class _Probe:
 
     host: str
     observation: Observation | None = None
+    url: str = ""
     text: str = ""
     reply: Reply | None = None
     reason: str | None = None
@@ -329,7 +333,7 @@ def _probe(host: str, timeout: float) -> _Probe:
                     hops = [(r.url, r.headers, r.content) for r in response.history]
                     hops.append((response.url, response.headers, body))
                     reply = read_reply(hops, [cookie.name for cookie in session.cookies])
-                    return _Probe(host, observation, text, reply)
+                    return _Probe(host, observation, response.url, text, reply)
             except requests.RequestException as exc:
                 # No HTTP response at all: the only case the other scheme can answer.
                 # A refusal, an error status or a redirect loop is an answer or a verdict.
@@ -340,6 +344,26 @@ def _probe(host: str, timeout: float) -> _Probe:
                 # The sweep reaches unrelated LAN devices; a malformed answer from one costs only that host.
                 return _Probe(host, reason=type(exc).__name__)
         return _Probe(host, reason="unreachable")  # pragma: no cover - the loop always returns
+    finally:
+        session.close()
+
+
+def _read_info_page(landing_url: str, path: str, timeout: float) -> str | None:
+    """One credential-free ``GET`` of ``path`` on the landing scheme and host; its matcher text on a 200."""
+    parsed = urlparse(landing_url)
+    url = f"{parsed.scheme}://{parsed.netloc}{path}"
+    session = create_session()
+    session.trust_env = False
+    try:
+        with session.get(url, timeout=timeout, stream=True, allow_redirects=False) as response:
+            if response.status_code != 200:
+                return None
+            body = _read_capped(response, time.monotonic() + timeout)
+            return describe_response(response.url, response.status_code, response.headers, body)[1]
+    except Exception:
+        # The landing result stands whatever the info page does (DETECTION_SPEC.md § Info page).
+        _logger.debug("Info page %s did not answer", url, exc_info=True)
+        return None
     finally:
         session.close()
 
@@ -362,6 +386,11 @@ def detect(summaries: list[ModemSummary], *, timeout: float = 3.0) -> list[Detec
         assert probe.reply is not None  # an observation always comes with its reply
         match = match_page(probe.text, summaries)
         candidates = narrow(summaries, match, probe.reply, probe.observation)
+        path = info_path(candidates, probe.observation)
+        info_text = _read_info_page(probe.url, path, timeout) if path else None
+        if info_text is not None:
+            match = combine(match, match_page(info_text, summaries))
+            candidates = narrow(summaries, match, probe.reply, probe.observation)
         log_event(
             _logger,
             DetectionMatched(
@@ -372,6 +401,7 @@ def detect(summaries: list[ModemSummary], *, timeout: float = 3.0) -> list[Detec
                 # One firmware family's entries share signals; name each once.
                 signals=list(dict.fromkeys(signal for c in candidates for signal in c.signals)),
                 candidates=len(candidates),
+                info_path=path,
             ),
         )
         detections.append(
@@ -381,6 +411,7 @@ def detect(summaries: list[ModemSummary], *, timeout: float = 3.0) -> list[Detec
                 match=match,
                 reply=probe.reply,
                 candidates=candidates,
+                info_path=path,
             )
         )
     return detections

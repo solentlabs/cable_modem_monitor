@@ -703,6 +703,7 @@ class DetectionMatched:
     matched: list[str]
     signals: list[str] = field(default_factory=list)
     candidates: int = 0
+    info_path: str | None = None
     level: EventLevel = field(default=EventLevel.INFO, init=False)
 
 

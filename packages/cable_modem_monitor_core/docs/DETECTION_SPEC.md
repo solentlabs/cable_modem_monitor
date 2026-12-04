@@ -68,8 +68,8 @@ class Detection:
     observation: Observation       # of the landing response
     match: PageMatch               # landing page and info page combined
     reply: Reply
-    info_path: str | None          # the § Info page path read, or None
     candidates: list[Candidate]    # the entries kept, best first
+    info_path: str | None = None   # the § Info page path asked for, or None
 
 
 def detect(summaries: list[ModemSummary], *, timeout: float = 3.0) -> list[Detection]: ...

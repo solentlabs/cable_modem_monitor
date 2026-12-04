@@ -374,9 +374,13 @@ a password field is present.
 Fields — `DetectionMatched`: `host`, `models: list[str]` (manufacturer and
 model of each entry named), `buckets: list[str]`, `matched: list[str]`
 (`PageMatch.matched`, the page's own spelling), `signals: list[str]`
-(the signals found for tier-1 entries) and `candidates: int`. Emitted for every answering
-host, including one that names nothing, so the log shows what the device
-showed when the user lands on the no-match page.
+(the signals found for tier-1 entries), `candidates: int` and
+`info_path: str | None` (the
+[DETECTION_SPEC.md § Info page](DETECTION_SPEC.md#info-page) path asked
+for, shown when set; what it named is already in `models` and
+`matched`). Emitted for every answering host, including one that names
+nothing, so the log shows what the device showed when the user lands on
+the no-match page.
 Fields — `DetectionChosen`: `outcome: str` (`confirmed`, `picked`,
 `filtered`, `rejected` or `no_match`), `host: str | None` (the address
 carried to Step 3), `selected: str | None` (manufacturer and model the
