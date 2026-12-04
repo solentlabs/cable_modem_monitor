@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as usual; it is moved to the open beta branch before review. Until
   then its "Require a release branch" step in Changelog Check fails,
   which is expected and needs no fix.
+- **Intake types downstream channels by modulation.** When Core
+  recognizes every modulation a downstream table shows, the generated
+  config derives each channel's type from its modulation, in place of
+  a map of the values the capture showed. A constellation the capture
+  missed still gets its type. Catalog entries are unchanged.
 
 ### Fixed
 

@@ -207,6 +207,9 @@ def test_table_field_extraction(fixture_path: Path) -> None:
             if "index" in expected:
                 assert m.index == expected["index"], f"{field_name} index"
 
+    if "_expected_channel_type" in data:
+        assert section.channel_type == data["_expected_channel_type"]
+
     mapping_fields = {m.field: m for m in section.mappings}
     mod = mapping_fields.get("modulation")
     if mod is not None:
@@ -381,39 +384,52 @@ def test_filter_detection(fixture_name: str, filter_key: str, expected_value: ob
 # Channel type detection - table-driven
 # =====================================================================
 
+_DERIVE = {"derive": "from_modulation"}
+_OTHER_MAP = {"field": "modulation", "map": {"QAM256": "qam", "Other": "ofdm"}}
+
 # fmt: off
 CHANNEL_TYPE_CASES = [
-    # (fixture,                           direction,     check,    desc)
-    ("table_with_units.json",             "downstream",  "map",    "modulation column maps to channel types"),
-    ("table_no_modulation_upstream.json",  "upstream",    "fixed",  "no modulation gets fixed atdma"),
+    # (direction,   modulations,            expected,           desc)
+    ("downstream", ["QAM256"],             _DERIVE,            "recognized_derives"),
+    ("downstream", ["256QAM", "QAM64"],    _DERIVE,            "every_constellation_derives"),
+    ("downstream", ["QAM256", "OFDM PLC"], _DERIVE,            "ofdm_derives"),
+    ("downstream", ["QAM256", "Other"],    _OTHER_MAP,         "unrecognized_keeps_map"),
+    ("upstream",   ["QAM64"],              {"fixed": "atdma"}, "upstream_not_read"),
+    ("downstream", None,                   {"fixed": "qam"},   "no_column_downstream"),
+    ("upstream",   None,                   {"fixed": "atdma"}, "no_column_upstream"),
 ]
 # fmt: on
 
 
+def _channel_table(modulations: list[str] | None) -> DetectedTable:
+    """A channel table with one row per modulation value, or no modulation column."""
+    values = modulations or ["", ""]
+    headers = ["Channel ID", "Frequency", "Power"] + (["Modulation"] if modulations else [])
+    rows = [[str(i + 1), "507000000", "3.2"] + ([m] if modulations else []) for i, m in enumerate(values)]
+    return DetectedTable(
+        table_id="", css_class="", headers=headers, rows=rows, preceding_text="", title_row_text="", table_index=0
+    )
+
+
 @pytest.mark.parametrize(
-    "fixture_name,direction,check,desc",
+    "direction,modulations,expected,desc",
     CHANNEL_TYPE_CASES,
     ids=[c[3] for c in CHANNEL_TYPE_CASES],
 )
-def test_channel_type_detection(fixture_name: str, direction: str, check: str, desc: str) -> None:
-    """Channel type detection from table data."""
-    data = load_fixture(VALID_DIR / fixture_name)
-    table = DetectedTable(**data["_table"])
-
+def test_channel_type_detection(
+    direction: str, modulations: list[str] | None, expected: dict[str, Any], desc: str
+) -> None:
+    """Channel type config follows ONBOARDING_SPEC § Channel type detection."""
     section = extract_section_mappings(
         fmt="table",
-        table=table,
+        table=_channel_table(modulations),
         resource="/status.html",
         direction=direction,
         warnings=[],
     )
 
     assert section is not None
-    assert section.channel_type is not None
-    if check == "map":
-        assert "map" in section.channel_type
-    elif check == "fixed":
-        assert section.channel_type == data["_expected_channel_type"]
+    assert section.channel_type == expected
 
 
 # =====================================================================
