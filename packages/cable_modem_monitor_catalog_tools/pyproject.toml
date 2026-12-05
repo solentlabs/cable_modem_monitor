@@ -22,8 +22,4 @@ packages = ["solentlabs"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-# Add Core's package root to sys.path so catalog_tools tests can do
-# `from tests._helpers import ...` and resolve to Core's shared
-# helpers without duplicating them here.
-pythonpath = ["../cable_modem_monitor_core"]
 python_files = ["test_*.py"]

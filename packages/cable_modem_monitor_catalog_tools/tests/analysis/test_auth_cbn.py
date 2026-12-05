@@ -17,7 +17,7 @@ from solentlabs.cable_modem_monitor_catalog_tools.analysis.transport import Tran
 from solentlabs.cable_modem_monitor_catalog_tools.analysis.types import FleetPatterns
 from solentlabs.cable_modem_monitor_catalog_tools.analyze_har import analyze_har
 from solentlabs.cable_modem_monitor_catalog_tools.generate_config import generate_config
-from tests._helpers import write_har
+from tools_test_helpers import write_har
 
 _HOST = "http://192.168.100.1"
 

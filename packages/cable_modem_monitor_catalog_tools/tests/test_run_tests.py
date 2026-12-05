@@ -16,21 +16,20 @@ from solentlabs.cable_modem_monitor_catalog_tools.run_tests import (
 )
 
 # ---------------------------------------------------------------------------
-# Fixture paths — shared pipeline fixtures
+# Fixture paths
 # ---------------------------------------------------------------------------
 
-_PIPELINE_FIXTURES = (
-    Path(__file__).resolve().parent.parent.parent / "cable_modem_monitor_core" / "tests" / "fixtures" / "pipeline"
-)
+_RUN_TESTS_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "run_tests"
 
-_MODEM_YAML = (_PIPELINE_FIXTURES / "modem.yaml").read_text()
-_PARSER_YAML = (_PIPELINE_FIXTURES / "parser.yaml").read_text()
-_HAR_DATA: dict[str, Any] = json.loads((_PIPELINE_FIXTURES / "har_1ch.json").read_text())
-_GOLDEN_FILE: dict[str, Any] = json.loads((_PIPELINE_FIXTURES / "golden_1ch.json").read_text())
+# One-channel pipeline: a copy of Core's pipeline fixtures, owned here so
+# this suite needs no Core test tree.
+_MODEM_YAML = (_RUN_TESTS_FIXTURES / "pipeline_modem.yaml").read_text()
+_PARSER_YAML = (_RUN_TESTS_FIXTURES / "pipeline_parser.yaml").read_text()
+_HAR_DATA: dict[str, Any] = json.loads((_RUN_TESTS_FIXTURES / "pipeline_har_1ch.json").read_text())
+_GOLDEN_FILE: dict[str, Any] = json.loads((_RUN_TESTS_FIXTURES / "pipeline_golden_1ch.json").read_text())
 
 # Zero error counters: the orchestrator adds rate_corrected / rate_uncorrected (zero floor),
 # the parser-only pipeline does not, so this golden passes only on the orchestrated path.
-_RUN_TESTS_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "run_tests"
 _ERROR_TOTALS_PARSER_YAML = (_RUN_TESTS_FIXTURES / "parser.yaml").read_text()
 _ERROR_TOTALS_HAR: dict[str, Any] = json.loads((_RUN_TESTS_FIXTURES / "har_error_totals.json").read_text())
 _ERROR_TOTALS_GOLDEN: dict[str, Any] = json.loads((_RUN_TESTS_FIXTURES / "golden_error_totals.json").read_text())
