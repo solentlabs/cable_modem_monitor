@@ -67,7 +67,8 @@
       "username": "Netgear C3700 E-mail.htm notification form defaults (tagValueList '...|username|password|...'), identical in the pre-sanitization capture. Appears in the netgear/c3700 fixture.",
       "changeme": "Commented-out example in the Netgear C3700 SetPassword_h.htm help page ('//    var tagValueList = 'changeme|';'), identical in the pre-sanitization capture. Appears in the netgear/c3700 fixture.",
       "readyshare": "Netgear ReadySHARE default share name in the C3700 USBBasic.htm and USBAdvRetail.htm tagValueList, identical in the pre-sanitization capture. Appears in the netgear/c3700 fixture.",
-      "workgroup": "Netgear ReadySHARE default workgroup in the C3700 USBAdvRetail.htm tagValueList, identical in the pre-sanitization capture. Appears in the netgear/c3700 fixture."
+      "workgroup": "Netgear ReadySHARE default workgroup in the C3700 USBAdvRetail.htm tagValueList, identical in the pre-sanitization capture. Appears in the netgear/c3700 fixture.",
+      "installed": "Netgear CM1100 RouterStatus.asp tagValueList position 3, which the page's own field-list comment names 'CM certificate': the certificate status, not a credential. From the #104 capture session, 2026-01-21. Appears in the netgear/cm1100 fixture."
     },
     "values": [
       "password",
@@ -129,7 +130,8 @@
       "username",
       "changeme",
       "readyshare",
-      "workgroup"
+      "workgroup",
+      "installed"
     ]
   },
 
