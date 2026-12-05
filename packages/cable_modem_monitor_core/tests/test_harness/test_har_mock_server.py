@@ -713,6 +713,16 @@ class TestFormAuthHandler:
         assert handler.is_restart_request("GET", "/api/restart")
         assert not handler.is_restart_request("POST", "/api/restart")
 
+    def test_restart_endpoint_with_query(self) -> None:
+        """A declared endpoint's query does not stop replay recognising the restart at its path."""
+        handler = _with_actions(
+            FormAuthHandler("/goform/login"),
+            restart_path="/snmpSet?oid=1.2.3=1",
+            restart_method="GET",
+        )
+        assert handler.is_restart_request("GET", "/snmpSet")
+        assert not handler.is_restart_request("GET", "/snmpGet")
+
     def test_restart_clears_session(self) -> None:
         """Restart clears session state."""
         handler = _with_actions(FormAuthHandler("/goform/login"), restart_path="/goform/restart")

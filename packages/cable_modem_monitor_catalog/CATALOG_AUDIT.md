@@ -114,7 +114,7 @@ Entries with an open capability gap are listed above, not here.
 | SB8200 (Form Login CBN) | CBN | Comcast, Cox, Spectrum, Xfinity | — | not captured | captured |
 | SB8200 (HNAP) | HNAP | Cox | — | n/a | captured |
 | SB8200 (php) | HTML | RCN | — | n/a | captured |
-| SBG7400AC2 | HTML | Cox | — | captured | captured |
+| SBG7400AC2 | HTML | Cox | hybrid | captured | captured |
 | SBG8300 | HTML | Comcast, Cox, Spectrum | — | captured | captured |
 | TG1682G | HTML | Comcast, Cox, Xfinity | — | n/a | captured |
 | TG3442DE | HTML | Vodafone DE | — | captured | captured |
