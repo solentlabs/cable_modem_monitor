@@ -23,6 +23,10 @@ hardware:
   chipset: "Broadcom BCM3390"
   release_date: "2020"
 
+detection:
+  http_headers:
+    - "WebServer"
+
 status: awaiting_verification
 
 sources:
