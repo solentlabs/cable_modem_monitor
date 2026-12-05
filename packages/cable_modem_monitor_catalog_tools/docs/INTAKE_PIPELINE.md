@@ -545,6 +545,27 @@ have reached.
 A HAR with no `GET /` has no landing reply, so its entry is graded
 `NOT_TESTABLE`; its config still supplies signals at runtime.
 
+### Standing
+
+Graded per HAR: where Core's ranking puts the HAR's own entry among the
+candidates, which is what any front end presents. Evidence groups follow
+[DETECTION_SPEC.md § Narrowing](../../cable_modem_monitor_core/docs/DETECTION_SPEC.md#narrowing):
+tier 1 named, tier 1 by signal, tier 2, tier 3. Order within a group is
+catalog order, not evidence, so entries in one group are tied.
+
+| Standing | Meaning |
+|----------|---------|
+| `SINGLED_OUT` | The entry is in tier 1, and no other entry is in its group or a stronger one |
+| `TIED` | The entry is in tier 1, no entry is in a stronger group, and others share its group |
+| `OUTRANKED` | Another entry is in a stronger group: the evidence points past the real modem |
+| `NO_TIER_1` | No entry is in tier 1: the reply holds no evidence strong enough to suggest a modem |
+| `LOST` | The contradiction rule removed the entry |
+| `NOT_TESTABLE` | The HAR holds no `GET /` |
+
+The report prints the count of each standing, then one line per HAR: the
+standing, the entry's group, the entries tied with it and the entries
+ahead of it. `OUTRANKED` is listed and does not fail the regression.
+
 ### Name outcomes
 
 Graded per HAR, as evidence of what a landing page carries:
