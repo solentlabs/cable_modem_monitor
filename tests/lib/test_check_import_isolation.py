@@ -217,3 +217,82 @@ def test_discovery_finds_the_shipping_tree() -> None:
     modules = _mod._all_modules()
     assert len(modules) > 100, f"expected the full shipping tree, found {len(modules)}"
     assert all(name.startswith("solentlabs") for name in modules)
+
+
+# ---------------------------------------------------------------------------
+# _direction_violations — package dependency direction
+# ---------------------------------------------------------------------------
+
+_CORE_FILE = "packages/cable_modem_monitor_core/solentlabs/cable_modem_monitor_core/thing.py"
+_CATALOG_FILE = "packages/cable_modem_monitor_catalog/scripts/thing.py"
+_HA_FILE = "custom_components/cable_modem_monitor/thing.py"
+_TOOLS_FILE = "packages/cable_modem_monitor_catalog_tools/solentlabs/cable_modem_monitor_catalog_tools/thing.py"
+
+# ┌──────────────────────────────────────────────┬──────────────┬──────────┐
+# │ import                                       │ in           │ flagged  │
+# ├──────────────────────────────────────────────┼──────────────┼──────────┤
+# │ Catalog                                      │ Core         │ yes      │
+# │ catalog_tools                                │ Core         │ yes      │
+# │ Core                                         │ Catalog      │ no       │
+# │ catalog_tools (the 6c5c229d^ break)          │ Catalog      │ yes      │
+# │ Catalog itself                               │ Catalog      │ no       │
+# │ CATALOG_PATH from Catalog                    │ HA           │ no       │
+# │ Core's test harness                          │ HA           │ yes      │
+# │ `from solentlabs import <banned package>`    │ Core         │ yes      │
+# │ relative import                              │ Core         │ no       │
+# │ inside a function                            │ Core         │ yes      │
+# │ under TYPE_CHECKING                          │ Core         │ yes      │
+# │ HA in catalog_tools (no rule for it)         │ catalog_tools│ no       │
+# └──────────────────────────────────────────────┴──────────────┴──────────┘
+#
+_P = "solentlabs.cable_modem_monitor_"
+
+# fmt: off
+DIRECTION_CASES = [
+    pytest.param(_CORE_FILE,    f"from {_P}catalog import CATALOG_PATH\n",       True,  id="core-imports-catalog"),
+    pytest.param(_CORE_FILE,    f"import {_P}catalog_tools.analysis\n",          True,  id="core-imports-tools"),
+    pytest.param(_CATALOG_FILE, f"from {_P}core.har import load_har_json\n",     False, id="catalog-imports-core"),
+    pytest.param(_CATALOG_FILE, f"from {_P}catalog_tools.x import y\n",          True,  id="catalog-imports-tools"),
+    pytest.param(_CATALOG_FILE, f"from {_P}catalog import CATALOG_PATH\n",       False, id="catalog-imports-itself"),
+    pytest.param(_HA_FILE,      f"from {_P}catalog import CATALOG_PATH\n",       False, id="ha-imports-catalog-path"),
+    pytest.param(_HA_FILE,      f"from {_P}core.test_harness.runner import x\n", True,  id="ha-imports-test-harness"),
+    pytest.param(_CORE_FILE,    "from solentlabs import cable_modem_monitor_catalog\n", True, id="from-namespace"),
+    pytest.param(_CORE_FILE,    "from .cable_modem_monitor_catalog import x\n",  False, id="relative-ignored"),
+    pytest.param(_CORE_FILE,    "def f():\n    import homeassistant\n",          True,  id="nested-import"),
+    pytest.param(_CORE_FILE,    "if TYPE_CHECKING:\n    from custom_components.x import y\n", True, id="type-checking"),
+    pytest.param(_TOOLS_FILE,   "import homeassistant\n",                        False, id="no-rule-for-tools"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(("relative", "source", "flagged"), DIRECTION_CASES)
+def test_direction_violations(relative: str, source: str, flagged: bool, tmp_path: Path) -> None:
+    """An import is flagged exactly when its unit's rule bans the module, per the table."""
+    path = tmp_path / relative
+    path.parent.mkdir(parents=True)
+    path.write_text(source, encoding="utf-8")
+    assert bool(_mod._direction_violations(tmp_path)) is flagged
+
+
+def test_violation_names_file_line_and_module(tmp_path: Path) -> None:
+    """One line per offending import, naming where it is and what it imports."""
+    path = tmp_path / _CATALOG_FILE
+    path.parent.mkdir(parents=True)
+    path.write_text(f"import re\nfrom {_P}catalog_tools.x import y, z\n", encoding="utf-8")
+    assert _mod._direction_violations(tmp_path) == [f"{_CATALOG_FILE}:2: imports {_mod.TOOLS}.x"]
+
+
+def test_explicit_paths_check_only_those(tmp_path: Path) -> None:
+    """Given paths, a violating file that is not named is not read."""
+    bad = tmp_path / _CORE_FILE
+    bad.parent.mkdir(parents=True)
+    bad.write_text("import homeassistant\n", encoding="utf-8")
+    good = bad.with_name("good.py")
+    good.write_text("import re\n", encoding="utf-8")
+    assert _mod._direction_violations(tmp_path, [good]) == []
+    assert _mod._direction_violations(tmp_path, [bad]) != []
+
+
+def test_repository_follows_the_direction() -> None:
+    """Live counterpart: the real tree has no wrong-direction import (sub-second, unlike the cycle sweep)."""
+    assert _mod._direction_violations(_mod.REPO_ROOT) == []

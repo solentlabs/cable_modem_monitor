@@ -42,7 +42,9 @@ HA integration is a thin adapter that maps Core output to HA platforms.
 
 **Constrains:** Core cannot import from Catalog or HA. Catalog cannot
 import from HA. No circular dependencies. Adding modem-specific
-knowledge to Core is a design violation.
+knowledge to Core is a design violation. In this monorepo every package
+is installed together, so `scripts/check_import_isolation.py` enforces
+the direction statically.
 
 ### Core is synchronous; HA integrates via executor
 
