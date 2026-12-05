@@ -25,12 +25,11 @@ leaves out `brand/`.
 ```text
 ┌─────────────────────────────────────────────────┐
 │ Step 1a: Select manufacturer                    │
-│   [Auto-detect           ▼]                     │
+│   [Technicolor           ▼]                     │
 │                                                 │
 │   Options: "All", "Auto-detect", plus one per   │
 │   manufacturer in the catalog. "All" shows      │
-│   every modem. Auto-detect is preselected.      │
-│   See § Auto-detect.                            │
+│   every modem. See § Auto-detect.               │
 │                                                 │
 │   Source: Core's list_modems(catalog_path)      │
 │   returns all modem summaries. HA filters       │
@@ -97,8 +96,8 @@ might identify the maker by: the union of `manufacturer:` values and
 every modem. A modem branded differently from its recorded manufacturer
 (e.g., the CommScope-made G54 sold under the Arris brand) appears under
 both names while remaining one catalog record. At ~25 modems the full
-list is still usable, so "All" serves users who skip Auto-detect and
-aren't sure of the manufacturer.
+list is still usable, so "All" suits users who aren't sure of the
+manufacturer.
 
 **Step 1b — Select model.** A second dropdown filtered to models from the
 selected manufacturer (or all models if "All" was chosen). This step
@@ -147,9 +146,8 @@ see brands and aliases without needing to know the directory structure.
 
 ### Auto-detect
 
-"Auto-detect" is the second Step 1a option, below "All", and the
-preselected one; once detection has run in the flow it is omitted and
-nothing is preselected. It narrows the
+"Auto-detect" is the second Step 1a option, below "All"; Step 1a
+preselects nothing. It narrows the
 modem choice; it never makes it. The user confirms every result. It is a
 best attempt: manual selection is unchanged, and a sweep that fails
 outright lands on Step 1a.

@@ -117,12 +117,12 @@ def _default(result: Any, field: str) -> Any:
     return None if key.default is vol.UNDEFINED else key.default()
 
 
-async def test_auto_detect_is_the_preselected_step_1a_option(hass: HomeAssistant):
-    """Auto-detect is preselected, listed second below All."""
+async def test_auto_detect_is_the_second_step_1a_option(hass: HomeAssistant):
+    """Auto-detect sits below All, not preselected, while its matching is a best attempt."""
     with patch(f"{_CF}.load_modem_catalog", return_value=CATALOG):
         result: Any = await start_add_modem(hass)
 
-    assert _default(result, "manufacturer") == "auto_detect"
+    assert _default(result, "manufacturer") is None
     manufacturer = _selector_config(result, "manufacturer")
     assert manufacturer["translation_key"] == "manufacturer"
     assert [option["value"] for option in manufacturer["options"]] == [
