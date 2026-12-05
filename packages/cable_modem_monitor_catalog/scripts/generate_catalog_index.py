@@ -17,6 +17,7 @@ import re
 import sys
 from collections import Counter
 from pathlib import Path
+from urllib.parse import urljoin, urlparse
 
 import yaml
 
@@ -518,6 +519,56 @@ def restart_note(m: dict, catalog_dir: Path = CATALOG_DIR) -> str:
     return restart_evidence(config, [])
 
 
+# DETECTION_SPEC.md § Sweep: Auto-detect follows redirects up to this limit.
+_MAX_REDIRECTS = 5
+
+
+def _landing_kind(entries: list[dict]) -> str:
+    """Whether a fixture records ``GET /`` and the page it lands on, following recorded redirects."""
+
+    def is_get(entry: dict, url: str | None = None) -> bool:
+        request = entry.get("request", {})
+        return request.get("method", "").upper() == "GET" and (url is None or request.get("url") == url)
+
+    def is_root(entry: dict) -> bool:
+        parsed = urlparse(entry.get("request", {}).get("url", ""))
+        return is_get(entry) and parsed.path == "/" and not parsed.query
+
+    current = next((e for e in entries if is_root(e)), None)
+    if current is None:
+        return "not captured"
+    seen = {id(current)}
+    for _ in range(_MAX_REDIRECTS):
+        response = current.get("response", {})
+        headers = {h["name"].lower(): h["value"] for h in response.get("headers", [])}
+        location = headers.get("location") or response.get("redirectURL")
+        if not (300 <= response.get("status", 0) < 400 and location):
+            break
+        target = urljoin(current["request"]["url"], location)
+        following = next((e for e in entries if id(e) not in seen and is_get(e, target)), None)
+        if following is None:
+            break
+        seen.add(id(following))
+        current = following
+    return "captured" if current.get("response", {}).get("content", {}).get("text") else "no page"
+
+
+def landing_note(m: dict, catalog_dir: Path = CATALOG_DIR) -> str:
+    """Landing evidence for one config row: captured, no page, or not captured."""
+    # Paired with fixtures as restart_note is; one fixture holding the page is enough.
+    modem_dir = catalog_dir / m["path"]
+    config_path = modem_dir / m["yaml_file"]
+    kinds = {
+        _landing_kind(load_har_json(har).get("log", {}).get("entries", []))
+        for har in sorted((modem_dir / "test_data").glob("*.har"))
+        if resolve_modem_config(har.stem, modem_dir) == config_path
+    }
+    for kind in ("captured", "no page"):
+        if kind in kinds:
+            return kind
+    return "not captured"
+
+
 def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C901
     """Generate CATALOG_AUDIT.md — plain-language verification status for planning."""
 
@@ -554,6 +605,11 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
             if kind in kinds:
                 return _CAPTURE_NOTES[kind]
         return "—"
+
+    def row(m: dict) -> str:
+        isp_str = ", ".join(m["isps"]) if m["isps"] else "—"
+        notes = f"{capture_note(m)} | {restart_note(m)} | {landing_note(m)}"
+        return f"| {display(m)} | {m['protocol']} | {isp_str} | {notes} |"
 
     needs_testing = [m for m in awaiting if not has_verified(m)]
     pending_review = [m for m in awaiting if has_verified(m)]
@@ -609,19 +665,36 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
         "",
         "---",
         "",
+        "## Landing column",
+        "",
+        "Whether the entry's own capture holds the page Auto-detect reads: the",
+        "response to `GET /`, followed through recorded redirects. Without it, the",
+        "detection accuracy report cannot grade Auto-detect for the entry.",
+        "",
+        "| Value | Meaning |",
+        "|-------|---------|",
+        "| `captured` | `GET /` is recorded and the page it lands on has a body |",
+        "| `no page` | `GET /` is recorded and the page it lands on has no body |",
+        "| `not captured` | No `GET /` is recorded |",
+        "",
+        "An entry not showing `captured` would benefit from a capture that starts",
+        "at the modem's address. Where a config replays against several fixtures,",
+        "one holding the page is enough.",
+        "",
+        "---",
+        "",
         "## Needs Testing",
         "",
         "The integration is implemented and CI passes for these modems.",
         "They just need someone with that hardware to confirm it works",
         "and share a diagnostics snapshot.",
         "",
-        "| Modem | Transport | ISPs | Capture | Restart |",
-        "|-------|-----------|------|---------|---------|",
+        "| Modem | Transport | ISPs | Capture | Restart | Landing |",
+        "|-------|-----------|------|---------|---------|---------|",
     ]
 
     for m in needs_testing:
-        isp_str = ", ".join(m["isps"]) if m["isps"] else "—"
-        lines.append(f"| {display(m)} | {m['protocol']} | {isp_str} | {capture_note(m)} | {restart_note(m)} |")
+        lines.append(row(m))
 
     lines += [
         "",
@@ -630,13 +703,12 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
         "These have a hardware report on file but haven't been promoted to Confirmed yet.",
         "May have open repair work — review individually.",
         "",
-        "| Modem | Transport | ISPs | Capture | Restart |",
-        "|-------|-----------|------|---------|---------|",
+        "| Modem | Transport | ISPs | Capture | Restart | Landing |",
+        "|-------|-----------|------|---------|---------|---------|",
     ]
 
     for m in pending_review:
-        isp_str = ", ".join(m["isps"]) if m["isps"] else "—"
-        lines.append(f"| {display(m)} | {m['protocol']} | {isp_str} | {capture_note(m)} | {restart_note(m)} |")
+        lines.append(row(m))
 
     with_gaps = [m for m in confirmed if m["gaps"]]
     if with_gaps:
@@ -673,8 +745,8 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
         "Working on real hardware with a report on file.",
         "Entries with an open capability gap are listed above, not here.",
         "",
-        "| Modem | Transport | ISPs | Capture | Restart |",
-        "|-------|-----------|------|---------|---------|",
+        "| Modem | Transport | ISPs | Capture | Restart | Landing |",
+        "|-------|-----------|------|---------|---------|---------|",
     ]
 
     # Gap-bearing modems are rendered in "Confirmed with Gaps" above;
@@ -682,8 +754,7 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
     for m in confirmed:
         if m["gaps"]:
             continue
-        isp_str = ", ".join(m["isps"]) if m["isps"] else "—"
-        lines.append(f"| {display(m)} | {m['protocol']} | {isp_str} | {capture_note(m)} | {restart_note(m)} |")
+        lines.append(row(m))
 
     lines += [
         "",
