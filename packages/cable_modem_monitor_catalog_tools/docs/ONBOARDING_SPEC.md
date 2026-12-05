@@ -843,7 +843,7 @@ Format is constrained by transport:
 | Transport | Format detection |
 |-----------|-----------------|
 | `hnap` | Always `hnap`. See HNAP format detection below. |
-| `json_rpc` | Always `json`. Each answered call other than the login is a JSON page: resource is the method, JSON is its `result` (a non-object `result` wrapped as `_raw`, as Core's loader does). A method called more than once takes its later `result`, as the replay server and golden generation do (Core's `json_rpc_har_results`). HTTP JSON detection then runs unchanged, so one array is mapped per call. |
+| `json_rpc` | Always `json`. Each answered call other than the login is a JSON page: resource is the method, JSON is its `result` (a non-object `result` wrapped as `_raw`, as Core's loader does). A method called more than once takes its later `result`, as the replay server and golden generation do (`har_resources.json_rpc_har_results`). HTTP JSON detection then runs unchanged, so one array is mapped per call. |
 | `http` | Inspect data page responses — see below. JSON responses use `json` (or `json_transposed` for `name`+`indexN` pivot shapes); HTML responses use `table`, `table_transposed`, `javascript`, `javascript_json`, or `html_fields`. |
 
 #### HNAP format detection
@@ -1229,8 +1229,8 @@ generation.
 - `fallback_key` if the modem uses non-standard key names
 
 **`xml` format (`cbn` transport):** each getter call's XML answer is a
-page whose resource is its `fun` code, built by Core's
-`cbn_har_results`, the shape the CBN loader hands the parser. An
+page whose resource is its `fun` code, built by
+`har_resources.cbn_har_results`, the shape the CBN loader hands the parser. An
 element with child elements reads as a list of records, so a table's
 repeated children form a channel array at `root.child`, and the `json`
 rules above apply unchanged: channel-array selection, direction, and

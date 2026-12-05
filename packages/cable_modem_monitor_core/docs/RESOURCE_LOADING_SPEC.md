@@ -46,7 +46,7 @@ Keys are the URL paths on the fetch list. Values are parsed HTML.
   multi-variant modems to share a single parser.yaml.
 - Values are `BeautifulSoup` objects parsed from the response body
 - One entry per unique path (see deduplication below)
-- A capture read offline (`build_resource_dict(har, requests=...)`)
+- A capture read offline (catalog_tools' `build_resource_dict(har, requests=...)`)
   takes each path's last 200 response. A path parser.yaml declares in
   `requests:` takes only a response to that request (its method and
   every declared form field), as the loader fetches it, and is absent
@@ -117,7 +117,7 @@ Keys are the method names on the fetch list. Values are each call's
   vendor's shape directly (`array_path: "dss"`).
 - A `result` that is not an object is wrapped `{"_raw": value}`, the
   HTTP structured-format rule.
-- A capture read offline (`build_resource_dict(har, transport="json_rpc")`)
+- A capture read offline (catalog_tools' `build_resource_dict(har, transport="json_rpc")`)
   yields the same dict. A method called more than once takes its later
   `result`, and an `error` reply is not data, as the HAR replay server
   answers. The transport is passed, never sniffed: form-login firmware

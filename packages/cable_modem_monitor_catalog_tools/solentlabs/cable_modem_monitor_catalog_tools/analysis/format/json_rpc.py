@@ -2,8 +2,8 @@
 
 Each method that answered ``result``, other than the login, becomes one
 page whose resource is the method name and whose JSON is the result,
-the shape Core's JSON-RPC loader hands the parser. Core's
-``json_rpc_har_results`` builds that shape for golden generation too, so
+the shape Core's JSON-RPC loader hands the parser.
+``har_resources.json_rpc_har_results`` builds that shape for golden generation too, so
 analysis and grading read the same answer. The HTTP JSON detection then
 reads these pages unchanged.
 
@@ -14,8 +14,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from solentlabs.cable_modem_monitor_core.har import json_rpc_har_results
-
+from ...har_resources import json_rpc_har_results
 from ...validation.har_utils import json_rpc_body
 from ..auth.json_rpc import json_rpc_login_credentials
 from .types import PageAnalysis
