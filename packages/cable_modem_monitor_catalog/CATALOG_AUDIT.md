@@ -128,7 +128,7 @@ Entries with an open capability gap are listed above, not here.
 | C6250 | HTML | Comcast | — | captured | captured |
 | C7000v2 | HTML | Comcast | — | not captured | captured |
 | CM1100 | HTML | Comcast | — | n/a | not captured |
-| CM1200 (basic) | HTML | Comcast, Spectrum, Cox | — | n/a | not captured |
+| CM1200 (basic) | HTML | Comcast, Spectrum, Cox | — | n/a | captured |
 | CM2050V | HTML | Comcast, Xfinity | — | n/a | captured |
 | CM3000 | HTML | Comcast, Cox, Spectrum, Xfinity | — | n/a | captured |
 | F3896LG-VMB | HTML | Virgin Media UK | generated | captured | not captured |

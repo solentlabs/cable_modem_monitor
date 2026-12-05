@@ -33,6 +33,9 @@ notes: |
   HTTPS variant: Basic Auth with challenge_cookie (401 sets XSRF_TOKEN).
   Timeout increased to 20s for HTTPS latency.
   See modem.yaml for HTTP variant requiring no auth.
+  Fixture sanitization: the TLS certificate subject (the modem's MAC) is
+  replaced by hand with XX:XX:XX:XX:XX:XX, the placeholder the catalog's
+  other cert subjects use; har-capture writes its own hashed MAC there.
 
 references:
   issues:
