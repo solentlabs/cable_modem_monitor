@@ -577,8 +577,9 @@ values, filter channels, or fully replace the extraction output.
      `urllib`), or process (`subprocess`) calls allowed.
    - **No Side Effects:** Hooks must not modify the `resources` dict or
      global state.
-   - **Validation:** The `validate_modem_package` tool and CI suite
-     enforce these rules via static analysis of the `parser.py` AST.
+   - **Validation:** Intake (`write_modem_package`, `run_tests`) and the
+     Catalog test suite enforce these rules by static analysis of the
+     `parser.py` AST.
 
 5. **Graduate recurring patterns.** When the same hook appears in
    3+ modems, it becomes a parser.yaml config field and the hooks
