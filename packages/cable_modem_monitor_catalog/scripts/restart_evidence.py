@@ -1,11 +1,15 @@
 """Restart evidence: whether a capture holds the request a declared restart sends.
 
 A declared restart that no capture shows replays against a synthesized
-answer (ARCHITECTURE.md § HARMockServer), so a passing replay proves
-dispatch only. This reports which entries are in that state. The match
-is per transport and reads only the declared action: method and path
-for ``http``, the action name for ``hnap``, the ``fun`` code for ``cbn``
-and the method name for ``json_rpc``.
+answer (Core's ARCHITECTURE.md § Test Harness: Same Pipeline, HAR
+Replay), so a passing replay proves dispatch only. This reports which entries are in that state. The
+match is per transport and reads only the declared action: method and
+path for ``http``, the action name for ``hnap``, the ``fun`` code for
+``cbn`` and the method name for ``json_rpc``.
+
+It lives beside the audit generator, its only user: Core's test harness
+replays captures and does not grade them
+(ARCHITECTURE_DECISIONS.md § Test harness lives in Core, not Catalog).
 """
 
 from __future__ import annotations
@@ -14,7 +18,7 @@ import json
 from typing import Any, Literal
 from urllib.parse import parse_qsl
 
-from .endpoint_match import url_matches_endpoint
+from solentlabs.cable_modem_monitor_core.test_harness import url_matches_endpoint
 
 RestartEvidence = Literal["captured", "not captured", "n/a"]
 

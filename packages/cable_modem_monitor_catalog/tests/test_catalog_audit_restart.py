@@ -1,7 +1,7 @@
 """Tests for the audit's Restart column: ``restart_note`` pairs fixtures with configs.
 
-The matching rule per transport is covered by the catalog_tools evidence
-tests. These cover what the generator adds: a config is judged by the
+The matching rule per transport is covered by test_restart_evidence.py.
+These cover what the generator adds: a config is judged by the
 fixtures that replay with it (Core's pairing rule), and one fixture
 holding the restart is enough.
 """

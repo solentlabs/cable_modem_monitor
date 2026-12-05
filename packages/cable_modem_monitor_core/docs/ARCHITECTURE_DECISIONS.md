@@ -101,7 +101,10 @@ a modem never requires writing test code.
 
 **Constrains:** Test assertions cannot be customized per-modem, and a
 catalog test may not name a specific modem. Strategy changes are
-validated across all modems automatically.
+validated across all modems automatically. The harness replays and
+compares; it does not grade fixtures. A check that classifies the
+catalog's fixtures for its audit lives beside the audit generator in
+Catalog's unshipped `scripts/`, not in Core.
 
 ### Test harness lives in Core, not catalog_tools
 
