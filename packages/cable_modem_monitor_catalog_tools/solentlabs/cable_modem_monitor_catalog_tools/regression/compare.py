@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..grading import GRADE_SEVERITY
+from .detection_accuracy import STANDINGS
 from .results import STATUS_SEVERITY
 
 
@@ -178,4 +179,50 @@ def render_comparison(cmp: ScorecardComparison) -> str:
             lines += [f"  {e.key}  {e.accuracy_pct:.2f}%  {e.status}" for e in entries]
     if cmp.entered and cmp.left:
         lines += ["", "A renamed capture shows as one LEFT plus one ENTERED."]
+    return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# Detection standing (INTAKE_PIPELINE.md § Standing)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class StandingMove:
+    """A HAR whose standing differs between the two cards; None means the HAR is absent on that side."""
+
+    key: str
+    before: str | None
+    after: str | None
+
+
+def _standings(card: dict[str, Any]) -> dict[str, str] | None:
+    """Standing per ``modem:har_file``, or None when the card predates standings."""
+    detection = card.get("detection") if isinstance(card, dict) else None
+    hars = detection.get("hars") if isinstance(detection, dict) else None
+    if not isinstance(hars, list) or not all("standing" in h for h in hars):
+        return None
+    return {f"{h['modem']}:{h['har_file']}": h["standing"] for h in hars}
+
+
+def render_standing_comparison(baseline: dict[str, Any], current: dict[str, Any]) -> str:
+    """Console block for --compare: each standing's count before and after, then each HAR that moved."""
+    before, after = _standings(baseline), _standings(current)
+    if before is None or after is None:
+        return "STANDING COMPARISON  skipped: a card has no standings"
+    names = list(dict.fromkeys([*STANDINGS, *before.values(), *after.values()]))
+    lines = ["STANDING COMPARISON"]
+    for name in names:
+        b = sum(1 for s in before.values() if s == name)
+        a = sum(1 for s in after.values() if s == name)
+        lines.append(f"  {name:<12} {b} -> {a}  ({a - b:+d})")
+    moves = [
+        StandingMove(k, before.get(k), after.get(k))
+        for k in sorted(before.keys() | after.keys())
+        if before.get(k) != after.get(k)
+    ]
+    if not moves:
+        lines.append("No HAR changed standing.")
+    for m in moves:
+        lines.append(f"  {m.key}  {m.before or 'absent'} -> {m.after or 'absent'}")
     return "\n".join(lines)

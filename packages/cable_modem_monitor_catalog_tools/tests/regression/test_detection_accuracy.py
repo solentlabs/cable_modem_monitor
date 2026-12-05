@@ -22,6 +22,7 @@ from solentlabs.cable_modem_monitor_catalog_tools.regression.detection_accuracy 
     landing_captures,
     landing_response,
     render_detection_report,
+    render_standing_summary,
 )
 from solentlabs.cable_modem_monitor_catalog_tools.regression.marker_accuracy import MARKERS, score_markers
 from solentlabs.cable_modem_monitor_core.catalog_manager import ModemSummary
@@ -510,3 +511,16 @@ def test_detection_scorecard_records_each_standing() -> None:
     assert block["hars"][0]["standing"] == "OUTRANKED"
     assert block["hars"][0]["ahead"] == ["bolt/zz1"]
     assert block["hars"][0]["tied"] == 1
+
+
+def test_standing_summary_heads_with_every_count_and_lists_hars_not_singled_out() -> None:
+    results = [
+        _result("a/one", "EXACT", standing="SINGLED_OUT"),
+        _result("b/two", "MAKER_ONLY", standing="OUTRANKED", ahead=[STRANGER], tied=[OTHER]),
+    ]
+
+    summary = render_standing_summary(results)
+
+    assert summary.startswith("## Auto-detect standing: SINGLED_OUT **1** · TIED **0** · OUTRANKED **1**")
+    assert "| b/two | modem.har | OUTRANKED | Bolt ZZ1 | 1 |" in summary
+    assert "a/one" not in summary

@@ -54,13 +54,18 @@ from solentlabs.cable_modem_monitor_catalog_tools.regression import (
     result_status,
 )
 from solentlabs.cable_modem_monitor_catalog_tools.regression.ambiguities import resolve_from_committed
-from solentlabs.cable_modem_monitor_catalog_tools.regression.compare import compare_scorecards, render_comparison
+from solentlabs.cable_modem_monitor_catalog_tools.regression.compare import (
+    compare_scorecards,
+    render_comparison,
+    render_standing_comparison,
+)
 from solentlabs.cable_modem_monitor_catalog_tools.regression.detection_accuracy import (
     DetectionResult,
     detection_scorecard,
     grade_har,
     landing_captures,
     render_detection_report,
+    render_standing_summary,
 )
 from solentlabs.cable_modem_monitor_catalog_tools.regression.golden_compare import (
     count_fields,
@@ -634,11 +639,13 @@ def _write_scorecard(path: Path, results: list[ModemResult], detection: dict[str
     print(f"Scorecard written to {path}")
 
 
-def _print_comparison(baseline_path: Path, results: list[ModemResult]) -> None:
+def _print_comparison(baseline_path: Path, results: list[ModemResult], detection: dict[str, Any]) -> None:
     """Print per-capture movement since an earlier scorecard; a bad file is reported, never raised."""
     try:
         baseline = json.loads(baseline_path.read_text())
-        text = render_comparison(compare_scorecards(baseline, build_scorecard(results)))
+        current = build_scorecard(results, detection)
+        text = render_comparison(compare_scorecards(baseline, current))
+        text += "\n\n" + render_standing_comparison(baseline, current)
     except (OSError, ValueError, KeyError, TypeError) as e:
         text = f"Could not compare against {baseline_path}: {e}"
     print(text + "\n")
@@ -687,6 +694,14 @@ def _write_step_summary(results: list[ModemResult]) -> None:
 
     with open(summary_path, "a") as f:
         f.write("\n".join(lines))
+
+
+def _write_standing_summary(detection_results: list[DetectionResult]) -> None:
+    """Append the auto-detect standing to the GitHub Actions job summary when running in CI."""
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary_path:
+        with open(summary_path, "a") as f:
+            f.write(render_standing_summary(detection_results))
 
 
 def main() -> None:
@@ -761,12 +776,14 @@ def main() -> None:
     print(render_marker_report(marker_scores, len(entry_paths)) + "\n")
     _print_auth_audit(CATALOG_ROOT)
     _write_step_summary(results)
+    _write_standing_summary(detection_results)
+    detection = detection_scorecard(detection_results, marker_scores)
 
     if args.compare:
-        _print_comparison(args.compare, results)
+        _print_comparison(args.compare, results, detection)
 
     if args.scorecard:
-        _write_scorecard(args.scorecard, results, detection_scorecard(detection_results, marker_scores))
+        _write_scorecard(args.scorecard, results, detection)
 
     _fail_on_detection_problems(detection_results)
 

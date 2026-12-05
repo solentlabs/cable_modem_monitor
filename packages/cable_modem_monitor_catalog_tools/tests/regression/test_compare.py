@@ -13,6 +13,7 @@ import pytest
 from solentlabs.cable_modem_monitor_catalog_tools.regression.compare import (
     compare_scorecards,
     render_comparison,
+    render_standing_comparison,
 )
 
 
@@ -170,3 +171,55 @@ def test_render_lists_grade_change_under_its_modem() -> None:
     )
     assert KEY in text
     assert "auth.strategy: match -> mismatch" in text
+
+
+# ---------------------------------------------------------------------------
+# Standing comparison (INTAKE_PIPELINE.md § Standing)
+# ---------------------------------------------------------------------------
+
+
+def _standing_card(**standings: str) -> dict[str, Any]:
+    """A card whose detection block gives each ``modem`` (``a_b`` for ``a/b``) one HAR with that standing."""
+    hars = [{"modem": m.replace("_", "/"), "har_file": "modem.har", "standing": s} for m, s in standings.items()]
+    return {**_card(), "detection": {"hars": hars}}
+
+
+# ┌──────────────────┬──────────────────────────────────────┬─────────────────────────────────────────┐
+# │ case             │ cards                                │ printed                                 │
+# ├──────────────────┼──────────────────────────────────────┼─────────────────────────────────────────┤
+# │ unchanged        │ same standing both sides             │ "No HAR changed standing."              │
+# │ improved         │ OUTRANKED -> SINGLED_OUT             │ counts -1/+1 and the HAR's move         │
+# │ entered          │ HAR only in the current card         │ "absent -> TIED"                        │
+# │ baseline-before  │ baseline has no detection block      │ "skipped"                               │
+# │ no-standing      │ baseline HARs carry no standing      │ "skipped"                               │
+# └──────────────────┴──────────────────────────────────────┴─────────────────────────────────────────┘
+#
+_TIED = _standing_card(a_b="TIED")
+_OUTRANKED = _standing_card(a_b="OUTRANKED")
+_SINGLED = _standing_card(a_b="SINGLED_OUT")
+_NO_STANDING = {**_card(), "detection": {"hars": [{"modem": "a/b", "har_file": "modem.har"}]}}
+_IMPROVED = ["OUTRANKED    1 -> 0  (-1)", "SINGLED_OUT  0 -> 1  (+1)", "a/b:modem.har  OUTRANKED -> SINGLED_OUT"]
+
+# fmt: off
+STANDING_COMPARE_CASES = [
+    (_TIED,             _TIED,    ["No HAR changed standing."],      "unchanged"),
+    (_OUTRANKED,        _SINGLED, _IMPROVED,                         "improved"),
+    (_standing_card(),  _TIED,    ["a/b:modem.har  absent -> TIED"], "entered"),
+    (_card(),           _TIED,    ["skipped"],                       "baseline-before"),
+    (_NO_STANDING,      _TIED,    ["skipped"],                       "no-standing"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(
+    ("baseline", "current", "expected", "case_id"),
+    STANDING_COMPARE_CASES,
+    ids=[c[-1] for c in STANDING_COMPARE_CASES],
+)
+def test_render_standing_comparison(
+    baseline: dict[str, Any], current: dict[str, Any], expected: list[str], case_id: str
+) -> None:
+    text = render_standing_comparison(baseline, current)
+
+    for line in expected:
+        assert line in text

@@ -564,7 +564,12 @@ catalog order, not evidence, so entries in one group are tied.
 
 The report prints the count of each standing, then one line per HAR: the
 standing, the entry's group, the entries tied with it and the entries
-ahead of it. `OUTRANKED` is listed and does not fail the regression.
+ahead of it. Like intake accuracy, standing is measured for progress and
+never fails the regression: in CI the job summary heads with each
+standing's count and lists every HAR not `SINGLED_OUT`, and `--compare`
+(§ Comparing two runs) prints each standing's count in both cards and
+each HAR whose standing changed. A card written before standings existed
+skips that part of the comparison.
 
 ### Name outcomes
 

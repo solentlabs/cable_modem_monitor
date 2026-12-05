@@ -378,6 +378,25 @@ def _standing_lines(results: list[DetectionResult]) -> list[str]:
     return lines
 
 
+def render_standing_summary(results: list[DetectionResult]) -> str:
+    """Job-summary markdown: the count of each standing, then every HAR the evidence does not single out."""
+    tally = Counter(r.standing for r in results)
+    lines = [
+        "## Auto-detect standing: " + " · ".join(f"{s} **{tally.get(s, 0)}**" for s in STANDINGS),
+        "",
+        "<details>",
+        "<summary>HARs not singled out</summary>",
+        "",
+        "| Modem | HAR | Standing | Behind | Tied |",
+        "|-------|-----|----------|--------|------|",
+    ]
+    for r in results:
+        if r.standing != "SINGLED_OUT":
+            lines.append(f"| {r.modem} | {r.har_file} | {r.standing} | {_names(r.ahead) or '-'} | {len(r.tied)} |")
+    lines += ["", "</details>", ""]
+    return "\n".join(lines)
+
+
 def landing_captures(results: list[DetectionResult]) -> list[Capture]:
     """The graded HARs that have a landing observation, as marker-accuracy inputs."""
     return [
