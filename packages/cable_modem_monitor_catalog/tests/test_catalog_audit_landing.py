@@ -41,28 +41,28 @@ ROOT_POST = [{**_get("http://m/", text="page"), "request": {"method": "POST", "u
 # ├──────────────────────────────────────────────┼──────────────┤
 # │ GET / answers a page                         │ captured     │
 # │ GET / redirects to a recorded page           │ captured     │
-# │ GET / answers no body                        │ no page      │
-# │ GET / redirects to a request never recorded  │ no page      │
+# │ GET / recorded without a body                │ not captured │
+# │ GET / redirects to a request never recorded  │ not captured │
 # │ only data pages                              │ not captured │
 # │ root with a query string only                │ not captured │
 # │ root POST only                               │ not captured │
 # │ no fixture                                   │ not captured │
 # │ one of two fixtures holds the page           │ captured     │
-# │ one empty root, one data-only                │ no page      │
+# │ one empty root, one data-only                │ not captured │
 # └──────────────────────────────────────────────┴──────────────┘
 #
 # fmt: off
 CASES = [
     ({"modem.har": ROOT_PAGE},                                 "captured",     "root-page"),
     ({"modem.har": REDIRECT_TO_PAGE},                          "captured",     "redirect-followed"),
-    ({"modem.har": ROOT_EMPTY},                                "no page",      "root-empty"),
-    ({"modem.har": REDIRECT_UNRECORDED},                       "no page",      "redirect-target-missing"),
+    ({"modem.har": ROOT_EMPTY},                                "not captured", "root-empty"),
+    ({"modem.har": REDIRECT_UNRECORDED},                       "not captured", "redirect-target-missing"),
     ({"modem.har": DATA_ONLY},                                 "not captured", "data-only"),
     ({"modem.har": ROOT_WITH_QUERY},                           "not captured", "root-query"),
     ({"modem.har": ROOT_POST},                                 "not captured", "root-post"),
     ({},                                                       "not captured", "no-fixture"),
     ({"modem.har": DATA_ONLY, "modem-b.har": ROOT_PAGE},       "captured",     "one-of-two"),
-    ({"modem.har": ROOT_EMPTY, "modem-b.har": DATA_ONLY},      "no page",      "empty-beats-absent"),
+    ({"modem.har": ROOT_EMPTY, "modem-b.har": DATA_ONLY},      "not captured", "empty-root-and-data-only"),
 ]
 # fmt: on
 

@@ -550,11 +550,11 @@ def _landing_kind(entries: list[dict]) -> str:
             break
         seen.add(id(following))
         current = following
-    return "captured" if current.get("response", {}).get("content", {}).get("text") else "no page"
+    return "captured" if current.get("response", {}).get("content", {}).get("text") else "not captured"
 
 
 def landing_note(m: dict, catalog_dir: Path = CATALOG_DIR) -> str:
-    """Landing evidence for one config row: captured, no page, or not captured."""
+    """Landing evidence for one config row: captured or not captured."""
     # Paired with fixtures as restart_note is; one fixture holding the page is enough.
     modem_dir = catalog_dir / m["path"]
     config_path = modem_dir / m["yaml_file"]
@@ -563,10 +563,7 @@ def landing_note(m: dict, catalog_dir: Path = CATALOG_DIR) -> str:
         for har in sorted((modem_dir / "test_data").glob("*.har"))
         if resolve_modem_config(har.stem, modem_dir) == config_path
     }
-    for kind in ("captured", "no page"):
-        if kind in kinds:
-            return kind
-    return "not captured"
+    return "captured" if "captured" in kinds else "not captured"
 
 
 def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C901
@@ -674,8 +671,7 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
         "| Value | Meaning |",
         "|-------|---------|",
         "| `captured` | `GET /` is recorded and the page it lands on has a body |",
-        "| `no page` | `GET /` is recorded and the page it lands on has no body |",
-        "| `not captured` | No `GET /` is recorded |",
+        "| `not captured` | No `GET /` is recorded, or the body of the page it lands on is missing |",
         "",
         "An entry not showing `captured` would benefit from a capture that starts",
         "at the modem's address. Where a config replays against several fixtures,",

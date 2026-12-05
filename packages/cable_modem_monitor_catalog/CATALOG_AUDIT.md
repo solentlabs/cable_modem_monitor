@@ -55,8 +55,7 @@ detection accuracy report cannot grade Auto-detect for the entry.
 | Value | Meaning |
 |-------|---------|
 | `captured` | `GET /` is recorded and the page it lands on has a body |
-| `no page` | `GET /` is recorded and the page it lands on has no body |
-| `not captured` | No `GET /` is recorded |
+| `not captured` | No `GET /` is recorded, or the body of the page it lands on is missing |
 
 An entry not showing `captured` would benefit from a capture that starts
 at the modem's address. Where a config replays against several fixtures,
@@ -88,7 +87,7 @@ May have open repair work — review individually.
 
 | Modem | Transport | ISPs | Capture | Restart | Landing |
 |-------|-----------|------|---------|---------|---------|
-| SB6190 | HTML | Comcast, Cox, Spectrum, TWC | — | n/a | no page |
+| SB6190 | HTML | Comcast, Cox, Spectrum, TWC | — | n/a | not captured |
 | SB8200 (cookie) | HTML | Spectrum | synthetic | n/a | captured |
 | SB8200 (url-token) | HTML | Comcast, Cox, Spectrum, Xfinity | synthetic | n/a | not captured |
 | SB8200 (No Authentication) | HTML | Service Electric Cablevision | synthetic | n/a | not captured |
@@ -109,7 +108,7 @@ Entries with an open capability gap are listed above, not here.
 | S34 | HNAP | Comcast, Cox, Spectrum, Xfinity | synthetic | not captured | not captured |
 | SB6141 | HTML | Comcast, Cox, Spectrum, TWC, Mediacom | reconstructed | n/a | captured |
 | SB6183 | HTML | Comcast, Cox, Spectrum, Xfinity, Mediacom | synthetic | n/a | captured |
-| SB6190 (form-nonce) | HTML | Comcast, Spectrum | — | n/a | no page |
+| SB6190 (form-nonce) | HTML | Comcast, Spectrum | — | n/a | not captured |
 | SB8200 (body-token) | HTML | Spectrum | synthetic | n/a | captured |
 | SB8200 (Form Login CBN) | CBN | Comcast, Cox, Spectrum, Xfinity | — | not captured | captured |
 | SB8200 (HNAP) | HNAP | Cox | — | n/a | captured |
@@ -119,7 +118,7 @@ Entries with an open capability gap are listed above, not here.
 | TG1682G | HTML | Comcast, Cox, Xfinity | — | n/a | captured |
 | TG3442DE | HTML | Vodafone DE | — | captured | captured |
 | TG3442S | HTML | LIWEST | — | captured | captured |
-| TM1602A | HTML | Spectrum | — | n/a | no page |
+| TM1602A | HTML | Spectrum | — | n/a | not captured |
 | CH7465MT | CBN | Magenta AT | — | captured | captured |
 | CODA56 | HTML | Comcast, Xfinity | — | n/a | captured |
 | MB7621 | HTML | Comcast, Cox, Spectrum, TWC, CableOne, RCN, Comcast Xfinity, Suddenlink, BrightHouse | — | captured | captured |
