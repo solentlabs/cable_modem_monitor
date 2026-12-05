@@ -222,5 +222,17 @@
     "values": [
       "santhosh.thottingal@gmail.com"
     ]
+  },
+
+  "safe_url_segments": {
+    "_description": "Request-URL path segments that have the opaque-token shape (16+ characters with a digit) but are firmware endpoint names, not secrets. Matched exactly. Each entry cites the capture that shows the endpoint serving non-secret content.",
+    "_provenance": {
+      "AssociatedDevices24": "Technicolor CGA6444VF endpoint /api/v1/wifi/AssociatedDevices24: the list of clients associated with the 2.4 GHz radio (per client: __id, macAddr, linkRate, features). Requested by the web UI in the #120 capture session, 2026-02-26.",
+      "AssociatedDevices5": "Technicolor CGA6444VF endpoint /api/v1/wifi/AssociatedDevices5: the list of clients associated with the 5 GHz radio, same fields as AssociatedDevices24. Requested by the web UI in the #120 capture session, 2026-02-26."
+    },
+    "values": [
+      "AssociatedDevices24",
+      "AssociatedDevices5"
+    ]
   }
 }

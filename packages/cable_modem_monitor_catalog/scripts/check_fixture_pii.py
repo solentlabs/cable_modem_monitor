@@ -171,6 +171,7 @@ TAGVALUE_SAFE_PATTERNS: set[str] = set(_SAFE["safe_tagvalue_patterns"])
 _SAFE_SERIAL_PREFIXES: tuple[str, ...] = tuple(_SAFE["safe_serial_prefixes"])
 _CODE_INDICATORS: tuple[str, ...] = tuple(_SAFE["code_indicators"])
 _SAFE_CREDENTIAL_PLACEHOLDERS: set[str] = {v.lower() for v in _SAFE.get("safe_credential_placeholders", [])}
+_SAFE_URL_SEGMENTS: set[str] = set(_SAFE.get("safe_url_segments", []))
 
 # Known safe values (har-capture allowlist + common placeholders +
 # documented public credential placeholders from the catalog).
@@ -676,7 +677,8 @@ def find_url_secrets(url: str, query_string: list[dict] | None = None) -> list[s
     """
     findings: list[str] = []
     for candidate in _url_candidates(url, query_string):
-        if _is_asset_name(candidate):
+        # Exact match only: a token that merely contains an endpoint name is still a token.
+        if _is_asset_name(candidate) or candidate in _SAFE_URL_SEGMENTS:
             continue
 
         # A credential may sit behind a prefix (``login_<base64>``), so
