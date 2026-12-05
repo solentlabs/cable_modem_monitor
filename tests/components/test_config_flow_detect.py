@@ -259,6 +259,20 @@ async def test_filtered_models_lists_only_the_tier_1_models(hass: HomeAssistant)
     assert not any("M6" in label or "Z1" in label for label in labels)
 
 
+async def test_filtered_models_list_a_branded_model_once(hass: HomeAssistant):
+    """One row per tier-1 model; its other brands stay in the label, not in rows of their own."""
+    branded = replace(M1, brands=["Brandy"])
+    result: Any = await _start(hass, [_detection("192.168.100.1", models=[branded, M2, M3, M4, M5])])
+
+    assert [(o["value"], o["label"]) for o in _options(result, "model")] == [
+        ("Acme/M1", "Acme M1 (Brandy)"),
+        ("Acme/M2", "Acme M2"),
+        ("Acme/M3", "Acme M3"),
+        ("Acme/M4", "Acme M4"),
+        ("Acme/M5", "Acme M5"),
+    ]
+
+
 async def test_nothing_identified_lands_on_the_manufacturer_step_with_the_host_carried(hass: HomeAssistant):
     """The device answered and nothing matched: Step 1a lists every maker, without Auto-detect."""
     with patch(f"{_CF}.log_event") as log_event, patch(f"{_CF}.load_modem_catalog", return_value=CATALOG):

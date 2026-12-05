@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Auto-detect is preselected.** The first setup step opens with
   Auto-detect chosen, so Submit looks for your modem on the network.
   Pick a manufacturer or All to choose by hand.
+- **Auto-detect lists each likely modem once (#241).** When it offers
+  several modems, a modem also sold under another brand no longer gets
+  a second row; the brand stays in its label. Five tied Arris modems
+  now show as five rows, not nine.
 - **Intake types downstream channels by modulation.** When Core
   recognizes every modulation a downstream table shows, the generated
   config derives each channel's type from its modulation, in place of

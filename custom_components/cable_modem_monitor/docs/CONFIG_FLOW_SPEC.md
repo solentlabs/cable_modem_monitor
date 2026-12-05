@@ -196,7 +196,9 @@ existing variant question. When more than one address produced tier-1 entries, e
 names its address; otherwise rows do not.
 
 **Step 1b over the tier-1 entries.** With five or more tier-1 entries,
-Step 1a is skipped and Step 1b lists just those, named ones first.
+Step 1a is skipped and Step 1b lists just those, named ones first, one
+row per model: other brands stay in its label (`Arris TG1682G
+(Touchstone)`) rather than adding the rows the All view gives them.
 
 **No tier-1 entry.** The device answered but nothing identified it. The
 user lands on the ordinary Step 1a, every manufacturer and "All" with
