@@ -76,7 +76,7 @@ and share a diagnostics snapshot.
 | CM2000 | HTML | Comcast, Cox, Spectrum, Xfinity | reconstructed | captured | captured |
 | CM2500 | HTML | Comcast, Cox, Spectrum | reconstructed | captured | captured |
 | CM600 | HTML | Comcast, Cox, Spectrum, TWC | synthetic | not captured | not captured |
-| CGA2121 | HTML | Telia | generated | n/a | not captured |
+| CGA2121 | HTML | Telia | — | n/a | captured |
 | CGA4236 | HTML | Unknown | — | n/a | captured |
 | CGA6444VF | HTML | Vodafone | — | n/a | not captured |
 | TC4400 | HTML | Comcast, Cox, Spectrum, Rogers, Shaw, Videotron, Vodafone Germany, Unitymedia, Teksavvy | — | n/a | captured |
