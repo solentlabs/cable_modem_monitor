@@ -101,7 +101,7 @@ Entries with an open capability gap are listed above, not here.
 
 | Modem | Transport | ISPs | Capture | Restart | Landing |
 |-------|-----------|------|---------|---------|---------|
-| CM3500B | HTML | Vodafone Germany, Vodafone | generated | n/a | not captured |
+| CM3500B | HTML | Vodafone Germany, Vodafone | reconstructed | n/a | captured |
 | CM820B | HTML | Volya | synthetic | n/a | not captured |
 | S33 | HNAP | Comcast, Cox, Spectrum, Xfinity | — | captured | captured |
 | S33 (v2) | HNAP | Comcast, Cox, Spectrum, Xfinity | — | not captured | captured |

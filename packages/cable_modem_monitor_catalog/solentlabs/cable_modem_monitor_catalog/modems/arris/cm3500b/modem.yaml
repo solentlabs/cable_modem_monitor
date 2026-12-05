@@ -14,6 +14,10 @@ hardware:
   docsis_version: "3.1"
   release_date: "2016"
 
+detection:
+  http_headers:
+    - "lighttpd"
+
 status: confirmed
 
 sources:
@@ -44,6 +48,14 @@ notes: |
   Downstream bytes are not parsed: the DS QAM table has an Octets column
   but the DS OFDM table does not, so a total would count QAM channels only.
   See ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped.
+  Fixture: test_data/modem.har is a composite. Its base is the #73
+  reporter's real session on this unit, re-sanitized; the provisioning
+  config file hash on dhcp_cgi and config_params_cgi is replaced by hand
+  with [REDACTED], since har-capture does not recognize it. The browser
+  was logged in before recording began, so the session has no login
+  request. Entry 4 (POST /cgi-bin/login_cgi) is carried from the prior
+  fixture and was not observed on this unit. A capture that includes the
+  login replaces it.
 
 references:
   issues:
