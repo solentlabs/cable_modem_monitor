@@ -12,6 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **SDMC NE6037 confirmed on hardware (#215).** Hardware 1.0, software
   7.1.12.3.37, 33 downstream and 6 upstream channels locked. Restart is
   not yet confirmed on hardware.
+- **Arris TG1682G confirmed on hardware (#241).** Hardware 11, software
+  9.1.103HB.SIP.PC20, 24 downstream and 4 upstream channels, confirmed
+  on 3.14.15-beta.11.
 
 ### Changed
 
