@@ -89,7 +89,7 @@ May have open repair work — review individually.
 |-------|-----------|------|---------|---------|---------|
 | SB6190 | HTML | Comcast, Cox, Spectrum, TWC | — | n/a | not captured |
 | SB8200 (cookie) | HTML | Spectrum | synthetic | n/a | captured |
-| SB8200 (url-token) | HTML | Comcast, Cox, Spectrum, Xfinity | synthetic | n/a | not captured |
+| SB8200 (url-token) | HTML | Comcast, Cox, Spectrum, Xfinity | synthetic | n/a | captured |
 | SB8200 (No Authentication) | HTML | Service Electric Cablevision | synthetic | n/a | not captured |
 | CM1200 | HTML | Comcast, Spectrum, Cox | — | n/a | captured |
 

@@ -70,6 +70,15 @@ notes: |
   as XB7 (also BCM3390). Does not affect aggregates since both are OFDM
   and excluded by the downstream.qam scope.
 
+  Fixture sanitization: test_data/modem-url-token.har is the #81
+  reporter's 2025-12-31 session. Its credential and ct_ token reached
+  us as [REDACTED] from an earlier sanitization pass. Replaced by hand:
+  the login credential with YWRtaW46c2FuaXRpemVk (admin:sanitized), the
+  ct_ token with the sessionId cookie's placeholder (the value the
+  cookie fallback uses; the real token is not recoverable), and the
+  TLS certificate subject with XXXXXXXXXXXX. The login response body
+  was not recorded, so replay exercises the cookie-fallback branch.
+
 references:
   issues:
     - "[#42 — Arris SB8200](https://github.com/solentlabs/cable_modem_monitor/issues/42)"
