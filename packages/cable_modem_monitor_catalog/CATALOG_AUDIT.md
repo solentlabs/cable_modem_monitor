@@ -71,7 +71,7 @@ and share a diagnostics snapshot.
 
 | Modem | Transport | ISPs | Capture | Restart | Landing |
 |-------|-----------|------|---------|---------|---------|
-| G54 | HTML | Cox, Spectrum, Xfinity | reconstructed | n/a | captured |
+| G54 | HTML | Cox, Spectrum, Xfinity | synthetic | n/a | captured |
 | CM2000 | HTML | Comcast, Cox, Spectrum, Xfinity | reconstructed | captured | captured |
 | CM2500 | HTML | Comcast, Cox, Spectrum | reconstructed | captured | captured |
 | CM600 | HTML | Comcast, Cox, Spectrum, TWC | synthetic | not captured | not captured |
@@ -100,7 +100,7 @@ Entries with an open capability gap are listed above, not here.
 
 | Modem | Transport | ISPs | Capture | Restart | Landing |
 |-------|-----------|------|---------|---------|---------|
-| CM3500B | HTML | Vodafone Germany, Vodafone | reconstructed | n/a | captured |
+| CM3500B | HTML | Vodafone Germany, Vodafone | synthetic | n/a | captured |
 | CM820B | HTML | Volya | synthetic | n/a | not captured |
 | S33 | HNAP | Comcast, Cox, Spectrum, Xfinity | — | captured | captured |
 | S33 (v2) | HNAP | Comcast, Cox, Spectrum, Xfinity | — | not captured | captured |
