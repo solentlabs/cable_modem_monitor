@@ -105,5 +105,4 @@ notes: |
   login, status pages, logout, a wrong-password login mid-run, and a restart.
   Hand-applied redaction, by the contributor's account in the issue: the
   login username, SSID, LAN hostnames and non-empty comments were replaced
-  with ***REDACTED***, because the sanitizer's review of those heuristic
-  matches was skipped. Everything else is sanitizer output.
+  with ***REDACTED***. Everything else is sanitizer output.

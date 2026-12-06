@@ -83,3 +83,5 @@ notes: |
   data fetches. The DOCSIS data plane is independent of the management
   plane: ICMP and pass-through traffic continue normally even while the web
   interface is unresponsive.
+  Fixture sanitization: the serial number on MotoSwInfo.asp is replaced by
+  hand with [REDACTED].

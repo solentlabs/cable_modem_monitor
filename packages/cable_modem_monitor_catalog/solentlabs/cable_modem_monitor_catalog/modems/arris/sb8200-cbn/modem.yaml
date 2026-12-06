@@ -78,9 +78,8 @@ notes: |
 
   test_data/modem.har is the #231 har-capture session. The contributor
   redacted the login field values and session tokens and stripped
-  Set-Cookie headers before sharing. At intake the TLS certificate
-  subjectName (a per-device identifier, 267 entries) was replaced with
-  XXXXXXXXXXXX: har-capture's sanitizer does not reach _securityDetails.
+  Set-Cookie headers before sharing. The TLS certificate subjectName (a
+  per-device identifier, 267 entries) reads XXXXXXXXXXXX, by hand.
 
 references:
   issues:

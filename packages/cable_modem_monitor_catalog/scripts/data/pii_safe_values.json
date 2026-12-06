@@ -229,8 +229,8 @@
   "safe_url_segments": {
     "_description": "Request-URL path segments and query values that have the opaque-token shape (16+ characters with a digit) but are firmware endpoint names or build stamps, not secrets. Matched exactly. Each entry cites the capture that shows the endpoint serving non-secret content.",
     "_provenance": {
-      "AssociatedDevices24": "Technicolor CGA6444VF endpoint /api/v1/wifi/AssociatedDevices24: the list of clients associated with the 2.4 GHz radio (per client: __id, macAddr, linkRate, features). Requested by the web UI in the #120 capture session, 2026-02-26.",
-      "AssociatedDevices5": "Technicolor CGA6444VF endpoint /api/v1/wifi/AssociatedDevices5: the list of clients associated with the 5 GHz radio, same fields as AssociatedDevices24. Requested by the web UI in the #120 capture session, 2026-02-26.",
+      "AssociatedDevices24": "Technicolor CGA6444VF endpoint /api/v1/host/AssociatedDevices24: the list of clients associated with the 2.4 GHz radio (per client: __id, macAddr, linkRate, features). Requested by the web UI in the #120 capture session, 2026-02-26.",
+      "AssociatedDevices5": "Technicolor CGA6444VF endpoint /api/v1/host/AssociatedDevices5: the list of clients associated with the 5 GHz radio, same fields as AssociatedDevices24. Requested by the web UI in the #120 capture session, 2026-02-26.",
       "local_ip_network_ipv4": "CommScope G54 endpoint /cgi-bin/luci/admin/gateway/connection/local_ip_network/local_ip_network_ipv4: the LAN IPv4 settings page of the LuCI web UI. Requested in the #72 capture session, 2025-12-19.",
       "local_ip_network_ipv6": "CommScope G54 endpoint /cgi-bin/luci/admin/gateway/connection/local_ip_network/local_ip_network_ipv6: the LAN IPv6 settings page of the LuCI web UI. Requested in the #72 capture session, 2025-12-19.",
       "git-25.057.40490-f1ecbd1": "CommScope G54 LuCI build version, the ?v= cache-busting stamp on 27 LuCI static assets (luci.js, cbi.js, jQuery and CSS files): a firmware build identifier (git-<yy.ddd.build>-<commit>), not a secret. Requested in the #72 capture session, 2025-12-19.",

@@ -21,7 +21,7 @@ Definitions and rules:
 | `generated` | Built from partial evidence; no producer recorded in the file |
 
 An entry showing anything other than `—` would benefit from a real
-capture. Where an entry has several fixtures, the weakest is shown.
+capture. Where a config replays against several fixtures, the weakest is shown.
 
 ---
 
@@ -88,7 +88,7 @@ May have open repair work — review individually.
 | Modem | Transport | ISPs | Capture | Restart | Landing |
 |-------|-----------|------|---------|---------|---------|
 | SB6190 | HTML | Comcast, Cox, Spectrum, TWC | — | n/a | not captured |
-| SB8200 (cookie) | HTML | Spectrum | synthetic | n/a | captured |
+| SB8200 (cookie) | HTML | Spectrum | — | n/a | captured |
 | SB8200 (url-token) | HTML | Comcast, Cox, Spectrum, Xfinity | synthetic | n/a | captured |
 | SB8200 (No Authentication) | HTML | Service Electric Cablevision | synthetic | n/a | not captured |
 | CM1200 | HTML | Comcast, Spectrum, Cox | — | n/a | captured |
@@ -109,7 +109,7 @@ Entries with an open capability gap are listed above, not here.
 | SB6141 | HTML | Comcast, Cox, Spectrum, TWC, Mediacom | reconstructed | n/a | captured |
 | SB6183 | HTML | Comcast, Cox, Spectrum, Xfinity, Mediacom | synthetic | n/a | captured |
 | SB6190 (form-nonce) | HTML | Comcast, Spectrum | — | n/a | not captured |
-| SB8200 (body-token) | HTML | Spectrum | synthetic | n/a | captured |
+| SB8200 (body-token) | HTML | Spectrum | — | n/a | captured |
 | SB8200 (Form Login CBN) | CBN | Comcast, Cox, Spectrum, Xfinity | — | not captured | captured |
 | SB8200 (HNAP) | HNAP | Cox | — | n/a | captured |
 | SB8200 (php) | HTML | RCN | — | n/a | captured |
@@ -119,7 +119,7 @@ Entries with an open capability gap are listed above, not here.
 | TG3442DE | HTML | Vodafone DE | — | captured | captured |
 | TG3442S | HTML | LIWEST | — | captured | captured |
 | TM1602A | HTML | Spectrum | — | n/a | not captured |
-| CH7465MT | CBN | Magenta AT | — | captured | captured |
+| CH7465MT | CBN | Magenta AT | hybrid | captured | captured |
 | CODA56 | HTML | Comcast, Xfinity | — | n/a | captured |
 | MB7621 | HTML | Comcast, Cox, Spectrum, TWC, CableOne, RCN, Comcast Xfinity, Suddenlink, BrightHouse | — | captured | captured |
 | MB8600 | HNAP | Comcast, Xfinity, Cox, Spectrum | synthetic | not captured | not captured |

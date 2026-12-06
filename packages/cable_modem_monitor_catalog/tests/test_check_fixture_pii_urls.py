@@ -158,7 +158,7 @@ SAFE_URLS = [
     # har-capture's hash placeholder behind a token prefix (?ct_<token> firmware).
     pytest.param("https://192.168.100.1/cmconnectionstatus.php?ct_AUTH_d353b071", id="prefixed-hash-placeholder"),
     # A firmware endpoint name allowlisted under safe_url_segments.
-    pytest.param("https://192.168.0.1/api/v1/wifi/AssociatedDevices24?_=1772141906118", id="allowlisted-endpoint"),
+    pytest.param("https://192.168.0.1/api/v1/host/AssociatedDevices24?_=1772141906118", id="allowlisted-endpoint"),
 ]
 
 
@@ -214,10 +214,10 @@ def test_endpoint_allowlist_does_not_swallow_a_real_token() -> None:
     A name of the same shape that is not listed, a listed name with more
     appended, and a token elsewhere in an allowlisted URL are all still reported.
     """
-    assert not pii.find_url_secrets("https://192.168.0.1/api/v1/wifi/AssociatedDevices24")
-    assert pii.find_url_secrets("https://192.168.0.1/api/v1/wifi/AssociatedDevices60")
-    assert pii.find_url_secrets("https://192.168.0.1/api/v1/wifi/AssociatedDevices24a3f9c2e1")
-    assert pii.find_url_secrets("https://192.168.0.1/api/v1/wifi/AssociatedDevices24?a3f9c2e18b7d4056af12ce9930bb77e1")
+    assert not pii.find_url_secrets("https://192.168.0.1/api/v1/host/AssociatedDevices24")
+    assert pii.find_url_secrets("https://192.168.0.1/api/v1/host/AssociatedDevices60")
+    assert pii.find_url_secrets("https://192.168.0.1/api/v1/host/AssociatedDevices24a3f9c2e1")
+    assert pii.find_url_secrets("https://192.168.0.1/api/v1/host/AssociatedDevices24?a3f9c2e18b7d4056af12ce9930bb77e1")
 
 
 # ---------------------------------------------------------------------------

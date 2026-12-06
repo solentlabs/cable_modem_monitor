@@ -92,9 +92,8 @@ isps:
 notes: |
   DOCSIS 4.0 hardware (BCM33941UD) on Xfinity with FDX upstream active:
   the fixture capture shows locked upstream OFDMA at 105/200/297 MHz —
-  FDX-band frequencies beyond DOCSIS 3.1's 204 MHz upstream ceiling
-  (an earlier note claiming "provisioned in DOCSIS 3.1 mode" predated
-  this reading of the channel data). Downstream shape is standard 3.1:
+  FDX-band frequencies beyond DOCSIS 3.1's 204 MHz upstream ceiling.
+  Downstream shape is standard 3.1:
   SC-QAM at 957-999 MHz plus OFDM at 774/1086 MHz, under 1218 MHz.
   Processor speed: 1701 MHz (BCM33941UD, hardware-fixed; documented here, not parsed as a live sensor).
   Same .jst page platform as XB6 (CGM4140COM) / XB7 (CGM4331COM).
@@ -114,8 +113,7 @@ notes: |
   The factory Wi-Fi SSID, default password and serial number in the
   Device Label Information block on network_setup.jst were redacted by
   hand, along with the SSID where it repeats on connection_status.jst
-  and the wireless config page: har-capture had no labeled-credential
-  detector at capture time.
+  and the wireless config page.
 
 references:
   issues:

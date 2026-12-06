@@ -61,6 +61,9 @@ notes: |
   reports a plain integer, so the QAM and OFDM counters are not read the
   same way.
   See ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped.
+  Fixture sanitization: the TLS certificate subject (the modem's MAC) is
+  replaced by hand with XX:XX:XX:XX:XX:XX, the placeholder the catalog's
+  other cert subjects use.
 
 references:
   issues:

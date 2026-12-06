@@ -553,6 +553,37 @@ def _landing_kind(entries: list[dict]) -> str:
     return "captured" if current.get("response", {}).get("content", {}).get("text") else "not captured"
 
 
+def capture_note(m: dict, catalog_dir: Path = CATALOG_DIR) -> str:
+    """Capture provenance for one config row: the weakest kind among the fixtures that replay with it."""
+    # Read from each HAR's own ``creator`` rather than a hand-maintained
+    # note, so a constructed fixture cannot pass as a real capture. The
+    # previous check read expected.json ``_about``, a key present in 5 of
+    # 46 files, and surfaced nothing. Paired with fixtures as landing_note
+    # is: a sibling variant's fixture does not grade this config.
+    modem_dir = catalog_dir / m["path"]
+    test_data = modem_dir / "test_data"
+    if not test_data.exists():
+        return ""
+    config_path = modem_dir / m["yaml_file"]
+    kinds = {
+        _capture_kind(har)
+        for har in sorted(test_data.glob("*.har"))
+        if resolve_modem_config(har.stem, modem_dir) == config_path
+    }
+    if not kinds:
+        return ""
+    if kinds == {"real"}:
+        return "—"
+    # Report the weakest provenance present: a real capture alongside a
+    # constructed one does not make the entry fully evidence-backed.
+    # Order runs weakest first — a reconstruction was never observed on
+    # the target hardware, while a hybrid is entirely real bytes.
+    for kind in ("synthetic", "generated", "reconstructed", "hybrid"):
+        if kind in kinds:
+            return _CAPTURE_NOTES[kind]
+    return "—"
+
+
 def landing_note(m: dict, catalog_dir: Path = CATALOG_DIR) -> str:
     """Landing evidence for one config row: captured or not captured."""
     # Paired with fixtures as restart_note is; one fixture holding the page is enough.
@@ -582,26 +613,6 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
     def has_verified(m: dict) -> bool:
         test_data = CATALOG_DIR / m["path"] / "test_data"
         return test_data.exists() and any(test_data.glob("*.verified.json"))
-
-    def capture_note(m: dict) -> str:
-        # Read from each HAR's own ``creator`` rather than a hand-maintained
-        # note, so a constructed fixture cannot pass as a real capture. The
-        # previous check read expected.json ``_about``, a key present in 5 of
-        # 46 files, and surfaced nothing.
-        test_data = CATALOG_DIR / m["path"] / "test_data"
-        if not test_data.exists():
-            return ""
-        kinds = {_capture_kind(har) for har in sorted(test_data.glob("*.har"))}
-        if not kinds or kinds == {"real"}:
-            return "—"
-        # Report the weakest provenance present: a real capture alongside a
-        # constructed one does not make the entry fully evidence-backed.
-        # Order runs weakest first — a reconstruction was never observed on
-        # the target hardware, while a hybrid is entirely real bytes.
-        for kind in ("synthetic", "generated", "reconstructed", "hybrid"):
-            if kind in kinds:
-                return _CAPTURE_NOTES[kind]
-        return "—"
 
     def row(m: dict) -> str:
         isp_str = ", ".join(m["isps"]) if m["isps"] else "—"
@@ -636,7 +647,7 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
         "| `generated` | Built from partial evidence; no producer recorded in the file |",
         "",
         "An entry showing anything other than `—` would benefit from a real",
-        "capture. Where an entry has several fixtures, the weakest is shown.",
+        "capture. Where a config replays against several fixtures, the weakest is shown.",
         "",
         "---",
         "",

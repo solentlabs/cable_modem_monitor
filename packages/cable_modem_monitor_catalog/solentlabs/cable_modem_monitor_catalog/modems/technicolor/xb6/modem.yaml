@@ -63,9 +63,8 @@ notes: |
   channel, and its own counts never reach the page, so parser.yaml
   skips that column and the QAM totals sum the remaining QAM channels.
   One third-party author email in a bundled JS library was redacted
-  by hand: har-capture does not scan strings inside bundled assets.
-  The private Wi-Fi network name on connection_status.jst was redacted
-  by hand: har-capture had no labeled-SSID detector at capture time.
+  by hand. The private Wi-Fi network name on connection_status.jst was
+  redacted by hand.
   The same string in a bundled jQuery author comment is left intact.
 
 references:

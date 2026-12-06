@@ -59,21 +59,28 @@ payloads. Broken markup in a capture is firmware behavior the parser
 must handle, not noise to clean: correcting bad tags in a HAR once
 caused a modem that really returns bad tags to be processed
 incorrectly. The only sanctioned transformation is PII value
-sanitization at intake, which replaces values and never structure.
+sanitization at intake, which replaces values and never structure,
+with one declared exception below.
 
 ### Hand-applied sanitization
 
-har-capture's automated pass misses some surfaces (URL paths, the
-HAR's structured `cookies` arrays, strings inside bundled JS assets).
-When a value must be sanitized by hand:
+Scrub with har-capture, then check the result by hand. When the check
+finds a value that must be sanitized by hand:
 
 - Substitute `[REDACTED]` for the value. Substitution only — never
   delete an entry, a header, or a field.
-- Declare the substitution in the modem's `modem.yaml` `notes:`:
-  what was replaced, and why the automated pass missed it.
+- Declare the substitution in the modem's `modem.yaml` `notes:`: what
+  was replaced, and with what.
 
 Precedent: the Sagemcom F3896LG-ZG session token in a logout URL
 path, declared in that modem's notes.
+
+The one exception is a whole entry whose private data is spread through
+its body (a household's telephone numbers, a LAN client table) and that
+no parser reads: leave it out of the fixture rather than substituting
+through it. `log.comment` lists every omitted entry by index and path,
+and the notes say why. Precedent: the Technicolor CGA6444VF #120
+session, less 9 such entries.
 
 #### When the value's shape is the evidence
 
@@ -127,8 +134,9 @@ that must declare itself:
 - `log.creator.name` identifies the fixture as assembled (the fleet
   convention: synthetic fixtures self-identify in `creator`). The
   audit's Capture label follows the weakest part: a composite reads
-  `hybrid` only when `creator` says `hybrid`; any other composite reads
-  `reconstructed`, or `synthetic` on a synthetic base.
+  `hybrid` only when `creator` says `hybrid`, `synthetic` when it says
+  `synthetic` (a synthetic base or a hand-built entry), and
+  `reconstructed` otherwise.
 - `log.comment` in the HAR states how it was assembled, names the
   sources and the evidence issue, and lists everything not observed
   on the target unit.
@@ -157,7 +165,7 @@ observed, round-trip the parser against the evidence. Never retro-label
 by editing the HAR, since real captured bytes may be mixed in. A
 full-session capture replaces the fixture whenever one arrives.
 
-Four further forms are distinguished by evidence basis and status:
+Five further forms are distinguished by evidence basis and status:
 
 **Reconstruction (sibling template).** When no HAR exists but a
 sibling model's live parse output proves structural compatibility (a
@@ -205,7 +213,10 @@ entry keeps its status — it continues to rest on its own verification
 evidence. Uses: Sercomm DM1000, issue #92 (the 2026-07-21 session,
 with the login, version and CM status pages from the 2026-01-05
 capture); Ubee EVW32C-0N, issue #221 (the 2026-10-01 session, with the
-reboot request from the 2026-10-02 capture).
+reboot request from the 2026-10-02 capture); Compal CH7465MT, PR #129
+(the normal-logout session, with the restart from the same day's reboot
+capture); Arris SBG7400AC2 and Netgear C3700 (maintainer bench
+captures).
 
 **Synthetic base with an observed action.** When the existing fixture
 is synthetic and a later real capture of the same model, but not
@@ -239,6 +250,20 @@ the transplant. `log.creator` names the fixture a composite without the
 word `hybrid`, so the audit reads `reconstructed`. The entry stays
 `awaiting_verification`: the transplant certifies the request shape,
 not that the action works on the target.
+
+**Real session with a hand-built login.** When a real full session
+lacks its login request (the browser was already logged in, or the
+capture tool missed it) and replay needs one, a hand-built login entry
+may be carried in from the prior fixture. Its credential field names
+must match the session's observed login page. The entry is not
+evidence: it lets replay reach the session's pages and certifies
+nothing about the login request. `log.creator` names the fixture a
+composite with a `synthetic` login entry, so the audit reads
+`synthetic`. `log.comment` gives the entry's index, says it was not
+observed on this unit, and lists where it differs from the session
+(host, path, fields); the `modem.yaml` `notes:` block repeats this. A
+capture that includes the login replaces it. Uses: Arris CM3500B
+(issue #73) and CommScope G54 (issue #72).
 
 ## Inputs
 

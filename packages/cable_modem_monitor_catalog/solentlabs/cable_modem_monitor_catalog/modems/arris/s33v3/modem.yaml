@@ -61,11 +61,10 @@ notes: |
   instead of HMAC-MD5 (used by S33/S33v2). Firmware pattern: AT01.01.* (same
   as S34, vs S33's TB01.03.*).
   ICMP health checks confirmed working on real hardware (#98 wild
-  diagnostics, ~2ms) — an earlier note claiming ICMP was blocked was
-  inherited from the S33/S34 entries, not observed on this model.
+  diagnostics, ~2ms).
   Uptime format is "day(s)", not the "days" the S33/S33v2 firmware
-  line writes (#98 HAR, re-observed in the #201 capture that replaced
-  it) — don't copy the sibling format here. The S34 shares the
+  line writes (#98 HAR and the #201 capture) — don't copy the sibling
+  format here. The S34 shares the
   AT01.01.* firmware line but has no observed uptime response yet.
   Reboot params mirrored from S33 fix (#146); pre-fetch defaults
   are the safety net pending variant validation.

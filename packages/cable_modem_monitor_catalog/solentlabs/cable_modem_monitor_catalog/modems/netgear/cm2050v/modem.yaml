@@ -89,10 +89,9 @@ notes: |
   The scheme is user-configured, not a catalog field, so both captures
   share this config.
   Hand redactions: the XSRF_TOKEN value in modem.har's structured
-  cookies arrays, since har-capture masks cookie headers but not the
   cookies arrays; and the TLS certificate subject in modem-https.har,
   which carried the unit's MAC as its CableLabs device certificate
-  subject and now reads XX:XX:XX:XX:XX:XX.
+  subject and reads XX:XX:XX:XX:XX:XX.
 
 references:
   issues:

@@ -58,6 +58,15 @@ notes: |
   AES-256-CBC encrypted login (CBN_Encrypt from encrypt_cryptoJS.js).
   Max 1 concurrent session — explicit logout required.
   Default credentials: unknown / user-configured password.
+  test_data/modem.har is a maintainer-declared HYBRID fixture
+  (MODEM_INTAKE_WORKFLOW § Assembled fixtures): the 2026-04-02
+  normal-logout session (PR #129) plus the restart request from the
+  same day's reboot capture, declared in log.comment. Replaced by hand:
+  the cable modem serial number on getter.xml fun=2 and the probe
+  sessionToken in log._probes with [REDACTED], and the MAC-named
+  provisioning config file name on getter.xml fun=144 with
+  XXXXXXXXXXXX. Replace it with one full-session capture that includes a
+  restart if one arrives.
 
 references:
   issues:

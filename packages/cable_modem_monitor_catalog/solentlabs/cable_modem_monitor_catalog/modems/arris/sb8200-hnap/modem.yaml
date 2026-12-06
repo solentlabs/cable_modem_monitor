@@ -47,8 +47,7 @@ notes: |
   ISP firmware. Needs verification on this firmware family before enabling.
 
   The device serial in modem.har entries 34 (SerialNumber) and 43, 76
-  (StatusSoftwareSerialNum) was redacted here afterwards to [REDACTED].
-  The older automated pass left it; har-capture 0.13.1 flags it.
+  (StatusSoftwareSerialNum) read [REDACTED], by hand.
 
 references:
   issues:

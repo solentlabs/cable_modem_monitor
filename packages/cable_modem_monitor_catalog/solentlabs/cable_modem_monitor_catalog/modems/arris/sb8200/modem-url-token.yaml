@@ -71,13 +71,15 @@ notes: |
   and excluded by the downstream.qam scope.
 
   Fixture sanitization: test_data/modem-url-token.har is the #81
-  reporter's 2025-12-31 session. Its credential and ct_ token reached
-  us as [REDACTED] from an earlier sanitization pass. Replaced by hand:
+  reporter's 2025-12-31 session, in which the credential and ct_ token
+  were already [REDACTED]. Replaced by hand:
   the login credential with YWRtaW46c2FuaXRpemVk (admin:sanitized), the
   ct_ token with the sessionId cookie's placeholder (the value the
   cookie fallback uses; the real token is not recoverable), and the
-  TLS certificate subject with XXXXXXXXXXXX. The login response body
-  was not recorded, so replay exercises the cookie-fallback branch.
+  TLS certificate subject with XXXXXXXXXXXX. The login request's
+  Authorization header carries the sessionId cookie's placeholder, and
+  the jQuery cache-buster (_=) values read [REDACTED]. The login response
+  body was not recorded, so replay exercises the cookie-fallback branch.
 
 references:
   issues:

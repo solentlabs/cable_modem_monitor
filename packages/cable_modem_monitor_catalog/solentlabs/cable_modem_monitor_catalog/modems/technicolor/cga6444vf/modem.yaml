@@ -118,8 +118,8 @@ notes: |
   logout: <bool> to evict a rival session; Core deliberately never sends
   it (MODEM_YAML_SPEC.md § Single-session modems).
   Fixture: the #120 capture session (340 requests), less 9 entries that
-  carry a telephone number or LAN client device names the sanitizer does
-  not recognize; the HAR's log.comment lists them. None is read here.
+  carry a telephone number or LAN client device names; the HAR's
+  log.comment lists them. None is read here.
 
 references:
   issues:

@@ -35,7 +35,8 @@ notes: |
   See modem.yaml for HTTP variant requiring no auth.
   Fixture sanitization: the TLS certificate subject (the modem's MAC) is
   replaced by hand with XX:XX:XX:XX:XX:XX, the placeholder the catalog's
-  other cert subjects use; har-capture writes its own hashed MAC there.
+  other cert subjects use. The XSRF_TOKEN cookie in the capture tool's
+  log._probes block carries the entries' placeholder by hand.
 
 references:
   issues:

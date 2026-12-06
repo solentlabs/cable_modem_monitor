@@ -78,9 +78,7 @@ notes: |
   filer reports the modem allows only one concurrent session, so a held
   session blocks the user's own browser access.
 
-  The capture arrived sanitized by har-capture. The session token in
-  the logout URL path was redacted here afterwards: the sanitizer
-  covers header and body values, not URL paths.
+  The session token in the logout URL path reads [REDACTED], by hand.
 
 references:
   issues:
