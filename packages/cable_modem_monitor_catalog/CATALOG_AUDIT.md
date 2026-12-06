@@ -71,7 +71,7 @@ and share a diagnostics snapshot.
 
 | Modem | Transport | ISPs | Capture | Restart | Landing |
 |-------|-----------|------|---------|---------|---------|
-| G54 | HTML | Cox, Spectrum, Xfinity | generated | n/a | not captured |
+| G54 | HTML | Cox, Spectrum, Xfinity | reconstructed | n/a | captured |
 | CM2000 | HTML | Comcast, Cox, Spectrum, Xfinity | reconstructed | captured | captured |
 | CM2500 | HTML | Comcast, Cox, Spectrum | reconstructed | captured | captured |
 | CM600 | HTML | Comcast, Cox, Spectrum, TWC | synthetic | not captured | not captured |

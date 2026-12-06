@@ -53,6 +53,14 @@ notes: |
   ofdmchannel rows carry no byte or codeword counter, so a total would
   count QAM channels only.
   See ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped.
+  Fixture: test_data/modem.har is a composite. Its base is the #72
+  reporter's real session, re-sanitized; the reporter's Wi-Fi network
+  name on iface_status/lan is replaced by hand with WiFi_Network; the
+  sanitizer redacts it elsewhere but only flags it there. The reporter
+  logged in during a gap the capture tool did not record, so the
+  session has no login request. Entry 38 (POST /cgi-bin/luci) is
+  carried from the prior fixture and was not observed on this unit. A
+  capture that includes the login replaces it.
 
 references:
   issues:

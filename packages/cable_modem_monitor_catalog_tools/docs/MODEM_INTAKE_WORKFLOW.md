@@ -100,15 +100,17 @@ Precedent: the Arris SB8200 `modem-cookie.har` login credential.
 
 #### When the gate mistakes an endpoint name for a token
 
-The fixture gate flags a URL path segment of 16 or more characters with
-a digit as a possible secret. A firmware endpoint name of that shape is
-not substituted, since that would falsify the request. Add it to
-`scripts/data/pii_safe_values.json` under `safe_url_segments`, with
-provenance naming the capture and what the endpoint serves. Matching is
-exact, so a token containing the name is still flagged.
+The fixture gate flags a URL path segment or query value of 16 or more
+characters with a digit as a possible secret. A firmware endpoint name
+or build stamp of that shape is not substituted, since that would
+falsify the request. Add it to `scripts/data/pii_safe_values.json`
+under `safe_url_segments`, with provenance naming the capture and what
+the value is. Matching is exact, so a token containing the name is
+still flagged.
 
-Precedent: the Technicolor CGA6444VF Wi-Fi client lists
-`AssociatedDevices24` and `AssociatedDevices5`.
+Precedents: the Technicolor CGA6444VF Wi-Fi client lists
+`AssociatedDevices24` and `AssociatedDevices5`; the CommScope G54 LuCI
+build stamps (`?v=git-25.057.40490-f1ecbd1`).
 
 ### Assembled fixtures
 
