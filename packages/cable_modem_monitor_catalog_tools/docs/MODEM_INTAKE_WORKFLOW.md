@@ -64,8 +64,12 @@ with one declared exception below.
 
 ### Hand-applied sanitization
 
-Scrub with har-capture, then check the result by hand. When the check
-finds a value that must be sanitized by hand:
+Scrub with har-capture, then check the result by hand. The fixture
+gate fails when a JSON or script key, XML element, HTML table cell or
+`name=value` pair labelled as a serial holds a value rather than a
+placeholder, base64 bodies included; other serials are the hand
+check's to find. When the check finds a value that must be sanitized
+by hand:
 
 - Substitute `[REDACTED]` for the value. Substitution only — never
   delete an entry, a header, or a field.
@@ -95,9 +99,14 @@ decoded or literal content is an obvious non-secret:
 
 - base64 basic-auth → `YWRtaW46c2FuaXRpemVk` (`admin:sanitized`)
 - fixed-width hex token → same width, `sanitized`-derived digest
+- HNAP login values (`Challenge`, `PublicKey`, each `HNAP_AUTH`
+  hash) → same width, `sanitized`-derived digest. Left as captured,
+  these values let anyone test password guesses against the login
+  offline.
 
 The placeholder must still be declared in `modem.yaml` `notes:` like any
-other substitution, and the non-secret half must appear in
+other substitution. A placeholder that decodes to a credential pair
+also needs its non-secret half in
 `scripts/data/pii_safe_values.json` under `safe_credential_placeholders`
 with provenance. The gate allowlists the *decoded* placeholder, not the
 encoded blob, so a real credential for the same username is still
@@ -165,7 +174,7 @@ observed, round-trip the parser against the evidence. Never retro-label
 by editing the HAR, since real captured bytes may be mixed in. A
 full-session capture replaces the fixture whenever one arrives.
 
-Five further forms are distinguished by evidence basis and status:
+Six further forms are distinguished by evidence basis and status:
 
 **Reconstruction (sibling template).** When no HAR exists but a
 sibling model's live parse output proves structural compatibility (a
@@ -264,6 +273,19 @@ observed on this unit, and lists where it differs from the session
 (host, path, fields); the `modem.yaml` `notes:` block repeats this. A
 capture that includes the login replaces it. Uses: Arris CM3500B
 (issue #73) and CommScope G54 (issue #72).
+
+**Real session with another unit's data entry.** When a real full
+session never sent the data call the parser reads, and a capture of the
+same model from another unit did, that unit's data entry may be
+transplanted whole into the session, with no edits beyond the
+sanctioned PII redaction. It keeps its own `startedDateTime` and
+`pageref`, and its source page is added to `log.pages`. `log.creator`
+names the fixture a composite without `hybrid` or `synthetic`, so the
+audit reads `reconstructed`. `log.comment` names both sources and lists
+where the entry differs from the session (unit, date, headers); the
+`modem.yaml` `notes:` block repeats this. A capture of the unit's own
+data call replaces the entry. Use: Motorola MB8611 (issue #60 session,
+issue #4 data entry).
 
 ## Inputs
 

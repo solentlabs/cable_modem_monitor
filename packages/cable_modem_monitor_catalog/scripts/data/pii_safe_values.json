@@ -148,7 +148,7 @@
       "nologin": "Hitron CODA56 guest mode (user=nologin/pws=nologin) — modem.yaml sources.auth_config cites issue #89",
       "sanitized": "Sanitization placeholder, not a credential — the password half of the format-preserving base64 substitution sanctioned by MODEM_INTAKE_WORKFLOW.md § Hand-applied sanitization (e.g. YWRtaW46c2FuaXRpemVk = admin:sanitized)",
       "redacted": "Sanitization placeholder, not a credential — the lowercase form of the [REDACTED] substitution prescribed by MODEM_INTAKE_WORKFLOW.md § Hand-applied sanitization",
-      "pw": "Synthetic login password in the sagemcom/f3896lg-vmb fixture, which declares itself synthesized (log.creator.name 'synthesized', log.comment). Issue #82's documented login used a different placeholder; this value was never sent to a modem.",
+      "pw": "Synthetic login password in the sagemcom/f3896lg-vmb fixture, which declares itself synthesized (log.creator.name 'synthesized', log.comment). Issue #82's documented login used a different placeholder; this value was never sent to a modem. Also the password half of the admin/pw stand-in in arris/sb6190 modem-form-nonce-b64.har's two login POSTs, declared in modem-form-nonce.yaml notes.",
       "test-bearer-token": "Synthetic bearer token in the sagemcom/f3896lg-vmb fixture (login response and reboot Authorization header). The fixture declares itself synthesized (log.creator.name 'synthesized', log.comment); issue #82 shows a different token value."
     }
   },

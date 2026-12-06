@@ -63,6 +63,8 @@ notes: |
 
   The device serial in modem.har entry 40 (SerialNumber) reads
   [REDACTED], by hand.
+  The login response's Challenge and PublicKey and the hash in each
+  HNAP_AUTH header read as same-length non-secret hex, by hand.
 
 references:
   issues:

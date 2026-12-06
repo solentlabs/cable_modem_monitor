@@ -37,6 +37,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **An MB8611 login lockout reads as a lockout.** When too many logins
+  fail, MB8611 firmware answers `AUTH_FAIL` and its own page says login
+  is disabled for 5 minutes. The integration read that answer as wrong
+  credentials and asked you to log in again, a login the locked modem
+  must not receive. It now reports the lockout and sends a notification
+  instead.
 - **The custom config error names a phrase the log contains (#243).**
   When a custom config is not valid YAML, the setup and Configure error
   tells you to search the Home Assistant log for "custom config report".

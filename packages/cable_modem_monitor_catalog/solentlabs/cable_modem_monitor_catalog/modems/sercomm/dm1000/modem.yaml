@@ -83,8 +83,10 @@ notes: |
   (MODEM_INTAKE_WORKFLOW § Assembled fixtures): the 2026-07-21 session
   (#92), with the login exchange and the version/cm_status pages from
   the 2026-01-05 capture of the same unit. Declaration in its
-  log.comment. Replace with a single full-session capture if one
-  arrives.
+  log.comment. The pws, passwd and cur_passwd login parameters and the
+  serial in the base64 setup.cgi?todo=Version_Info response read
+  [REDACTED], by hand.
+  Replace with a single full-session capture if one arrives.
 
 references:
   issues:

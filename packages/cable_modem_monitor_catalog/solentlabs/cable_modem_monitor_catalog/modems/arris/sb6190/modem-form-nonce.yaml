@@ -57,13 +57,14 @@ notes: |
   Logout: POST /cgi-bin/logout requires nonce (not expressible in
   current HttpAction model). Session expiry handled by LOAD_AUTH
   recovery — one failed poll per cycle, then self-heals.
-  test_data/modem-form-nonce-b64.har is the #83 session as captured. Its
+  test_data/modem-form-nonce-b64.har is the #83 session. Its
   login response body was not recorded, so intake reads the login as
   plain form; modem-form-nonce.har holds the observed Url: response.
   Fixture sanitization: the two login POSTs' arguments value is set by
   hand to the firmware's packing of admin/pw
   (dXNlcm5hbWUlM0RhZG1pbjpwYXNzd29yZCUzRHB3), keeping the bare-base64
-  wire shape this fixture exists to document.
+  wire shape this fixture exists to document; both requests' bodySize
+  and entry 7's Content-Length follow the new body.
 
 references:
   issues:

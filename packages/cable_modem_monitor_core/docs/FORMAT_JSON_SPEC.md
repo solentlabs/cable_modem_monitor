@@ -176,7 +176,7 @@ resource for that array. Either provide a shared section-level
 ``resource`` or give every array its own --- partial coverage is a
 validation error.
 
-#### Companion arrays (merge_by)
+### Companion arrays (merge_by)
 
 Some firmware reports a channel's error counters in a separate array
 from its signal fields. An array with `merge_by` is a companion: its

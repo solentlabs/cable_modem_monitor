@@ -708,6 +708,57 @@ def check_har_urls(har_data: dict | list) -> list[str]:
     return issues
 
 
+# Serial-labelled fields: the label marks the value as a serial, so the
+# value must be a placeholder. Covers base64 bodies, which no other
+# pattern here reads decoded.
+_SERIAL_FIELD_PATTERNS = (
+    re.compile(r'"(?P<label>[\w ]*serial[\w ]*)"\s*:\s*"(?P<value>[^"]*)"', re.IGNORECASE),
+    re.compile(r"\b(?P<label>\w*serial\w*)\s*:\s*['\"](?P<value>[^'\"]*)['\"]", re.IGNORECASE),
+    re.compile(r"<(?P<label>\w*serial\w*)(?:\s[^>]*)?>(?P<value>[^<]*)</", re.IGNORECASE),
+    re.compile(
+        r"(?P<label>Serial\s*(?:Number|No\.?)?)\s*:?\s*(?:</?\w+[^>]*>\s*)*?</t[dh]>\s*<td[^>]*>\s*"
+        r"(?:<[^>]+>\s*)*(?P<value>[^<]*?)\s*<",
+        re.IGNORECASE,
+    ),
+    re.compile(r"(?P<label>\w*serial\w*)=(?P<value>[^;&\s\"']*)", re.IGNORECASE),
+)
+# A serial carries a digit and no spaces; "Unknown" or label text does not.
+_SERIAL_VALUE_RE = re.compile(r"(?=[A-Za-z0-9\-]*\d)[A-Za-z0-9\-]{6,}")
+
+
+def _entry_texts(entry: dict) -> list[str]:
+    """Return an entry's URL, headers, request body and decoded response body."""
+    request, response = entry.get("request", {}), entry.get("response", {})
+    texts = [request.get("url", ""), (request.get("postData") or {}).get("text") or ""]
+    texts += [h.get("value", "") for h in request.get("headers", []) + response.get("headers", [])]
+    content = response.get("content") or {}
+    body = content.get("text") or ""
+    if content.get("encoding") == "base64":
+        try:
+            body = base64.b64decode(body).decode("utf-8", "replace")
+        except (binascii.Error, ValueError):
+            body = ""
+    texts.append(body)
+    return texts
+
+
+def check_har_serials(har_data: dict | list) -> list[str]:
+    """Report serial-labelled fields that hold a value, naming the field only."""
+    issues: list[str] = []
+    entries = har_data.get("log", {}).get("entries", []) if isinstance(har_data, dict) else []
+    for index, entry in enumerate(entries):
+        labels: dict[str, None] = {}
+        for text in _entry_texts(entry) if isinstance(entry, dict) else []:
+            for pattern in _SERIAL_FIELD_PATTERNS:
+                for match in pattern.finditer(text):
+                    value = match.group("value").strip()
+                    if _SERIAL_VALUE_RE.fullmatch(value) and not value.startswith(_SAFE_SERIAL_PREFIXES):
+                        labels.setdefault(match.group("label"), None)
+        for label in labels:
+            issues.append(f"  serial_number: '{label}' holds a serial, not a placeholder (in log.entries[{index}])")
+    return issues
+
+
 def check_har_file(filepath: Path) -> list[str]:  # noqa: C901
     """Check a HAR file for PII."""
     issues = []
@@ -751,6 +802,7 @@ def check_har_file(filepath: Path) -> list[str]:  # noqa: C901
     extract_text(har_data)
     issues.extend(check_cert_identifiers(har_data))
     issues.extend(check_har_urls(har_data))
+    issues.extend(check_har_serials(har_data))
     return issues
 
 

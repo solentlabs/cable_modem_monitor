@@ -71,13 +71,16 @@ notes: |
   - External reference implementations (see references)
 
   Fixture: test_data/modem.har is a composite. Its base is the #60
-  session on this unit: login, status pages, the security page and the
-  restart. No MB8611 capture records the channel-data call, so entry 41
-  (GetMultipleHNAPs with the channel info actions) is hand-built and was
-  not observed on this unit. The encrypted account values CurrentPwAdmin,
-  CurrentNameUser and CurrentPwUser on GetMotoStatusSecAccount read as
-  same-length non-secret hex, by hand. A capture that includes the
-  channel data replaces the hand-built entry.
+  session: login, status pages, the security page and the restart. That
+  session has no channel-data call, so entry 41 (GetMultipleHNAPs with
+  the channel info actions) is another MB8611 unit's capture from #4,
+  with its HNAP_AUTH header reading [REDACTED]. Software and hardware
+  versions come from the #60 session. In the #60 entries, the encrypted
+  account values CurrentPwAdmin, CurrentNameUser and CurrentPwUser on
+  GetMotoStatusSecAccount, the login response's Challenge and
+  PublicKey, and the hash in each HNAP_AUTH header read as same-length
+  non-secret hex, by hand. A capture of this unit's channel data
+  replaces entry 41.
 
 references:
   issues:

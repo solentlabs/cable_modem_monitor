@@ -154,7 +154,8 @@ POST to `{base_url}/HNAP1/`:
                             auth_context=AuthContext(private_key=PrivateKey),
                           )
    "FAILED"              -> wrong username or password (AUTH_FAILED)
-   "LOCKUP" | "REBOOT"   -> firmware anti-brute-force triggered
+   "LOCKUP" | "REBOOT" | "AUTH_FAIL"
+                         -> firmware anti-brute-force triggered
                             (raises LoginLockoutError, which the
                              collector maps to AUTH_LOCKOUT;
                              see § Lockout behaviour below)
@@ -178,9 +179,10 @@ POST to `{base_url}/HNAP1/`:
 HNAP firmware implements its own anti-brute-force throttle. After a
 firmware-defined number of consecutive wrong-password attempts, the
 login response changes from `"FAILED"` to `"LOCKUP"` (temporary
-lock, modem rejects further attempts for a cool-down window) or
+lock, modem rejects further attempts for a cool-down window),
 `"REBOOT"` (some firmware forces a device restart to clear the
-lock).
+lock) or `"AUTH_FAIL"` (MB8611; its login page reports login disabled
+for 5 minutes).
 
 `HnapAuthManager._login_with_credentials` detects these values and
 raises `LoginLockoutError` directly --- the only exception any auth
@@ -299,7 +301,7 @@ specific to HNAP firmware family, not inherent to HMAC:
 | `uid` cookie name | `uid` | Login.js (`$.cookie('uid', ...)`) | Hardcoded; firmware variant could pick a different cookie name |
 | `PrivateKey` cookie name | `PrivateKey` | Login.js (`$.cookie('PrivateKey', ...)`) | Needed to avoid HTTP 500 on data requests on some firmware |
 | `LoginResult` success values | `OK`, `OK_CHANGED` | Login.js, observed HAR | Other values currently treated as protocol-unexpected |
-| `LoginResult` lockout values | `LOCKUP`, `REBOOT` | Login.js (`LoginResult == "LOCKUP"` branch) | Variant firmware could emit other lockout tokens --- would fall into `unexpected result` |
+| `LoginResult` lockout values | `LOCKUP`, `REBOOT`, `AUTH_FAIL` | Login.js (`LoginResult == "LOCKUP"` branch; MB8611 `AUTH_FAIL` branch, which Login.html reports as "Login is temporarily disabled for 5 minutes because of too many failed attempts") | Variant firmware could emit other lockout tokens --- would fall into `unexpected result` |
 | `LoginResult` restart value | `RELOAD` | Login.js (`LoginResult == "RELOAD"` branch, S33v3 firmware line) | Present only on the AT01.01.* line; older Arris HNAP firmware omits the branch |
 | Timestamp modulo | `2_000_000_000_000` | SOAPAction.js (`Math.floor(Date.now()) % 2000000000000`) | Matches 32-bit integer handling in firmware |
 | HNAP_AUTH header format | `"<HEX> <TIMESTAMP>"` (uppercase hex, single space) | SOAPAction.js | Lowercase hex or alternate separators are rejected |
@@ -379,8 +381,8 @@ Each `ModemSummary` carries `manufacturer`, `model`, `status`,
   `Login.js` reference code has a captcha branch for some firmware
   variants; no captured HAR has exercised it and the strategy has
   no config surface to populate a captcha value.
-- **Token coverage beyond the five observed**: `OK`, `OK_CHANGED`,
-  `FAILED`, `LOCKUP`, `REBOOT` and `RELOAD` are the tokens the captured
+- **Token coverage beyond the seven observed**: `OK`, `OK_CHANGED`,
+  `FAILED`, `LOCKUP`, `REBOOT`, `AUTH_FAIL` and `RELOAD` are the tokens the captured
   `Login.js` files branch on. Any other value falls into the generic
   `unexpected result` path and is surfaced as `AUTH_FAILED`, which trips
   the breaker on the first occurrence. That default is deliberately
