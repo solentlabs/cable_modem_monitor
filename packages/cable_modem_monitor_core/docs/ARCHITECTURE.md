@@ -948,7 +948,11 @@ Replay is wire-faithful. A HAR stores the decoded body alongside the
 original headers, so the server re-applies the framing the headers
 declare (chunked transfer, gzip) before sending, recomputes
 `Content-Length`, and rewrites absolute `Location` targets to the
-harness origin so redirects stay inside the replay. A framing header
+harness origin so redirects stay inside the replay. Hop-by-hop headers
+(`Connection`, `Keep-Alive`, `Upgrade` and the like, plus any header a
+`Connection` value names) describe the captured connection, not the
+response; the server drops them and closes every connection with
+`Connection: close`. A framing header
 it cannot reconstruct fails the request with a 500 rather than serving
 bytes that contradict the headers. An entry that records no response
 at all (har-capture writes status `-1` when the modem tore the

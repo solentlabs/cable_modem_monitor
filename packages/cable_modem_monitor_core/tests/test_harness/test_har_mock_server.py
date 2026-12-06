@@ -9,6 +9,7 @@ HNAP auth handler and HNAP server integration tests live in
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -1262,6 +1263,73 @@ class TestHARMockServerWireFraming:
         with HARMockServer(entries) as server:
             resp = requests.get(f"{server.base_url}/index.htm")
             assert resp.headers["Content-Length"] == str(len("<html>index</html>"))
+
+
+def _page_entry(headers: list[tuple[str, str]]) -> list[dict[str, Any]]:
+    """One captured GET /page whose response carries the given headers plus a page header."""
+    response_headers = [{"name": n, "value": v} for n, v in [*headers, ("X-Page", "kept")]]
+    return [
+        {
+            "request": {"method": "GET", "url": "http://modem/page", "headers": []},
+            "response": {"status": 200, "headers": response_headers, "content": {"text": "ok"}},
+        }
+    ]
+
+
+# ┌────────────────────────────────────────────┬──────────────────────────────┐
+# │ captured response headers                  │ stripped from the wire       │
+# ├────────────────────────────────────────────┼──────────────────────────────┤
+# │ Connection: keep-alive                     │ connection                   │
+# │ Connection: keep-alive + Keep-Alive        │ connection, keep-alive       │
+# │ Connection: Upgrade + Upgrade              │ connection, upgrade          │
+# │ Connection names a custom header           │ connection, x-link-id        │
+# │ Proxy-Connection: keep-alive               │ proxy-connection             │
+# │ TE + Trailer                               │ te, trailer                  │
+# │ none                                       │ (nothing)                    │
+# └────────────────────────────────────────────┴──────────────────────────────┘
+#
+# fmt: off
+CONNECTION_HEADER_CASES = [
+    ([("Connection", "keep-alive")],                               {"connection"},               "keep-alive"),
+    ([("Connection", "keep-alive"), ("Keep-Alive", "timeout=20")], {"connection", "keep-alive"}, "keep-alive-params"),
+    ([("Connection", "Upgrade"), ("Upgrade", "h2c")],              {"connection", "upgrade"},    "upgrade"),
+    ([("Connection", "close, X-Link-Id"), ("X-Link-Id", "7")],     {"connection", "x-link-id"},  "named-header"),
+    ([("Proxy-Connection", "keep-alive")],                         {"proxy-connection"},         "proxy-connection"),
+    ([("TE", "trailers"), ("Trailer", "Expires")],                 {"te", "trailer"},            "te-trailer"),
+    ([],                                                           set(),                        "none"),
+]
+# fmt: on
+
+
+class TestHARMockServerConnectionHeaders:
+    """The harness owns its connections: captured hop-by-hop headers never reach the wire.
+
+    A captured ``Connection: keep-alive`` made the single-threaded server
+    wait on the client's idle connection, so shutdown never returned.
+    """
+
+    @pytest.mark.parametrize(
+        ("captured", "stripped", "case_id"),
+        CONNECTION_HEADER_CASES,
+        ids=[c[-1] for c in CONNECTION_HEADER_CASES],
+    )
+    def test_connection_closes_and_server_stops(
+        self, captured: list[tuple[str, str]], stripped: set[str], case_id: str
+    ) -> None:
+        """Each response says Connection: close, drops hop-by-hop headers, and shutdown returns."""
+        server = HARMockServer(_page_entry(captured))
+        server.__enter__()
+        session = requests.Session()
+        resp = session.get(f"{server.base_url}/page", timeout=5)  # held open, as the replay's client holds it
+        stopper = threading.Thread(target=server.__exit__, args=(None, None, None), daemon=True)
+        stopper.start()
+        stopper.join(timeout=5)
+
+        assert not stopper.is_alive(), "server shutdown hung on the client's connection"
+        assert resp.headers["Connection"] == "close"
+        assert resp.headers["X-Page"] == "kept"
+        served = {name.lower() for name in resp.headers}
+        assert not (stripped - {"connection"}) & served
 
 
 class TestHARMockServerFormAuth:
