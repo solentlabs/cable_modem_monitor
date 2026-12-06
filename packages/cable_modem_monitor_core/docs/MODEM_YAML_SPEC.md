@@ -678,7 +678,7 @@ for loader reuse causes the loader to surface the auth artefact —
 or empty body — as the parsed data page and skip the real fetch.
 See `RESOURCE_LOADING_SPEC.md` § Auth Response Reuse and the
 `AuthResult` docstring in `auth/base.py` for the full contract.
-Regression: SB8200 #81 (v3.14.0-beta.2 dtaubert — 0/0 channels).
+Regression: SB8200 #81 (v3.14.0-beta.2 — 0/0 channels).
 
 **Credential in failure text:** the credential rides in the login URL and
 `requests` repeats the URL in its error text, so a failed login (connection
