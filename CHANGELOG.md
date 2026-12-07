@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.14.15-beta.12] - 2026-12-07
+
 ### Added
 
 - **SDMC NE6037 confirmed on hardware (#215).** Hardware 1.0, software
