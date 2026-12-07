@@ -332,6 +332,7 @@
     "hardware_version": "1.0",
     "memory_free": "478992",
     "memory_total": "795712",
+    "memory_used_pct": 39.8,
     "model_name": "CGA437ATCH4",
     "rate_uncorrected": 0.0,
     "software_version": "CGA437ATCH1-TCH4-23.2-REL-50-RQ",

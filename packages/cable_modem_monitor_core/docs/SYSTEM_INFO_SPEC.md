@@ -676,7 +676,7 @@ no code change needed.
 - `board_temperature` (1 modem) — strong Tier 2 candidate when a
   second modem surfaces it
 - `connected_devices` (1 modem) — good metric with state_class=MEASUREMENT
-- `memory_used_pct` (computed, 1 modem) — percentage with device_class
+- `memory_used_pct` (computed, 2 modems) — percentage with device_class
 
 `serial_number` and `mac_address` are identity PII with no CMM consumer
 and are **not collected**: no `parser.yaml` extracts them and the intake

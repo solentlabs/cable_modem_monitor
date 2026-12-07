@@ -15,6 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Arris TG1682G confirmed on hardware (#241).** Hardware 11, software
   9.1.103HB.SIP.PC20, 24 downstream and 4 upstream channels, confirmed
   on 3.14.15-beta.11.
+- **CGA437ATCH4 reports memory used (#227).** A Memory Used Pct sensor
+  shows the share of the modem's memory in use, as the CGA4236 already
+  does. It keeps no long-term statistics.
 
 ### Changed
 

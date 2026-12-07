@@ -188,3 +188,10 @@ aggregate:
   total_uncorrected:
     sum: uncorrected
     channels: downstream.qam
+
+computed:
+  memory_used_pct:
+    operation: percent_used
+    inputs:
+      total: memory_total
+      free: memory_free
