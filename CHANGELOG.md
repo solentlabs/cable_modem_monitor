@@ -56,6 +56,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one page all of them read their system info from, with no login, and
   offers the modem that page names. On the TG1682G this ends a five-way
   Arris tie.
+- **CGA437ATCH4 channel width is in Hz (#227).** The modem reports
+  OFDM and OFDMA width in MHz, and the integration stored the number
+  as is: the `channel_width` attribute read 141 and 9 where every other
+  modem reads Hz. It now reads 141000000 and 9000000. A template that
+  used the old value needs updating.
 - **Intake leaves byte counters out.** It mapped any Octets column to
   per-channel bytes, which the catalog does not map; the CGA437ATCH4
   entry drops the counts it shipped. No sensor read them.

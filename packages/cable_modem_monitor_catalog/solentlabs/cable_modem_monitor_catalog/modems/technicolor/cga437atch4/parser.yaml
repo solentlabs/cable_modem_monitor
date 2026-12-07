@@ -52,7 +52,8 @@ downstream:
           type: float
         - key: BandWidth
           field: channel_width
-          type: integer
+          type: frequency
+          unit: "MHz"
         - key: LockStatus
           field: lock_status
           type: lock_status
@@ -117,7 +118,8 @@ upstream:
           type: float
         - key: BandWidth
           field: channel_width
-          type: integer
+          type: frequency
+          unit: "MHz"
         - key: LockStatus
           field: lock_status
           type: lock_status

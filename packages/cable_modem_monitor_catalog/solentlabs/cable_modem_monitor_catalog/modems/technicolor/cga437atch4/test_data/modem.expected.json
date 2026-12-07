@@ -317,7 +317,7 @@
       "channel_index": 25,
       "channel_number": 25,
       "channel_type": "ofdm",
-      "channel_width": 141,
+      "channel_width": 141000000,
       "corrected": 2471879577,
       "frequency": 189000000,
       "lock_status": "locked",
@@ -385,7 +385,7 @@
       "channel_id": 7,
       "channel_number": 5,
       "channel_type": "ofdma",
-      "channel_width": 9,
+      "channel_width": 9000000,
       "frequency": 59000000,
       "lock_status": "locked",
       "power": 39.0
