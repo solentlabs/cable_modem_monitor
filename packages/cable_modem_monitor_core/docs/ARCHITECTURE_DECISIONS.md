@@ -405,8 +405,10 @@ channel, and no captured modem reports an upstream count.
 
 - **Coverage varies.** The CM3500B and G54 omit the counter on OFDM
   channels, and the CODA56 reports its QAM count as an expression. The
-  CM820B, TM1602A, SBG7400AC2 and TG1682G report it on every channel,
-  and the CGA4236 and CGA437ATCH4 do in `ErrTbl`.
+  CM820B, TM1602A, SBG7400AC2 and TG1682G report it on every channel.
+  The CGA4236 and CGA437ATCH4 `ErrTbl` carries an `Octets` count that
+  the firmware's only label, in a commented-out template, calls
+  Unerrored, so it may count codewords, not bytes.
 - **A sum dips.** A channel that loses lock leaves the total
   ([PARSING_SPEC.md § Aggregate Fields](PARSING_SPEC.md#aggregate-fields-declared-in-parseryaml)),
   so the total drops and recovers with no change in traffic.

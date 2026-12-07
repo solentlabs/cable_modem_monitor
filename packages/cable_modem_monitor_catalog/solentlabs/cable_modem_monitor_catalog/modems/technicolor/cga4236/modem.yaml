@@ -56,8 +56,11 @@ notes: |
   PBKDF2 parameters from HAR JavaScript (sjcl.js): iterations and key
   length are firmware defaults, may need verification per firmware version.
   Processor speed: 1503 MHz (BCM3390, hardware-fixed; documented here, not parsed as a live sensor).
-  Downstream bytes are not parsed: ErrTbl carries an Octets count on every downstream
-  channel, OFDM included; DSTbl carries one on SC-QAM channels.
+  Octets is not parsed. ErrTbl carries it on every downstream channel,
+  OFDM included, and DSTbl on SC-QAM channels. The firmware's only label
+  for ErrTbl Octets is "Unerrored", under "Error Codewords", in a
+  commented-out template (test_data/modem.har, views/sta_docsis_signal.html),
+  so it may count unerrored codewords, not bytes.
   See ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped.
 
 references:
