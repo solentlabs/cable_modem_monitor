@@ -716,7 +716,9 @@ _SERIAL_FIELD_PATTERNS = (
     re.compile(r"\b(?P<label>\w*serial\w*)\s*:\s*['\"](?P<value>[^'\"]*)['\"]", re.IGNORECASE),
     re.compile(r"<(?P<label>\w*serial\w*)(?:\s[^>]*)?>(?P<value>[^<]*)</", re.IGNORECASE),
     re.compile(
-        r"(?P<label>Serial\s*(?:Number|No\.?)?)\s*:?\s*(?:</?\w+[^>]*>\s*)*?</t[dh]>\s*<td[^>]*>\s*"
+        # Attributes start after whitespace or "/": a bare [^>]* overlaps \w+
+        # and backtracks exponentially on input like "serial<00><00><...".
+        r"(?P<label>Serial\s*(?:Number|No\.?)?)\s*:?\s*(?:</?\w+(?:[\s/][^>]*)?>\s*)*?</t[dh]>\s*<td[^>]*>\s*"
         r"(?:<[^>]+>\s*)*(?P<value>[^<]*?)\s*<",
         re.IGNORECASE,
     ),
