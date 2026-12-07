@@ -39,7 +39,7 @@ help:
 	@echo ""
 	@echo "Catalog Reports (informational, never gates):"
 	@echo "  make intake-regression    - How well intake reproduces committed configs"
-	@echo "  make catalog-field-sweep  - Captured registry fields no entry maps"
+	@echo "  make catalog-field-sweep  - Captured fields no entry maps; system_info field counts"
 	@echo ""
 	@echo "Docker Development:"
 	@echo "  make docker-start   - Start Home Assistant dev environment"

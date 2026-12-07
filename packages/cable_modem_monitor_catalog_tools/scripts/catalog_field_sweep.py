@@ -3,7 +3,8 @@
 
 Walks every committed catalog entry that has a HAR, reads the capture
 for keys that resolve to a registry field, and reports the ones the
-entry's own parser.yaml and golden file never populate.
+entry's own parser.yaml and golden file never populate. Then counts,
+for each system_info field, the entries whose golden populates it.
 
 A report, not a gate. Each hit is a candidate a human decides on: the
 field may be genuinely absent from the modem's data model, redundant
@@ -29,7 +30,11 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from solentlabs.cable_modem_monitor_catalog_tools.analysis.field_sweep import FieldGap, sweep_entry
+from solentlabs.cable_modem_monitor_catalog_tools.analysis.field_sweep import (
+    FieldGap,
+    sweep_entry,
+    system_info_coverage,
+)
 from solentlabs.cable_modem_monitor_core.test_harness import ModemTestCase, discover_modem_tests
 
 CATALOG_MODEMS = (
@@ -97,6 +102,16 @@ def _print_report(results: list[tuple[str, list[FieldGap]]]) -> None:
         print(f"  {len(owners):>3} {label} ({per_field_entries[field]} captures)  {field}: {', '.join(sorted(owners))}")
 
 
+def _print_system_info_coverage(cases: list[ModemTestCase]) -> None:
+    """Print how many entries' goldens populate each system_info field."""
+    coverage = system_info_coverage((_model_of(case.name), _load_json(case.golden_path)) for case in cases)
+    models = {_model_of(case.name) for case in cases}
+    print(f"\nSystem info fields, by entries whose golden populates them (of {len(models)}):")
+    for field, owners in sorted(coverage.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        label = "entry " if len(owners) == 1 else "entries"
+        print(f"  {len(owners):>3} {label}  {field}")
+
+
 def main() -> int:
     """Run the sweep over the committed catalog."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -118,6 +133,7 @@ def main() -> int:
         print(json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False))
     else:
         _print_report(results)
+        _print_system_info_coverage(cases)
     return 0
 
 

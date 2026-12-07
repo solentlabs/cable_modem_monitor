@@ -629,6 +629,14 @@ python packages/cable_modem_monitor_catalog_tools/scripts/catalog_field_sweep.py
 python packages/cable_modem_monitor_catalog_tools/scripts/catalog_field_sweep.py --json
 ```
 
+**System info coverage.** The text report ends with each system_info
+field and the number of entries whose golden populates it, most first.
+It is the count
+[SYSTEM_INFO_SPEC.md § System Info Field Tiers](../../cable_modem_monitor_core/docs/SYSTEM_INFO_SPEC.md#system-info-field-tiers)
+weighs when a field may earn a dedicated sensor ("multiple modems
+expose it"). The golden is what the entry emits, so a computed,
+aggregated or post-processor field counts.
+
 **Against unread resources.** That report is endpoint-granular, has no
 registry knowledge, and runs at intake on a HAR with no committed
 config yet. It cannot see an endpoint that is read but read

@@ -44,7 +44,7 @@ See INTAKE_PIPELINE.md § Catalog Field Sweep.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any, Literal
 from xml.etree.ElementTree import Element, ParseError
@@ -114,6 +114,19 @@ def sweep_entry(
         if field not in system_extracted
     ]
     return gaps
+
+
+def system_info_coverage(goldens: Iterable[tuple[str, dict[str, Any] | None]]) -> dict[str, frozenset[str]]:
+    """Map each system_info field to the entries whose golden populates it, from ``(entry, golden)`` pairs."""
+    # The golden is what the entry emits: config fields, aggregates,
+    # computed values and post-processor output alike.
+    coverage: dict[str, set[str]] = {}
+    for entry, golden in goldens:
+        info = golden.get("system_info") if golden else None
+        if isinstance(info, dict):
+            for field in info:
+                coverage.setdefault(field, set()).add(entry)
+    return {field: frozenset(entries) for field, entries in coverage.items()}
 
 
 # -----------------------------------------------------------------------

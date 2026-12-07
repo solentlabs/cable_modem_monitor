@@ -17,6 +17,7 @@ from solentlabs.cable_modem_monitor_catalog_tools.analysis.field_sweep import (
     captured_fields,
     extracted_fields,
     sweep_entry,
+    system_info_coverage,
 )
 
 
@@ -312,3 +313,34 @@ class TestSweepEntry:
         """A key with no canonical home is out of scope, not a finding."""
         body = json.dumps({"info": {"serialNumber": "X", "macAddress": "Y"}})
         assert sweep_entry({}, None, [_entry(body)]) == []
+
+
+# =====================================================================
+# System info coverage across entries
+# =====================================================================
+
+
+@pytest.mark.parametrize(
+    ("goldens", "expected"),
+    [
+        pytest.param(
+            [("a/one", {"system_info": {"uptime": 1, "temp": 2}}), ("b/two", {"system_info": {"uptime": 3}})],
+            {"uptime": frozenset({"a/one", "b/two"}), "temp": frozenset({"a/one"})},
+            id="counts-entries-per-field",
+        ),
+        pytest.param(
+            [("a/one", {"system_info": {"uptime": 1}}), ("a/one", {"system_info": {"uptime": 2, "temp": 3}})],
+            {"uptime": frozenset({"a/one"}), "temp": frozenset({"a/one"})},
+            id="two-captures-of-one-entry-count-once",
+        ),
+        pytest.param(
+            [("a/one", None), ("b/two", {"downstream": []}), ("c/three", {"system_info": "x"})],
+            {},
+            id="missing-golden-or-system-info-counts-nothing",
+        ),
+    ],
+)
+def test_system_info_coverage(
+    goldens: list[tuple[str, dict[str, Any] | None]], expected: dict[str, frozenset[str]]
+) -> None:
+    assert system_info_coverage(goldens) == expected

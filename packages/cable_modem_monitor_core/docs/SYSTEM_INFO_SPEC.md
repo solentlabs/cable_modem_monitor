@@ -673,10 +673,15 @@ no code change needed.
 
 **Watchlist (Tier 3, candidates for future elevation):**
 
-- `board_temperature` (1 modem) — strong Tier 2 candidate when a
-  second modem surfaces it
-- `connected_devices` (1 modem) — good metric with state_class=MEASUREMENT
-- `memory_used_pct` (computed, 2 modems) — percentage with device_class
+- `board_temperature` — strong Tier 2 candidate when a second modem
+  surfaces it
+- `connected_devices` — good metric with state_class=MEASUREMENT
+- `memory_used_pct` (computed) — percentage with device_class
+
+How many modems populate each field is counted from the catalog's
+golden files by `make catalog-field-sweep`
+([INTAKE_PIPELINE.md § Catalog Field Sweep](../../cable_modem_monitor_catalog_tools/docs/INTAKE_PIPELINE.md#catalog-field-sweep)),
+not recorded here.
 
 `serial_number` and `mac_address` are identity PII with no CMM consumer
 and are **not collected**: no `parser.yaml` extracts them and the intake

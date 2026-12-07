@@ -54,6 +54,7 @@ ignoreWords:
   - Vonk
   - Fzcw
   - getdocsis # ARRIS SB8200 AC01 firmware index.html function getdocsisSignal
+  - Subcarry # Sercomm DM1000 status page label "Subcarry 0 Freq", firmware spelling
   - didnt
   - dlindnegm
   - Tatsh
