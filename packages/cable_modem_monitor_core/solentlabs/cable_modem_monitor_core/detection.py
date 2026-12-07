@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlparse
 
 import requests
+from bs4 import BeautifulSoup, Comment
 
 from .catalog_manager import ModemSummary
 from .connectivity import create_session, is_connectivity_error
@@ -46,6 +47,8 @@ _TOKEN = re.compile(r"[A-Za-z0-9]+")
 _TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 _PASSWORD_INPUT = re.compile(r"<input\b[^>]*\btype\s*=\s*[\"']?password\b", re.IGNORECASE)
 _REALM = re.compile(r"\brealm\s*=\s*(?:\"([^\"]*)\"|([^\s,]+))", re.IGNORECASE)
+# DETECTION_SPEC.md § Matching: attributes whose values are developer names.
+_IDENTIFIERS = frozenset({"id", "class", "name", "for"})
 # DETECTION_SPEC.md § Reply evidence: attribute values that point at a path.
 _POINTER = re.compile(r"""\b(?:src|href|action|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""", re.IGNORECASE)
 _META = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
@@ -314,7 +317,19 @@ def describe_response(url: str, status: int, headers: Mapping[str, str], body: b
     )
     realm_match = _REALM.search(observation.www_authenticate or "")
     realm = (realm_match.group(1) or realm_match.group(2) or "") if realm_match else ""
-    return observation, f"{observation.server or ''}\n{realm}\n{text}"
+    return observation, f"{observation.server or ''}\n{realm}\n{_without_developer_names(text)}"
+
+
+def _without_developer_names(body: str) -> str:
+    """``body`` with comments replaced by a space and ``id``, ``class``, ``name`` and ``for`` values emptied."""
+    # Firmware reuses page code across models, so these can spell another model's name.
+    soup = BeautifulSoup(body, "html.parser")
+    for comment in soup.find_all(string=lambda text: isinstance(text, Comment)):
+        comment.replace_with(" ")
+    for tag in soup.find_all(True):
+        for attribute in [name for name in tag.attrs if name.lower() in _IDENTIFIERS]:
+            tag[attribute] = ""
+    return str(soup)
 
 
 def _probe(host: str, timeout: float) -> _Probe:

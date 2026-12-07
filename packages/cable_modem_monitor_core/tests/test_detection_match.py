@@ -107,7 +107,7 @@ DESCRIBE_CASES = [
         {"server": "S"},
         b"<TITLE>\n Hi   there </TITLE>",
         Observation("https", 200, "/a/b.html", "S", "Hi there", None, False),
-        "S\n\n<TITLE>\n Hi   there </TITLE>",
+        "S\n\n<title>\n Hi   there </title>",
         "path-title-lowercase-header",
     ),
     (
@@ -115,7 +115,7 @@ DESCRIBE_CASES = [
         {"WWW-Authenticate": "Basic"},
         b"<input name=p type='password'>",
         Observation("http", 200, "/", None, None, "Basic", True),
-        "\n\n<input name=p type='password'>",
+        '\n\n<input name="" type="password"/>',
         "challenge-and-password",
     ),
     (
@@ -139,7 +139,7 @@ DESCRIBE_CASES = [
         {},
         b"<input type=text name=password>",
         Observation("http", 200, "/", None, None, None, False),
-        "\n\n<input type=text name=password>",
+        '\n\n<input name="" type="text"/>',
         "password-name-is-not-a-password-field",
     ),
     (
@@ -149,6 +149,30 @@ DESCRIBE_CASES = [
         Observation("http", 200, "/", None, None, None, False),
         "\n\n\ufffd\ufffdAB600",
         "undecodable-bytes-replaced",
+    ),
+    (
+        "http://h/",
+        {},
+        b'<div id="ab600-pw" class=\'AB600 wide\' NAME=AB600><label for="ab600">Login</label></div>',
+        Observation("http", 200, "/", None, None, None, False),
+        '\n\n<div class="" id="" name=""><label for="">Login</label></div>',
+        "identifier-values-dropped",
+    ),
+    (
+        "http://h/",
+        {},
+        b"a<!-- AB600\n<p>AB600</p> -->b",
+        Observation("http", 200, "/", None, None, None, False),
+        "\n\na b",
+        "comment-dropped",
+    ),
+    (
+        "http://h/",
+        {},
+        b'<img alt="AB600" title=\'AB600\'><meta content=AB600><script>var name = "AB600";</script>',
+        Observation("http", 200, "/", None, None, None, False),
+        '\n\n<img alt="AB600" title="AB600"/><meta content="AB600"/><script>var name = "AB600";</script>',
+        "descriptive-attributes-and-script-kept",
     ),
 ]
 
@@ -167,3 +191,28 @@ def test_describe_response_cuts_the_body_at_the_cap() -> None:
 
     assert len(text) == 2 + 256 * 1024
     assert "tail" not in text
+
+
+IDENTIFIER_CASES = [
+    (b'<div id="ab600-oldpassword">Login</div>', [], "model-only-in-id"),
+    (b"<!-- AB600 build -->Login", [], "model-only-in-comment"),
+    (b'<input type="hidden" class="AB600" name="AB600"><label for="AB600">x</label>', [], "model-only-in-identifiers"),
+    (b'<img alt="AB600">', ["AB600"], "model-in-alt"),
+    (b"<title>AB600</title>", ["AB600"], "model-in-visible-text"),
+    (b'<script><!--\nvar model = "AB600";\n//--></script>', ["AB600"], "comment-wrapped-script-read"),
+    (b'<script>document.write("<input name=AB600>")</script>', ["AB600"], "markup-written-by-script-read"),
+    (b"<style>/* AB600 */</style>", ["AB600"], "style-read"),
+    (b"Login <!-- AB600", [], "unclosed-comment-runs-to-the-end"),
+    (b"<!-- <script>x</script> AB600 -->", [], "script-inside-comment-dropped"),
+    (b'<div class="x"id="AB600">x</div>', [], "id-without-leading-space"),
+    (b'<img alt="model name=AB600">', ["AB600"], "identifier-shape-inside-other-value"),
+    (b'<a onclick="if (a>b) go()" id="AB600">x</a>', [], "angle-bracket-inside-value"),
+    (b"<input id=AB600 class=x>", [], "unquoted-identifier"),
+]
+
+
+@pytest.mark.parametrize(("body", "models", "case_id"), IDENTIFIER_CASES, ids=[c[-1] for c in IDENTIFIER_CASES])
+def test_which_parts_of_a_page_name_a_model(body: bytes, models: list[str], case_id: str) -> None:
+    _, text = describe_response("http://h/", 200, {}, body)
+
+    assert [s.model for s in match_page(text, CATALOG).models] == models

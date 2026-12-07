@@ -106,8 +106,9 @@ probed host, and the accuracy report calls them on captured replies, so
 runtime and report cannot drift. `describe_response()` turns a landing
 or info page response into its `Observation` and the text `match_page()` reads, with
 the text of § Matching: the `Server` header, the `WWW-Authenticate`
-realm, then the body decoded as UTF-8 with replacement and cut at the
-§ Sweep body limit, one per line.
+realm, then the body decoded as UTF-8 with replacement, cut at the
+§ Sweep body limit and stripped of developer names as § Matching says,
+one per line. The `Observation` reads the body before that strip.
 `read_reply()` takes each response of a redirect chain as `(url,
 headers, body)`, and the names of the cookies the chain set.
 
@@ -143,7 +144,16 @@ may add one more `GET`.
 Text is the landing response's `Server` header, the realm of its
 `WWW-Authenticate` header, then its body. Basic-login firmware answers
 the probe with a 401 whose body names nothing, and its realm is the one
-place the reply can name the model. The text is lowercased and split
+place the reply can name the model. Before splitting, the body is
+parsed with BeautifulSoup's `html.parser`, the parser Core's loaders
+use, and written back with each comment replaced by a space and each
+`id`, `class`, `name` and `for` attribute value emptied. Those are
+names developers give the page's code, and firmware reuses that code
+across models, so one can spell another model's name. An unclosed
+comment runs to the end of the body.
+Visible text, the contents of `script` and `style` elements (comments
+in them included), and descriptive attributes such as `title`, `alt`
+and `content` are still read. The text is lowercased and split
 into runs of `[a-z0-9]`. A name matches when its
 own tokens appear as a consecutive run in the page's tokens, so `CM600`
 does not match `CM6000`.

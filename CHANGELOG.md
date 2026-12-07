@@ -59,6 +59,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one page all of them read their system info from, with no login, and
   offers the modem that page names. On the TG1682G this ends a five-way
   Arris tie.
+- **Auto-detect no longer offers the S33 for an SB8200 on CBN
+  firmware.** That login page reuses the S33's page code, and a code
+  name in it read as the S33's model name. Auto-detect now ignores page
+  comments and the names developers give page elements. It offers the
+  SB8200 among the likely modems; on an S33 it offers the S33 the same
+  way, no longer alone.
 - **CGA437ATCH4 channel width is in Hz (#227).** The modem reports
   OFDM and OFDMA width in MHz, and the integration stored the number
   as is: the `channel_width` attribute read 141 and 9 where every other
