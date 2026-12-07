@@ -1,4 +1,4 @@
-"""Data models for log and diagnostics analysis.
+"""Data models for log analysis.
 
 Event types captured from Core logger output, plus the CoreAnalysis
 container that aggregates them.  These models are the contracts
@@ -91,8 +91,7 @@ class RecoveryEvent:
 class CoreAnalysis:
     """Aggregated analysis from Core logger output.
 
-    Produced by :func:`~.log_parser.parse_core_logs` (from log lines)
-    or :func:`~.diagnostics.parse_diagnostics` (from a live snapshot).
+    Produced by :func:`~.log_parser.parse_core_logs` (from log lines).
     Consumers layer HA-specific events on top.
 
     Attributes:

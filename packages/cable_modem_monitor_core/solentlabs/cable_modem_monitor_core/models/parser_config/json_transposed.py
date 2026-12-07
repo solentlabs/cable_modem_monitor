@@ -15,7 +15,7 @@ from typing import ClassVar, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..field_registry import FIELD_TYPES
-from .common import ChannelTypeConfig, FilterValue
+from .common import ChannelTypeConfig, FilterValue, FrequencyReference, _check_reference
 from .format_registry import DecodeKind
 
 
@@ -35,12 +35,14 @@ class JsonTransposedRowMapping(BaseModel):
     format: str = ""
     map: dict[str, str] | None = None
     scale: int | float | None = None
+    reference: FrequencyReference | None = None
 
     @model_validator(mode="after")
     def validate_field_type(self) -> JsonTransposedRowMapping:
         """Ensure type is a valid FIELD_TYPES value."""
         if self.type not in FIELD_TYPES:
             raise ValueError(f"invalid field type '{self.type}', must be one of " f"{sorted(FIELD_TYPES)}")
+        _check_reference(self.field, self.reference)
         return self
 
 

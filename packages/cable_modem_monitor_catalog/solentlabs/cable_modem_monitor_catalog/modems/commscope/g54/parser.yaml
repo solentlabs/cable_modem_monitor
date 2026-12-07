@@ -53,11 +53,12 @@ downstream:
         - key: "modulation"
           field: modulation
           type: modulation
-        # See FIELD_REGISTRY.md § frequency semantics — OFDM/OFDMA
-        # frequency is the lower edge of the active subcarrier band.
+        # firstFrequency is the page script's FirstActiveSubcarrier: the
+        # lower edge, per FIELD_REGISTRY.md § frequency semantics.
         - key: "firstFrequency"
           field: frequency
           type: frequency
+          reference: lower_edge
         - key: "powerLevel"
           field: power
           type: float
@@ -128,10 +129,12 @@ upstream:
         - key: "modulation"
           field: modulation
           type: modulation
-        # See FIELD_REGISTRY.md § frequency semantics.
+        # firstFrequency is the page script's FirstActiveSubcarrier: the
+        # lower edge, per FIELD_REGISTRY.md § frequency semantics.
         - key: "firstFrequency"
           field: frequency
           type: frequency
+          reference: lower_edge
         - key: "reportPower"
           field: power
           type: float

@@ -119,9 +119,8 @@ notes: |
   posts /goform/RouterStatus with buttonSelect=2. Whether it reboots a
   provisioned unit is unverified.
   Hand redaction: the TLS certificate subject in modem.har carried the
-  unit's MAC as its CableLabs device certificate subject and now reads
-  XX:XX:XX:XX:XX:XX; har-capture masks headers and cookies but not
-  _securityDetails.
+  unit's MAC as its CableLabs device certificate subject and reads
+  XX:XX:XX:XX:XX:XX.
 
 references:
   issues:

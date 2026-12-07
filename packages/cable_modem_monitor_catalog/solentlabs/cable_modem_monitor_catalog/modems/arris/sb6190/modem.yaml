@@ -67,6 +67,8 @@ notes: |
   login-firmware capture requests it; a mapping would 404 the poll if
   that firmware lacks the page. Needs a login-firmware capture that
   opens Product Information.
+  The device serial in test_data/modem.har entry 7 (/cgi-bin/swinfo,
+  Serial Number) reads [REDACTED], by hand.
 
 references:
   issues:

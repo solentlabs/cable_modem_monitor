@@ -46,6 +46,7 @@ from custom_components.cable_modem_monitor.custom_config import (
 )
 from custom_components.cable_modem_monitor.diagnostics import _custom_config_section
 from custom_components.cable_modem_monitor.repairs import async_sync_with_catalog
+from tests.fixture_helpers import load_script
 from tests.ha_harness import MockConfigEntry
 
 from .conftest import FAKE_CATALOG, MOCK_ENTRY_DATA, MOCK_SINGLE_VARIANT, MOCK_SUMMARIES, MOCK_VALIDATION_RESULT
@@ -222,6 +223,16 @@ def test_build_report_scrubs_and_sanitizes():
     assert "outcome: invalid_auth" in report
     assert "s3cret" not in report
     assert "10.1.2.3" not in report
+
+
+def test_report_header_carries_the_phrase_translations_keep():
+    """The strings tell users to search the log for this phrase, and the checker keeps it in English (#243)."""
+    phrase = "custom config report"
+    report = build_report(
+        version="9.9.9", catalog_file="m/modem.yaml", host="192.168.100.1", outcome="x", records=[], scrub=str
+    )
+    assert phrase in report.splitlines()[0]
+    assert phrase in load_script("scripts/dev/check-translations-sync.py")._KEEP_ENGLISH
 
 
 def test_run_custom_attempt_reports_the_failure_and_its_records():

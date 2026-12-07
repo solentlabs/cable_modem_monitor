@@ -843,7 +843,7 @@ Format is constrained by transport:
 | Transport | Format detection |
 |-----------|-----------------|
 | `hnap` | Always `hnap`. See HNAP format detection below. |
-| `json_rpc` | Always `json`. Each answered call other than the login is a JSON page: resource is the method, JSON is its `result` (a non-object `result` wrapped as `_raw`, as Core's loader does). A method called more than once takes its later `result`, as the replay server and golden generation do (Core's `json_rpc_har_results`). HTTP JSON detection then runs unchanged, so one array is mapped per call. |
+| `json_rpc` | Always `json`. Each answered call other than the login is a JSON page: resource is the method, JSON is its `result` (a non-object `result` wrapped as `_raw`, as Core's loader does). A method called more than once takes its later `result`, as the replay server and golden generation do (`har_resources.json_rpc_har_results`). HTTP JSON detection then runs unchanged, so one array is mapped per call. |
 | `http` | Inspect data page responses — see below. JSON responses use `json` (or `json_transposed` for `name`+`indexN` pivot shapes); HTML responses use `table`, `table_transposed`, `javascript`, `javascript_json`, or `html_fields`. |
 
 #### HNAP format detection
@@ -1129,6 +1129,12 @@ The analysis tool must map ALL detected fields, not just canonical ones:
 **Do not skip unrecognized fields.** The graduation path (Tier 3 to
 Tier 2) only works if fields are captured in the first place.
 
+**Byte counters are recognized, not mapped.** `field_registry.json`
+resolves the modems' "Octets" columns and keys to `bytes`, and intake
+leaves that column out of the section, so it is neither mapped nor
+emitted as a Tier 3 `octets` field
+([ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped](../../cable_modem_monitor_core/docs/ARCHITECTURE_DECISIONS.md#byte-counters-are-expressible-not-mapped)).
+
 Table, JavaScript and JSON channel mappings in the analysis output carry
 their `tier` (HNAP mappings are positional and carry none), and each
 Tier 3 field raises one warning naming its source text, its generated
@@ -1223,8 +1229,8 @@ generation.
 - `fallback_key` if the modem uses non-standard key names
 
 **`xml` format (`cbn` transport):** each getter call's XML answer is a
-page whose resource is its `fun` code, built by Core's
-`cbn_har_results`, the shape the CBN loader hands the parser. An
+page whose resource is its `fun` code, built by
+`har_resources.cbn_har_results`, the shape the CBN loader hands the parser. An
 element with child elements reads as a list of records, so a table's
 repeated children form a channel array at `root.child`, and the `json`
 rules above apply unchanged: channel-array selection, direction, and
@@ -1345,19 +1351,29 @@ the auto-detected choice.
 
 #### Channel type detection
 
-Examine the data for channel type values and build an explicit map.
-Map only values observed in the HAR. Do not speculatively add values
-for the DOCSIS version or modem family — unrecognized values produce
-a warning at runtime, which surfaces new values for a future config
-update.
+For an HTML table, the first row that matches decides its config; JSON
+arrays take their type as § Format-specific mapping says. A map lists
+only values observed in the HAR, never values guessed for the DOCSIS
+version or modem family: an unrecognized value warns at runtime, which
+surfaces it for a config update.
 
 | Evidence | Config |
 |----------|--------|
-| Modulation column contains "QAM256", "Other" etc. | `channel_type: { field: modulation, map: { "QAM256": "qam", "Other": "ofdm" } }` |
-| Separate tables for QAM and OFDM | `channel_type: { fixed: "qam" }` and `channel_type: { fixed: "ofdm" }` |
-| HNAP channel type field | `channel_type: { index: N, map: { "SC-QAM": "qam", "OFDM": "ofdm" } }` |
-| JSON `channelType` field | `channel_type: { key: "channelType", map: { "sc-qam": "qam", "ofdm": "ofdm" } }` |
-| DOCSIS 3.0 modem (no OFDM) | `channel_type: { fixed: "qam" }` for downstream, `{ fixed: "atdma" }` for upstream |
+| Channel type column | Inline `map:` of the observed values on the `channel_type` column ([PARSING_SPEC.md § Explicit Field](../../cable_modem_monitor_core/docs/PARSING_SPEC.md#explicit-field)) |
+| Downstream modulation column, every observed value one Core's derive rule recognizes | `channel_type: { derive: from_modulation }` |
+| Downstream modulation column with a value the rule does not recognize ("Other") | `channel_type: { field: modulation, map: { "QAM256": "qam", "Other": "ofdm" } }`, observed values only |
+| None of the above | `channel_type: { fixed: "qam" }` downstream, `{ fixed: "atdma" }` upstream |
+
+Derive's rule
+([PARSING_SPEC.md § Channel Type Detection](../../cable_modem_monitor_core/docs/PARSING_SPEC.md#channel-type-detection))
+covers every QAM constellation, so a constellation the capture did not
+show still gets its type; a column with a value the rule does not
+recognize keeps the map. The intake does not choose derive or a map from
+upstream modulation: OFDMA channels report constellations SC-QAM
+channels also use. An OFDM channel that reports its subcarrier
+constellation (`QAM4096`) as its modulation, in a table with no channel
+type column, is typed `qam` under derive and a map alike: nothing in the
+table marks it as OFDM.
 
 #### Unit detection
 

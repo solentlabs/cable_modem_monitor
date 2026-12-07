@@ -14,6 +14,10 @@ hardware:
   docsis_version: "3.1"
   release_date: "2016"
 
+detection:
+  http_headers:
+    - "lighttpd"
+
 status: confirmed
 
 sources:
@@ -39,11 +43,20 @@ notes: |
   DS OFDM table has a sub-header row (Pilot/PLC/Data MER columns).
   US OFDMA has a firmware quirk: 9 data cells vs 7 header columns —
   extra cells are subcarrier indices not present in the header.
-  parser.py combines first/last subcarrier frequencies into the canonical
-  pair: `frequency` (lower edge) and `channel_width` (band span).
+  OFDM/OFDMA `frequency` is the First Active Subcarrier column (lower
+  edge); `channel_width` is the firmware's width column.
   Downstream bytes are not parsed: the DS QAM table has an Octets column
   but the DS OFDM table does not, so a total would count QAM channels only.
   See ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped.
+  Fixture: test_data/modem.har is a composite. Its base is the #73
+  reporter's real session on this unit; the provisioning
+  config file name on dhcp_cgi and config_params_cgi carries the modem's
+  MAC and a hash; both are replaced by hand (XXXXXXXXXXXX and
+  [REDACTED]). The browser
+  was logged in before recording began, so the session has no login
+  request. Entry 4 (POST /cgi-bin/login_cgi) is hand-built and was not
+  observed on this unit. A capture that includes the
+  login replaces it.
 
 references:
   issues:

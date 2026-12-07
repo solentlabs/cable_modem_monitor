@@ -29,6 +29,7 @@ MATCH_CASES = [
         "placeholder-rest-differs",
     ),
     ("/", "http://192.168.100.1/", True, "root"),
+    ("/reset.htm", "http://192.168.100.1/reset.htm#top", True, "captured-fragment-ignored"),
 ]
 
 

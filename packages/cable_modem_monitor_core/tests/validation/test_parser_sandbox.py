@@ -1,30 +1,15 @@
 """Tests for parser_sandbox — AST-based static analysis for parser.py.
 
 Table-driven: each case is (source, expected violation count, expected
-substring in first violation message). The anti-fragile suite validates
-that every existing catalog parser.py passes the sandbox.
+substring in first violation message). Catalog's own suite checks every
+catalog parser.py against the sandbox.
 """
-
-from pathlib import Path
 
 import pytest
 from solentlabs.cable_modem_monitor_core.validation.parser_sandbox import (
     ALLOWED_MODULES,
     SandboxViolation,
     validate_parser_sandbox,
-)
-
-# ---------------------------------------------------------------------------
-# Catalog root — for anti-fragile existing-parser checks
-# ---------------------------------------------------------------------------
-
-_CATALOG_MODEMS = (
-    Path(__file__).resolve().parents[4]
-    / "packages"
-    / "cable_modem_monitor_catalog"
-    / "solentlabs"
-    / "cable_modem_monitor_catalog"
-    / "modems"
 )
 
 # ---------------------------------------------------------------------------
@@ -44,6 +29,10 @@ _VALID_SOURCES = [
     pytest.param("from typing import Any\n", id="from-typing"),
     pytest.param("from bs4 import Tag\n", id="from-bs4"),
     pytest.param("from json import loads\n", id="from-json-loads"),
+    pytest.param(
+        "from solentlabs.cable_modem_monitor_core.post_processor_helpers import transpose_indexed_rows\n",
+        id="from-allowed-core-helpers",
+    ),
     pytest.param(
         "from __future__ import annotations\nimport re\nfrom typing import Any\n",
         id="typical-parser-imports",
@@ -163,32 +152,6 @@ def test_violation_str() -> None:
     """__str__ formats as 'line:col - message'."""
     v = SandboxViolation(line=10, col=4, message="bad import")
     assert str(v) == "10:4 — bad import"
-
-
-# ---------------------------------------------------------------------------
-# Anti-fragile: every existing catalog parser.py must pass
-# ---------------------------------------------------------------------------
-
-
-def test_existing_catalog_parsers_pass() -> None:
-    """Every parser.py in the catalog passes the sandbox.
-
-    This is the anti-fragile check — if we tighten the whitelist and
-    break an existing parser, this test catches it before CI does.
-    """
-    if not _CATALOG_MODEMS.is_dir():
-        pytest.skip("Catalog not found (editable install required)")
-
-    parser_files = list(_CATALOG_MODEMS.rglob("parser.py"))
-    assert parser_files, "Expected at least one parser.py in catalog"
-
-    failures: list[str] = []
-    for p in parser_files:
-        violations = validate_parser_sandbox(p.read_text(encoding="utf-8"))
-        for v in violations:
-            failures.append(f"{p.relative_to(_CATALOG_MODEMS)}: {v}")
-
-    assert failures == [], "Sandbox violations in catalog:\n" + "\n".join(failures)
 
 
 # ---------------------------------------------------------------------------

@@ -18,10 +18,13 @@ from urllib.parse import urljoin, urlparse
 
 from solentlabs.cable_modem_monitor_core.catalog_manager import ModemSummary
 from solentlabs.cable_modem_monitor_core.detection import (
+    Candidate,
     Observation,
     PageMatch,
     Reply,
+    combine,
     describe_response,
+    info_path,
     match_page,
     narrow,
     read_reply,
@@ -31,6 +34,7 @@ from .marker_accuracy import MARKERS, Capture, HarScore
 
 OUTCOMES = ("EXACT", "MAKER_ONLY", "NO_HIT", "WRONG", "NOT_TESTABLE")
 ENTRY_OUTCOMES = ("MATCHED", "RANKED", "UNRANKED", "LOST", "NOT_TESTABLE")
+STANDINGS = ("SINGLED_OUT", "TIED", "OUTRANKED", "NO_TIER_1", "LOST", "NOT_TESTABLE")
 _TIER_OUTCOME = {1: "MATCHED", 2: "RANKED", 3: "UNRANKED"}
 
 # Matches DETECTION_SPEC.md § Sweep: redirects followed, limit 5.
@@ -66,6 +70,16 @@ class DetectionResult:
     candidates: int = 0
     tier_1: int = 0
     declared: list[str] = field(default_factory=list)
+    # DETECTION_SPEC.md § Info page: the path info_path() asked for, whether the HAR
+    # recorded a credential-free GET of it, and the entries that page named.
+    info_path: str | None = None
+    info_recorded: bool = False
+    info_models: list[Path] = field(default_factory=list)
+    # INTAKE_PIPELINE.md § Standing: the own entry's evidence group, and the entries tied with it and ahead of it.
+    standing: str = "NOT_TESTABLE"
+    group: str | None = None
+    tied: list[ModemSummary] = field(default_factory=list)
+    ahead: list[ModemSummary] = field(default_factory=list)
 
 
 def _is_root_get(entry: dict[str, Any]) -> bool:
@@ -133,6 +147,22 @@ def landing_response(entries: list[dict[str, Any]]) -> LandingResponse | None:
     )
 
 
+def info_response(entries: list[dict[str, Any]], landing_url: str, path: str) -> dict[str, Any] | None:
+    """The recorded ``GET`` of ``path`` on the landing response's scheme and host, sent without a ``Cookie``."""
+    origin = urlparse(landing_url)
+    for e in entries:
+        request = e.get("request", {})
+        url = urlparse(request.get("url", ""))
+        if (
+            request.get("method", "").upper() == "GET"
+            and (url.scheme, url.netloc, url.path) == (origin.scheme, origin.netloc, path)
+            and not url.query
+            and not any(h["name"].lower() == "cookie" for h in request.get("headers", []))
+        ):
+            return dict(e["response"])
+    return None
+
+
 def _cookie_names(response: dict[str, Any]) -> list[str]:
     """Names of the cookies one recorded response sets, from its Set-Cookie headers and its cookies list."""
     names = [
@@ -156,6 +186,33 @@ def grade_detection(match: PageMatch | None, entry: ModemSummary) -> str:
     return "WRONG"
 
 
+def _group(candidate: Candidate) -> tuple[int, bool]:
+    """The evidence group, as DETECTION_SPEC.md § Narrowing orders it: tier, then named before not named."""
+    return candidate.tier, not candidate.named
+
+
+_GROUP_NAMES = {(1, False): "tier 1 named", (1, True): "tier 1 by signal", (2, True): "tier 2", (3, True): "tier 3"}
+
+
+def grade_standing(
+    candidates: list[Candidate], entry: ModemSummary
+) -> tuple[str, str | None, list[ModemSummary], list[ModemSummary]]:
+    """Grade where the ranking puts ``entry``: standing, group, entries tied with it, entries ahead of it."""
+    own = next((c for c in candidates if c.summary.path == entry.path), None)
+    if own is None:
+        return "LOST", None, [], []
+    key = _group(own)
+    tied = [c.summary for c in candidates if c is not own and _group(c) == key]
+    ahead = [c.summary for c in candidates if _group(c) < key]
+    if ahead:
+        standing = "OUTRANKED"
+    elif own.tier != 1:
+        standing = "NO_TIER_1"
+    else:
+        standing = "TIED" if tied else "SINGLED_OUT"
+    return standing, _GROUP_NAMES[key], tied, ahead
+
+
 def grade_har(
     modem: str,
     har_file: str,
@@ -175,7 +232,17 @@ def grade_har(
     match = match_page(text, summaries)
     reply = read_reply(landing.hops, landing.cookies)
     candidates = narrow(summaries, match, reply, observation)
+    path = info_path(candidates, observation)
+    recorded = info_response(entries, landing.url, path) if path else None
+    info_models: list[Path] = []
+    if recorded is not None and recorded.get("status") == 200:
+        _, info_text = describe_response(urljoin(landing.url, path), 200, _header_map(recorded), _body(recorded))
+        info = match_page(info_text, summaries)
+        info_models = [s.path for s in info.models]
+        match = combine(match, info)
+        candidates = narrow(summaries, match, reply, observation)
     own = next((c for c in candidates if c.summary.path == entry.path), None)
+    standing, group, tied, ahead = grade_standing(candidates, entry)
     return DetectionResult(
         modem,
         har_file,
@@ -189,6 +256,13 @@ def grade_har(
         candidates=len(candidates),
         tier_1=sum(1 for c in candidates if c.tier == 1),
         declared=[*entry.landing_signals.paths, *entry.landing_signals.cookies],
+        info_path=path,
+        info_recorded=recorded is not None,
+        info_models=info_models,
+        standing=standing,
+        group=group,
+        tied=tied,
+        ahead=ahead,
     )
 
 
@@ -220,7 +294,7 @@ def _describe_reply(result: DetectionResult) -> str:
 
 
 def render_detection_report(results: list[DetectionResult]) -> str:
-    """Render the report: entry outcomes, name outcomes, each LOST and UNRANKED entry, each WRONG and NO_HIT page."""
+    """Render the report: outcome counts, standings, each LOST and UNRANKED entry, each WRONG and NO_HIT page."""
     names = Counter(r.outcome for r in results)
     entries = Counter(r.entry_outcome for r in results)
     reached = sum(1 for r in results if r.on_default_host)
@@ -236,6 +310,9 @@ def render_detection_report(results: list[DetectionResult]) -> str:
             f"  Candidates per graded HAR: mean {sum(r.candidates for r in graded) / len(graded):.1f},"
             f" tier 1 mean {sum(r.tier_1 for r in graded) / len(graded):.1f}"
         )
+
+    lines.extend(_info_page_lines(results))
+    lines.extend(_standing_lines(results))
 
     lost = [r for r in results if r.entry_outcome == "LOST"]
     lines.append("  LOST: none" if not lost else "  LOST (a real modem removed, fails the regression):")
@@ -263,6 +340,63 @@ def render_detection_report(results: list[DetectionResult]) -> str:
     return "\n".join(lines)
 
 
+def _info_page_lines(results: list[DetectionResult]) -> list[str]:
+    """How many HARs called for an info page, recorded it credential-free and named their own entry; one line each."""
+    called = [r for r in results if r.info_path]
+    recorded = [r for r in called if r.info_recorded]
+    own = [r for r in recorded if r.entry_path in r.info_models]
+    lines = [
+        f"  Info page: called for {len(called)}, recorded credential-free {len(recorded)},"
+        f" named its own entry {len(own)}"
+    ]
+    for r in called:
+        if not r.info_recorded:
+            seen = "not recorded credential-free"
+        else:
+            seen = "names " + (", ".join(p.name for p in r.info_models) or "nothing")
+        lines.append(f"    {r.modem} ({r.har_file}): {r.info_path} {seen}")
+    return lines
+
+
+def _names(summaries: list[ModemSummary]) -> str:
+    return ", ".join(f"{s.manufacturer} {s.model}" for s in summaries)
+
+
+def _standing_lines(results: list[DetectionResult]) -> list[str]:
+    """Standing counts, then one line per HAR: standing, group, tied entries and entries ahead."""
+    tally = Counter(r.standing for r in results)
+    lines = ["  Standing: " + "  ".join(f"{s} {tally.get(s, 0)}" for s in STANDINGS)]
+    for r in results:
+        detail = f"{r.standing}"
+        if r.group:
+            detail += f" in {r.group}"
+        if r.ahead:
+            detail += f"; behind {_names(r.ahead)}"
+        if r.tied:
+            detail += f"; tied with {len(r.tied)}: {_names(r.tied)}"
+        lines.append(f"    {r.modem} ({r.har_file}): {detail}")
+    return lines
+
+
+def render_standing_summary(results: list[DetectionResult]) -> str:
+    """Job-summary markdown: the count of each standing, then every HAR the evidence does not single out."""
+    tally = Counter(r.standing for r in results)
+    lines = [
+        "## Auto-detect standing: " + " · ".join(f"{s} **{tally.get(s, 0)}**" for s in STANDINGS),
+        "",
+        "<details>",
+        "<summary>HARs not singled out</summary>",
+        "",
+        "| Modem | HAR | Standing | Behind | Tied |",
+        "|-------|-----|----------|--------|------|",
+    ]
+    for r in results:
+        if r.standing != "SINGLED_OUT":
+            lines.append(f"| {r.modem} | {r.har_file} | {r.standing} | {_names(r.ahead) or '-'} | {len(r.tied)} |")
+    lines += ["", "</details>", ""]
+    return "\n".join(lines)
+
+
 def landing_captures(results: list[DetectionResult]) -> list[Capture]:
     """The graded HARs that have a landing observation, as marker-accuracy inputs."""
     return [
@@ -276,6 +410,7 @@ def detection_scorecard(results: list[DetectionResult], scores: list[HarScore]) 
     """The scorecard's detection block: outcome counts, and per HAR its outcome and each marker's two numbers."""
     tally = Counter(r.outcome for r in results)
     entry_tally = Counter(r.entry_outcome for r in results)
+    standing_tally = Counter(r.standing for r in results)
     by_label = {s.label: s for s in scores}
     hars = []
     for r in results:
@@ -287,6 +422,9 @@ def detection_scorecard(results: list[DetectionResult], scores: list[HarScore]) 
                 "outcome": r.outcome,
                 "entry_outcome": r.entry_outcome,
                 "candidates": r.candidates,
+                "standing": r.standing,
+                "tied": len(r.tied),
+                "ahead": [str(s.path) for s in r.ahead],
                 "markers": (
                     {
                         marker: {
@@ -303,5 +441,6 @@ def detection_scorecard(results: list[DetectionResult], scores: list[HarScore]) 
     return {
         "summary": {outcome: tally.get(outcome, 0) for outcome in OUTCOMES},
         "entry_summary": {outcome: entry_tally.get(outcome, 0) for outcome in ENTRY_OUTCOMES},
+        "standing_summary": {standing: standing_tally.get(standing, 0) for standing in STANDINGS},
         "hars": hars,
     }

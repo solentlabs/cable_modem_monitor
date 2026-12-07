@@ -113,9 +113,7 @@ _DEFAULT_VARIANT = "__default__"
 
 # Supported-modem list linked from the model step. Passed as the {catalog_url}
 # description placeholder, not written into strings.json, so translators never touch the URL.
-_CATALOG_MODEM_LIST_URL = (
-    "https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md"
-)
+_CATALOG_MODEM_LIST_URL = "https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md#supported-modems"
 
 # Modem-request guide linked from the no-match page, passed as the {request_url}
 # description placeholder like the catalog list URL.
@@ -356,13 +354,14 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
                 user_input.get(CONF_CHANNEL_IDENTITY, ChannelIdentity.NUMBER),
             )
 
-        # Build model dropdown — All lists one row per user-facing name
-        bucket = None if self._selected_manufacturer == _ALL_MANUFACTURERS else self._selected_manufacturer
-        rows = build_model_options(self._restrict_models or self._summaries, bucket)
         if self._restrict_models:
-            # Detection's order (named entries first) outranks the alphabetical default.
-            rank = {f"{m.manufacturer}/{m.model}": i for i, m in enumerate(self._restrict_models)}
-            rows = sorted(rows, key=lambda row: rank[row[0].split("|", 1)[0]])
+            # Detection's short list: one row per model in detection's order (named entries
+            # first); other brands stay in the label rather than adding rows.
+            rows = [(f"{s.manufacturer}/{s.model}", build_model_display_name(s)) for s in self._restrict_models]
+        else:
+            # Build model dropdown — All lists one row per user-facing name
+            bucket = None if self._selected_manufacturer == _ALL_MANUFACTURERS else self._selected_manufacturer
+            rows = build_model_options(self._summaries, bucket)
         model_options = [selector.SelectOptionDict(value=value, label=label) for value, label in rows]
 
         # Show selected manufacturer in the step description.

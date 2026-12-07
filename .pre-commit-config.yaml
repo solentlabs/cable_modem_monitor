@@ -7,7 +7,7 @@ repos:
   # ruff, black and mypy revs match the pins in .github/workflows/tests.yml,
   # requirements-dev.txt and the pyproject.toml dev lists; bump them together.
   - repo: https://github.com/psf/black
-    rev: 26.10.1
+    rev: 26.12.0
     hooks:
       - id: black
         language_version: python3
@@ -73,17 +73,17 @@ repos:
         pass_filenames: false
         files: \.py$
 
-  # Import isolation. A published module that only imports when
-  # something else was imported first is an import cycle waiting to
-  # break a consumer. Scoped to changed files here; validate-ci sweeps
-  # every module. See scripts/check_import_isolation.py.
+  # Import isolation: no import cycle a leaf-first import would hit, and
+  # no import against the package dependency direction (Core <- Catalog
+  # <- HA). Scoped to changed files here; validate-ci sweeps everything.
+  # See scripts/check_import_isolation.py.
   - repo: local
     hooks:
       - id: import-isolation
         name: import-isolation
         entry: .venv/bin/python scripts/check_import_isolation.py
         language: system
-        files: ^packages/[^/]+/solentlabs/.*\.py$
+        files: ^(packages/|custom_components/cable_modem_monitor/).*\.py$
 
   # General file checks
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -113,7 +113,7 @@ repos:
 
   # Shell script formatting
   - repo: https://github.com/scop/pre-commit-shfmt
-    rev: v3.14.1-1
+    rev: v3.15.0-1
     hooks:
       - id: shfmt
         args: ["-i", "2", "-ci"]

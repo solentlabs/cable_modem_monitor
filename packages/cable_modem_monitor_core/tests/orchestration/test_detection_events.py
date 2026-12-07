@@ -72,6 +72,11 @@ LINE_CASES = [
         "matched-signals",
     ),
     (
+        DetectionMatched("h:80", ["Acme AB700"], [], ["AB700"], ["/status.cgi"], 2, "/info.cgi"),
+        ["models: Acme AB700", "candidates: 2; info page: /info.cgi)"],
+        "matched-info-page",
+    ),
+    (
         DetectionMatched("h:80", [], [], []),
         ["nothing in the catalog", "models: none", "makers and brands: none", "signals: none", "candidates: 0"],
         "matched-nothing",

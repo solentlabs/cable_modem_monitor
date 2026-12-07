@@ -1,0 +1,35 @@
+{
+  "_description": "A declared frequency reference is written beside each frequency the mapping produces",
+  "_xml": "<root><ofdm_table><ofdm><plc>702000000</plc><chid>33</chid></ofdm></ofdm_table></root>",
+  "_resource": "9",
+  "_config": {
+    "format": "xml",
+    "tables": [
+      {
+        "resource": "9",
+        "root_element": "ofdm_table",
+        "child_element": "ofdm",
+        "columns": [
+          {
+            "source": "plc",
+            "field": "frequency",
+            "type": "frequency",
+            "reference": "plc"
+          },
+          {
+            "source": "chid",
+            "field": "channel_id",
+            "type": "integer"
+          }
+        ]
+      }
+    ]
+  },
+  "_expected": [
+    {
+      "frequency": 702000000,
+      "frequency_reference": "plc",
+      "channel_id": 33
+    }
+  ]
+}

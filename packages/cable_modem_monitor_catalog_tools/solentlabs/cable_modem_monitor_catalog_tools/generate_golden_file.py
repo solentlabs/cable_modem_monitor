@@ -15,9 +15,10 @@ from typing import Any
 
 from solentlabs.cable_modem_monitor_core.config_loader import validate_parser_config
 from solentlabs.cable_modem_monitor_core.fetch_list import collect_fetch_targets
-from solentlabs.cable_modem_monitor_core.har import build_resource_dict
 from solentlabs.cable_modem_monitor_core.models.field_registry import SYSTEM_INFO_FIELDS
 from solentlabs.cable_modem_monitor_core.parsers.coordinator import ModemParserCoordinator
+
+from .har_resources import build_resource_dict
 
 
 @dataclass

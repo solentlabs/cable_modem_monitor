@@ -1,10 +1,12 @@
 """Auto-detect — narrow the catalog choice from a device's landing page.
 
 ``detect()`` sweeps the catalog's ``default_host`` addresses with one
-credential-free ``GET /`` each and reports which catalog names the
-landing page carries. ``match_page()`` is the pure matcher both the
-sweep and the intake accuracy report call. Nothing here selects a modem,
-a variant or an auth strategy; the user confirms the result.
+credential-free ``GET /`` each, plus at most one info-page ``GET`` when
+the landing page ties entries it does not name, and reports which
+catalog names the device's pages carry. ``match_page()`` is the pure
+matcher both the sweep and the intake accuracy report call. Nothing here
+selects a modem, a variant or an auth strategy; the user confirms the
+result.
 
 Synchronous and blocking: async consumers call ``detect()`` in an
 executor.
@@ -24,6 +26,7 @@ from dataclasses import dataclass, field
 from urllib.parse import urljoin, urlparse
 
 import requests
+from bs4 import BeautifulSoup, Comment
 
 from .catalog_manager import ModemSummary
 from .connectivity import create_session, is_connectivity_error
@@ -44,6 +47,8 @@ _TOKEN = re.compile(r"[A-Za-z0-9]+")
 _TITLE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 _PASSWORD_INPUT = re.compile(r"<input\b[^>]*\btype\s*=\s*[\"']?password\b", re.IGNORECASE)
 _REALM = re.compile(r"\brealm\s*=\s*(?:\"([^\"]*)\"|([^\s,]+))", re.IGNORECASE)
+# DETECTION_SPEC.md § Matching: attributes whose values are developer names.
+_IDENTIFIERS = frozenset({"id", "class", "name", "for"})
 # DETECTION_SPEC.md § Reply evidence: attribute values that point at a path.
 _POINTER = re.compile(r"""\b(?:src|href|action|data)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))""", re.IGNORECASE)
 _META = re.compile(r"<meta\b[^>]*>", re.IGNORECASE)
@@ -88,6 +93,7 @@ class Detection:
     match: PageMatch
     reply: Reply
     candidates: list[Candidate]
+    info_path: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -203,9 +209,14 @@ def read_reply(hops: Sequence[tuple[str, Mapping[str, str], bytes]], cookies: It
 # ---------------------------------------------------------------------------
 
 
+def _no_auth(entry: ModemSummary) -> bool:
+    """True when every variant of the entry has ``auth.strategy: none``."""
+    return bool(entry.auth_strategies) and set(entry.auth_strategies) == {"none"}
+
+
 def _contradicted(entry: ModemSummary, observation: Observation) -> bool:
     """A login form contradicts an entry every variant of which needs no login."""
-    return observation.password_field and bool(entry.auth_strategies) and set(entry.auth_strategies) == {"none"}
+    return observation.password_field and _no_auth(entry)
 
 
 def narrow(summaries: list[ModemSummary], match: PageMatch, reply: Reply, observation: Observation) -> list[Candidate]:
@@ -231,6 +242,30 @@ def narrow(summaries: list[ModemSummary], match: PageMatch, reply: Reply, observ
     return sorted(ranked, key=lambda c: (c.tier, not c.named))
 
 
+def info_path(candidates: list[Candidate], observation: Observation) -> str | None:
+    """The one page worth reading when tier 1 is a tie the landing page names none of; else None."""
+    tier_1 = [c for c in candidates if c.tier == 1]
+    if len(tier_1) < 2 or any(c.named for c in tier_1) or observation.password_field:
+        return None
+    no_auth = [c for c in tier_1 if _no_auth(c.summary)]
+    if not no_auth:
+        return None
+    found = {signal for c in no_auth for signal in c.signals}
+    shared = [p for p in no_auth[0].summary.info_paths if p not in found]
+    shared = [p for p in shared if all(p in c.summary.info_paths for c in no_auth[1:])]
+    return shared[0] if len(shared) == 1 else None
+
+
+def combine(landing: PageMatch, info: PageMatch) -> PageMatch:
+    """The landing match with the info page's models, makers and names added, each once."""
+    models = list(landing.models) + [m for m in info.models if all(m is not s for s in landing.models)]
+    return PageMatch(
+        models=models,
+        buckets=list(dict.fromkeys([*landing.buckets, *info.buckets])),
+        matched=list(dict.fromkeys([*landing.matched, *info.matched])),
+    )
+
+
 # ---------------------------------------------------------------------------
 # Sweep
 # ---------------------------------------------------------------------------
@@ -248,6 +283,7 @@ class _Probe:
 
     host: str
     observation: Observation | None = None
+    url: str = ""
     text: str = ""
     reply: Reply | None = None
     reason: str | None = None
@@ -281,7 +317,19 @@ def describe_response(url: str, status: int, headers: Mapping[str, str], body: b
     )
     realm_match = _REALM.search(observation.www_authenticate or "")
     realm = (realm_match.group(1) or realm_match.group(2) or "") if realm_match else ""
-    return observation, f"{observation.server or ''}\n{realm}\n{text}"
+    return observation, f"{observation.server or ''}\n{realm}\n{_without_developer_names(text)}"
+
+
+def _without_developer_names(body: str) -> str:
+    """``body`` with comments replaced by a space and ``id``, ``class``, ``name`` and ``for`` values emptied."""
+    # Firmware reuses page code across models, so these can spell another model's name.
+    soup = BeautifulSoup(body, "html.parser")
+    for comment in soup.find_all(string=lambda text: isinstance(text, Comment)):
+        comment.replace_with(" ")
+    for tag in soup.find_all(True):
+        for attribute in [name for name in tag.attrs if name.lower() in _IDENTIFIERS]:
+            tag[attribute] = ""
+    return str(soup)
 
 
 def _probe(host: str, timeout: float) -> _Probe:
@@ -300,7 +348,7 @@ def _probe(host: str, timeout: float) -> _Probe:
                     hops = [(r.url, r.headers, r.content) for r in response.history]
                     hops.append((response.url, response.headers, body))
                     reply = read_reply(hops, [cookie.name for cookie in session.cookies])
-                    return _Probe(host, observation, text, reply)
+                    return _Probe(host, observation, response.url, text, reply)
             except requests.RequestException as exc:
                 # No HTTP response at all: the only case the other scheme can answer.
                 # A refusal, an error status or a redirect loop is an answer or a verdict.
@@ -311,6 +359,26 @@ def _probe(host: str, timeout: float) -> _Probe:
                 # The sweep reaches unrelated LAN devices; a malformed answer from one costs only that host.
                 return _Probe(host, reason=type(exc).__name__)
         return _Probe(host, reason="unreachable")  # pragma: no cover - the loop always returns
+    finally:
+        session.close()
+
+
+def _read_info_page(landing_url: str, path: str, timeout: float) -> str | None:
+    """One credential-free ``GET`` of ``path`` on the landing scheme and host; its matcher text on a 200."""
+    parsed = urlparse(landing_url)
+    url = f"{parsed.scheme}://{parsed.netloc}{path}"
+    session = create_session()
+    session.trust_env = False
+    try:
+        with session.get(url, timeout=timeout, stream=True, allow_redirects=False) as response:
+            if response.status_code != 200:
+                return None
+            body = _read_capped(response, time.monotonic() + timeout)
+            return describe_response(response.url, response.status_code, response.headers, body)[1]
+    except Exception:
+        # The landing result stands whatever the info page does (DETECTION_SPEC.md § Info page).
+        _logger.debug("Info page %s did not answer", url, exc_info=True)
+        return None
     finally:
         session.close()
 
@@ -333,6 +401,11 @@ def detect(summaries: list[ModemSummary], *, timeout: float = 3.0) -> list[Detec
         assert probe.reply is not None  # an observation always comes with its reply
         match = match_page(probe.text, summaries)
         candidates = narrow(summaries, match, probe.reply, probe.observation)
+        path = info_path(candidates, probe.observation)
+        info_text = _read_info_page(probe.url, path, timeout) if path else None
+        if info_text is not None:
+            match = combine(match, match_page(info_text, summaries))
+            candidates = narrow(summaries, match, probe.reply, probe.observation)
         log_event(
             _logger,
             DetectionMatched(
@@ -343,6 +416,7 @@ def detect(summaries: list[ModemSummary], *, timeout: float = 3.0) -> list[Detec
                 # One firmware family's entries share signals; name each once.
                 signals=list(dict.fromkeys(signal for c in candidates for signal in c.signals)),
                 candidates=len(candidates),
+                info_path=path,
             ),
         )
         detections.append(
@@ -352,6 +426,7 @@ def detect(summaries: list[ModemSummary], *, timeout: float = 3.0) -> list[Detec
                 match=match,
                 reply=probe.reply,
                 candidates=candidates,
+                info_path=path,
             )
         )
     return detections

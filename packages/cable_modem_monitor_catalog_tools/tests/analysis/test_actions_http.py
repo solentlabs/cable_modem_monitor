@@ -11,7 +11,7 @@ import pytest
 from solentlabs.cable_modem_monitor_catalog_tools.analysis.actions import detect_actions
 from solentlabs.cable_modem_monitor_catalog_tools.analysis.actions.types import ActionsDetail
 from solentlabs.cable_modem_monitor_catalog_tools.analysis.ambiguity import Ambiguity
-from tests._helpers import collect_fixtures, load_fixture
+from tools_test_helpers import collect_fixtures, load_fixture
 
 FIXTURES_DIR = Path(__file__).parent.parent / "fixtures" / "actions" / "http"
 HTTP_FIXTURES = collect_fixtures(FIXTURES_DIR)

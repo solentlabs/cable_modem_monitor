@@ -1,17 +1,15 @@
-"""Log and diagnostics analysis for Cable Modem Monitor Core.
+"""Log analysis for Cable Modem Monitor Core.
 
-Provides structured event parsing from Core logger output and live
-orchestrator diagnostics.
+Provides structured event parsing from Core logger output.
 
 Public API:
     Models: PollEvent, HealthEvent, BackoffEvent, RecoveryEvent, CoreAnalysis
-    Parsers: parse_core_logs, parse_diagnostics
+    Parsers: parse_core_logs
     Utilities: parse_ts, TS_PATTERN
 """
 
 from __future__ import annotations
 
-from .diagnostics import parse_diagnostics
 from .log_parser import CORE_PATTERNS, TS_PATTERN, parse_core_logs, parse_ts
 from .models import (
     BackoffEvent,
@@ -30,6 +28,5 @@ __all__ = [
     "RecoveryEvent",
     "TS_PATTERN",
     "parse_core_logs",
-    "parse_diagnostics",
     "parse_ts",
 ]

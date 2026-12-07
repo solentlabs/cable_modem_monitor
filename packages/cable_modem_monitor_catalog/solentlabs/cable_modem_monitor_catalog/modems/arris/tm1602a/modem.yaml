@@ -46,6 +46,8 @@ notes: |
   file visits that endpoint.
   Downstream bytes are not parsed: the DS table has an Octets column, one count per channel.
   See ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped.
+  Fixture sanitization: the serial number on vers_cgi is replaced by
+  hand with [REDACTED].
 
 references:
   issues:

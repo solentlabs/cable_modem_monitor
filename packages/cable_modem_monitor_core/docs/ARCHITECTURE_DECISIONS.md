@@ -42,7 +42,9 @@ HA integration is a thin adapter that maps Core output to HA platforms.
 
 **Constrains:** Core cannot import from Catalog or HA. Catalog cannot
 import from HA. No circular dependencies. Adding modem-specific
-knowledge to Core is a design violation.
+knowledge to Core is a design violation. In this monorepo every package
+is installed together, so `scripts/check_import_isolation.py` enforces
+the direction statically.
 
 ### Core is synchronous; HA integrates via executor
 
@@ -101,7 +103,10 @@ a modem never requires writing test code.
 
 **Constrains:** Test assertions cannot be customized per-modem, and a
 catalog test may not name a specific modem. Strategy changes are
-validated across all modems automatically.
+validated across all modems automatically. The harness replays and
+compares; it does not grade fixtures. A check that classifies the
+catalog's fixtures for its audit lives beside the audit generator in
+Catalog's unshipped `scripts/`, not in Core.
 
 ### Test harness lives in Core, not catalog_tools
 
@@ -394,22 +399,33 @@ seen it" is a conclusion, not a gap to paper over.
 them with no `state_class`. No catalog modem maps them, and Core has no
 upstream byte field until a modem reports one.
 
-**Rationale:** What the fleet reports does not answer "how much
-traffic". Byte counts are cumulative since boot, not rates. They appear
-on downstream channels only, and no captured modem reports an upstream
-count. The CM3500B, G54 and CGA4236 omit the counter on OFDM channels,
-so a total would undercount, and the CODA56 reports its QAM count as an
-expression. The TC4400's LAN counters are labelled Received and
-Transmitted, and no capture or source says which way each points
-relative to the cable side. A cumulative figure with a partial scope, a
-single direction or an unconfirmed direction invites readings the data
-does not support.
+**Rationale:** What the fleet reports does not answer "how much did I
+download". Each count is cumulative since boot on one downstream
+channel, and no captured modem reports an upstream count.
+
+- **Coverage varies.** The CM3500B and G54 omit the counter on OFDM
+  channels, and the CODA56 reports its QAM count as an expression. The
+  CM820B, TM1602A, SBG7400AC2 and TG1682G report it on every channel.
+  The CGA4236 and CGA437ATCH4 `ErrTbl` carries an `Octets` count that
+  the firmware's only label, in a commented-out template, calls
+  Unerrored, so it may count codewords, not bytes.
+- **A sum dips.** A channel that loses lock leaves the total
+  ([PARSING_SPEC.md § Aggregate Fields](PARSING_SPEC.md#aggregate-fields-declared-in-parseryaml)),
+  so the total drops and recovers with no change in traffic.
+- **Scope is unknown.** Downstream is a shared medium. No capture or
+  source says whether a channel's count is this modem's traffic or all
+  traffic on the channel.
+- **Wrap is unknown.** Counts in the CM820B fixture exceed 2^32, but its
+  HAR is synthetic; no capture shows whether a counter wraps.
+- **LAN direction is unknown.** The TC4400 labels its LAN counters
+  Received and Transmitted, and no capture or source says which way
+  each points relative to the cable side.
 
 **Constrains:**
 
-- A catalog modem maps a byte counter only when its capture reports
-  both directions in full, each with an established direction. The
-  upstream field and total are added with the first such modem.
+- No catalog modem maps a byte counter, and intake leaves a `bytes`
+  column unmapped
+  ([ONBOARDING_SPEC.md § Three-tier field mapping](../../cable_modem_monitor_catalog_tools/docs/ONBOARDING_SPEC.md#three-tier-field-mapping)).
 - Per-channel byte counts are not parsed into channel attributes: a
   value that changes every poll writes a recorder row per channel
   per poll (#178). `bytes` is never an attribute.
@@ -2129,14 +2145,17 @@ in real support rather than a permanent approximation.
 
 **Decision:** Auto-detect may narrow the catalog choice to the entries
 a device could be. It sends one credential-free `GET /` to each
-`default_host` address the catalog records and reads that single reply.
+`default_host` address the catalog records and reads that reply.
 It compares the reply with what each entry's own configuration says its
 login surface looks like: the auth strategy reports the paths and cookie
 names its config declares, `parser.yaml` adds its data-page paths, and
 names on the page (manufacturer, model, aliases, brands) and the `Server`
 product add more. These order the candidates. One contradiction removes
 an entry: a password field on the reply removes an entry whose every
-variant is no-auth. The user confirms the result. Contract:
+variant is no-auth. When the reply leaves a tie of entries it does not
+name, one more credential-free `GET` reads the single `system_info` page
+the tie's no-auth entries all declare, and a model named there orders
+that entry first. The user confirms the result. Contract:
 [DETECTION_SPEC.md](DETECTION_SPEC.md).
 
 **Rationale:** Landing pages often name nothing, but the reply still
@@ -2155,7 +2174,10 @@ contradiction is added only while the accuracy report shows it removing
 no real modem. A device that matches nothing sends the user to the
 ordinary manufacturer step with the supported-modem list and the
 support-request path (HAR capture) at hand; there is no fallback.
-Detection does not authenticate. A landing-response marker removes
+Detection does not authenticate. Beyond the landing probe, a device gets
+at most the one info-page `GET`, which only orders candidates
+([DETECTION_SPEC.md § Bounds](DETECTION_SPEC.md#bounds)). A
+landing-response marker removes
 entries at runtime only as
 [INTAKE_PIPELINE.md § Marker accuracy](../../cable_modem_monitor_catalog_tools/docs/INTAKE_PIPELINE.md#marker-accuracy)
 permits.
@@ -2528,7 +2550,7 @@ wording survives because a changed string is edited, not retranslated.
 
 **Constrains:** No translation platform writes the language files. A
 hosted platform such as Weblate pushes to one configured branch, while
-each release is cut on a new `feature/*` branch. The process lives in
+each release is cut on a new `release/*` branch. The process lives in
 [TRANSLATION_GUIDE.md](../../../docs/TRANSLATION_GUIDE.md#adding-or-changing-strings).
 
 ## References

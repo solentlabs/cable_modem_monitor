@@ -34,7 +34,7 @@ status: confirmed
 
 sources:
   auth_config: "Synthetic HAR — no authentication required"
-  action_config: "[Issue #82 comment by @edent](https://github.com/solentlabs/cable_modem_monitor/issues/82) — login endpoint, token shape, reboot body confirmed via curl"
+  action_config: "[Issue #82 comment](https://github.com/solentlabs/cable_modem_monitor/issues/82) — login endpoint, token shape, reboot body confirmed via curl"
 
   manufacturer: "[Virgin Media device information](https://www.virginmedia.com/help/how-to/broadband/device-security-information) (read 2026-10-20) lists the Hub 5 as Sagemcom FAST 3896 LG-VMB. The ISPreview launch article does not name Sagemcom or the model."
   brands: "[ISPreview — Hub 5 launch](https://www.ispreview.co.uk/index.php/2021/10/virgin-media-o2-officially-launches-hub-5-broadband-router.html) — sold by Virgin Media as the Hub 5"
@@ -75,9 +75,7 @@ notes: |
   full-session capture when a contributor provides one.
 
   The synthesized login body carries a password and no username key,
-  the shape @edent's curl proved. It once carried a username because
-  it was written to match what Core sent, not what the firmware
-  accepts, and that made the fixture certify the client's own bug.
+  the shape the #82 curl proved.
 
 references:
   issues:

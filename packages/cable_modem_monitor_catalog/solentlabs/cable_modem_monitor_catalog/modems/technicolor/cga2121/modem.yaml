@@ -45,6 +45,8 @@ notes: |
   - No frequency data exposed in status page
   - No codeword counts exposed in status page
   Form-based authentication to /goform/logon endpoint.
+  Fixture sanitization: the serial number on st_gateway.html is replaced
+  by hand with [REDACTED].
 
 references:
   issues:

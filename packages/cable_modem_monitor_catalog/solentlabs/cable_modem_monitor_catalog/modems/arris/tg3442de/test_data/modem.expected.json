@@ -6,6 +6,7 @@
       "channel_type": "ofdm",
       "channel_width": 187000000,
       "frequency": 791000000,
+      "frequency_reference": "lower_edge",
       "lock_status": "locked",
       "modulation": "QAM4096",
       "power": -1.3,
@@ -17,6 +18,7 @@
       "channel_type": "ofdm",
       "channel_width": 187000000,
       "frequency": 991000000,
+      "frequency_reference": "lower_edge",
       "lock_status": "locked",
       "modulation": "QAM4096",
       "power": -2.4,
@@ -279,6 +281,7 @@
       "channel_type": "ofdma",
       "channel_width": 95000000,
       "frequency": 108000000,
+      "frequency_reference": "lower_edge",
       "lock_status": "locked",
       "modulation": "QAM1024",
       "power": 54.7
@@ -289,6 +292,7 @@
       "channel_type": "ofdma",
       "channel_width": 26000000,
       "frequency": 61000000,
+      "frequency_reference": "lower_edge",
       "lock_status": "locked",
       "modulation": "QAM1024",
       "power": 44.6

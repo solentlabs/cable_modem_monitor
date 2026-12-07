@@ -14,7 +14,7 @@ from solentlabs.cable_modem_monitor_catalog_tools.analysis.types import FleetPat
 from solentlabs.cable_modem_monitor_catalog_tools.analyze_har import analyze_har
 from solentlabs.cable_modem_monitor_catalog_tools.generate_config import generate_config
 from solentlabs.cable_modem_monitor_catalog_tools.generate_golden_file import generate_golden_file
-from tests._helpers import load_fixture, write_har
+from tools_test_helpers import load_fixture, write_har
 
 _HOST = "http://192.168.100.1"
 

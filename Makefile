@@ -39,7 +39,7 @@ help:
 	@echo ""
 	@echo "Catalog Reports (informational, never gates):"
 	@echo "  make intake-regression    - How well intake reproduces committed configs"
-	@echo "  make catalog-field-sweep  - Captured registry fields no entry maps"
+	@echo "  make catalog-field-sweep  - Captured fields no entry maps; system_info field counts"
 	@echo ""
 	@echo "Docker Development:"
 	@echo "  make docker-start   - Start Home Assistant dev environment"
@@ -259,9 +259,11 @@ commit-lint:
 # CHANGELOG.md structure check — mirrors the structure step of the CI
 # changelog-check job. Reports only on lines this branch touches (working
 # tree vs branch point), so published entries that predate the rules are
-# read for context but never flagged. The job's second step (a PR into
-# main that changes code must also change CHANGELOG.md) needs the PR base
-# and has no local mirror. See RELEASING.md § CHANGELOG ownership.
+# read for context but never flagged. Its two PR-into-main steps (a code
+# change must also change CHANGELOG.md; the head must be a release
+# branch of this repo) need the PR's base and head, so they have
+# no local mirror. See RELEASING.md § CHANGELOG ownership and § Contributor
+# PRs target the open beta branch.
 changelog-check:
 	@echo "📝 Validating CHANGELOG.md structure..."
 	@$(VENV_BIN)/python scripts/check_changelog.py

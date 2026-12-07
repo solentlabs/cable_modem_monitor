@@ -15,7 +15,9 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from collections import Counter
 from pathlib import Path
+from urllib.parse import urljoin, urlparse
 
 import yaml
 
@@ -34,14 +36,14 @@ from catalog_reference import (  # noqa: E402  # pyright: ignore[reportMissingIm
     isp_to_badge,
     protocol_to_badge,
 )
+from restart_evidence import (  # noqa: E402  # pyright: ignore[reportMissingImports]  # scripts/ joins sys.path above
+    restart_evidence,
+)
 from solentlabs.cable_modem_monitor_core.har import load_har_json  # noqa: E402
 from solentlabs.cable_modem_monitor_core.models.modem_config.auth import (  # noqa: E402
     get_strategy_display_labels,
 )
-from solentlabs.cable_modem_monitor_core.test_harness import (  # noqa: E402
-    resolve_modem_config,
-    restart_evidence,
-)
+from solentlabs.cable_modem_monitor_core.test_harness import resolve_modem_config  # noqa: E402
 
 CATALOG_DIR = catalog_root / "solentlabs" / "cable_modem_monitor_catalog" / "modems"
 
@@ -237,8 +239,8 @@ _STATUS_ICONS = {
 }
 
 
-def _build_summary(supported: list[dict]) -> tuple[str, str]:
-    """Build status summary and auth strategy strings."""
+def _build_summary(supported: list[dict]) -> str:
+    """Build the status summary string."""
     counts: dict[str, int] = {}
     for m in supported:
         s = m["status"]
@@ -249,15 +251,7 @@ def _build_summary(supported: list[dict]) -> tuple[str, str]:
         status_parts.append(f"{counts['confirmed']} ✅ confirmed")
     if counts.get("awaiting_verification"):
         status_parts.append(f"{counts['awaiting_verification']} ⏳ awaiting")
-    summary = f" ({', '.join(status_parts)})" if status_parts else ""
-
-    auth_counts: dict[str, int] = {}
-    for m in supported:
-        a = m["auth_strategy"]
-        auth_counts[a] = auth_counts.get(a, 0) + 1
-    auth_str = ", ".join(f"{k} ({v})" for k, v in sorted(auth_counts.items(), key=lambda x: -x[1]))
-
-    return summary, auth_str
+    return f" ({', '.join(status_parts)})" if status_parts else ""
 
 
 def _modem_table_row(m: dict, model_display: str) -> str:
@@ -306,7 +300,8 @@ def generate_index(output_path: Path | None = None) -> str:
         for gap in gaps:
             print(gap, file=sys.stderr)
 
-    summary, auth_str = _build_summary(supported)
+    summary = _build_summary(supported)
+    auth_counts = Counter(m["auth_strategy"] for m in supported)
     model_count = len({m["path"] for m in supported})
 
     lines = [
@@ -341,8 +336,6 @@ def generate_index(output_path: Path | None = None) -> str:
         "",
         f"**{model_count} modems, {len(supported)} configurations**{summary}",
         "",
-        f"**Auth strategies:** {auth_str}",
-        "",
         "## Directory Structure",
         "",
         "Each modem has a self-contained directory in the catalog package:",
@@ -359,6 +352,7 @@ def generate_index(output_path: Path | None = None) -> str:
         "            └── modem.expected.json",
         "```",
         "",
+        # READMEs and the config flow link to #supported-modems; renaming this heading breaks them.
         "## Supported Modems",
         "",
         "| Manufacturer | Model | DOCSIS | Transport | Chipset | Auth | ISPs | Names | Status |",
@@ -405,12 +399,10 @@ def generate_index(output_path: Path | None = None) -> str:
             + "![CBN](https://img.shields.io/badge/-CBN-8B6914?style=flat-square) = CBN SOAP-based protocol",
         ]
     )
-    lines.extend(generate_auth_legend())
-    lines.extend(
-        [
-            "",
-        ]
-    )
+    # Auth gets a table, not a bullet: it carries per-strategy counts.
+    lines.extend(["", "**Auth**: configurations per strategy, grouped by family", ""])
+    lines.extend(generate_auth_legend(auth_counts))
+    lines.append("")
 
     lines.extend(generate_chipset_reference())
     lines.append("")
@@ -527,6 +519,84 @@ def restart_note(m: dict, catalog_dir: Path = CATALOG_DIR) -> str:
     return restart_evidence(config, [])
 
 
+# DETECTION_SPEC.md § Sweep: Auto-detect follows redirects up to this limit.
+_MAX_REDIRECTS = 5
+
+
+def _landing_kind(entries: list[dict]) -> str:
+    """Whether a fixture records ``GET /`` and the page it lands on, following recorded redirects."""
+
+    def is_get(entry: dict, url: str | None = None) -> bool:
+        request = entry.get("request", {})
+        return request.get("method", "").upper() == "GET" and (url is None or request.get("url") == url)
+
+    def is_root(entry: dict) -> bool:
+        parsed = urlparse(entry.get("request", {}).get("url", ""))
+        return is_get(entry) and parsed.path == "/" and not parsed.query
+
+    current = next((e for e in entries if is_root(e)), None)
+    if current is None:
+        return "not captured"
+    seen = {id(current)}
+    for _ in range(_MAX_REDIRECTS):
+        response = current.get("response", {})
+        headers = {h["name"].lower(): h["value"] for h in response.get("headers", [])}
+        location = headers.get("location") or response.get("redirectURL")
+        if not (300 <= response.get("status", 0) < 400 and location):
+            break
+        target = urljoin(current["request"]["url"], location)
+        following = next((e for e in entries if id(e) not in seen and is_get(e, target)), None)
+        if following is None:
+            break
+        seen.add(id(following))
+        current = following
+    return "captured" if current.get("response", {}).get("content", {}).get("text") else "not captured"
+
+
+def capture_note(m: dict, catalog_dir: Path = CATALOG_DIR) -> str:
+    """Capture provenance for one config row: the weakest kind among the fixtures that replay with it."""
+    # Read from each HAR's own ``creator`` rather than a hand-maintained
+    # note, so a constructed fixture cannot pass as a real capture. The
+    # previous check read expected.json ``_about``, a key present in 5 of
+    # 46 files, and surfaced nothing. Paired with fixtures as landing_note
+    # is: a sibling variant's fixture does not grade this config.
+    modem_dir = catalog_dir / m["path"]
+    test_data = modem_dir / "test_data"
+    if not test_data.exists():
+        return ""
+    config_path = modem_dir / m["yaml_file"]
+    kinds = {
+        _capture_kind(har)
+        for har in sorted(test_data.glob("*.har"))
+        if resolve_modem_config(har.stem, modem_dir) == config_path
+    }
+    if not kinds:
+        return ""
+    if kinds == {"real"}:
+        return "—"
+    # Report the weakest provenance present: a real capture alongside a
+    # constructed one does not make the entry fully evidence-backed.
+    # Order runs weakest first — a reconstruction was never observed on
+    # the target hardware, while a hybrid is entirely real bytes.
+    for kind in ("synthetic", "generated", "reconstructed", "hybrid"):
+        if kind in kinds:
+            return _CAPTURE_NOTES[kind]
+    return "—"
+
+
+def landing_note(m: dict, catalog_dir: Path = CATALOG_DIR) -> str:
+    """Landing evidence for one config row: captured or not captured."""
+    # Paired with fixtures as restart_note is; one fixture holding the page is enough.
+    modem_dir = catalog_dir / m["path"]
+    config_path = modem_dir / m["yaml_file"]
+    kinds = {
+        _landing_kind(load_har_json(har).get("log", {}).get("entries", []))
+        for har in sorted((modem_dir / "test_data").glob("*.har"))
+        if resolve_modem_config(har.stem, modem_dir) == config_path
+    }
+    return "captured" if "captured" in kinds else "not captured"
+
+
 def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C901
     """Generate CATALOG_AUDIT.md — plain-language verification status for planning."""
 
@@ -544,25 +614,10 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
         test_data = CATALOG_DIR / m["path"] / "test_data"
         return test_data.exists() and any(test_data.glob("*.verified.json"))
 
-    def capture_note(m: dict) -> str:
-        # Read from each HAR's own ``creator`` rather than a hand-maintained
-        # note, so a constructed fixture cannot pass as a real capture. The
-        # previous check read expected.json ``_about``, a key present in 5 of
-        # 46 files, and surfaced nothing.
-        test_data = CATALOG_DIR / m["path"] / "test_data"
-        if not test_data.exists():
-            return ""
-        kinds = {_capture_kind(har) for har in sorted(test_data.glob("*.har"))}
-        if not kinds or kinds == {"real"}:
-            return "—"
-        # Report the weakest provenance present: a real capture alongside a
-        # constructed one does not make the entry fully evidence-backed.
-        # Order runs weakest first — a reconstruction was never observed on
-        # the target hardware, while a hybrid is entirely real bytes.
-        for kind in ("synthetic", "generated", "reconstructed", "hybrid"):
-            if kind in kinds:
-                return _CAPTURE_NOTES[kind]
-        return "—"
+    def row(m: dict) -> str:
+        isp_str = ", ".join(m["isps"]) if m["isps"] else "—"
+        notes = f"{capture_note(m)} | {restart_note(m)} | {landing_note(m)}"
+        return f"| {display(m)} | {m['protocol']} | {isp_str} | {notes} |"
 
     needs_testing = [m for m in awaiting if not has_verified(m)]
     pending_review = [m for m in awaiting if has_verified(m)]
@@ -592,7 +647,7 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
         "| `generated` | Built from partial evidence; no producer recorded in the file |",
         "",
         "An entry showing anything other than `—` would benefit from a real",
-        "capture. Where an entry has several fixtures, the weakest is shown.",
+        "capture. Where a config replays against several fixtures, the weakest is shown.",
         "",
         "---",
         "",
@@ -618,19 +673,35 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
         "",
         "---",
         "",
+        "## Landing column",
+        "",
+        "Whether the entry's own capture holds the page Auto-detect reads: the",
+        "response to `GET /`, followed through recorded redirects. Without it, the",
+        "detection accuracy report cannot grade Auto-detect for the entry.",
+        "",
+        "| Value | Meaning |",
+        "|-------|---------|",
+        "| `captured` | `GET /` is recorded and the page it lands on has a body |",
+        "| `not captured` | No `GET /` is recorded, or the body of the page it lands on is missing |",
+        "",
+        "An entry not showing `captured` would benefit from a capture that starts",
+        "at the modem's address. Where a config replays against several fixtures,",
+        "one holding the page is enough.",
+        "",
+        "---",
+        "",
         "## Needs Testing",
         "",
         "The integration is implemented and CI passes for these modems.",
         "They just need someone with that hardware to confirm it works",
         "and share a diagnostics snapshot.",
         "",
-        "| Modem | Transport | ISPs | Capture | Restart |",
-        "|-------|-----------|------|---------|---------|",
+        "| Modem | Transport | ISPs | Capture | Restart | Landing |",
+        "|-------|-----------|------|---------|---------|---------|",
     ]
 
     for m in needs_testing:
-        isp_str = ", ".join(m["isps"]) if m["isps"] else "—"
-        lines.append(f"| {display(m)} | {m['protocol']} | {isp_str} | {capture_note(m)} | {restart_note(m)} |")
+        lines.append(row(m))
 
     lines += [
         "",
@@ -639,13 +710,12 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
         "These have a hardware report on file but haven't been promoted to Confirmed yet.",
         "May have open repair work — review individually.",
         "",
-        "| Modem | Transport | ISPs | Capture | Restart |",
-        "|-------|-----------|------|---------|---------|",
+        "| Modem | Transport | ISPs | Capture | Restart | Landing |",
+        "|-------|-----------|------|---------|---------|---------|",
     ]
 
     for m in pending_review:
-        isp_str = ", ".join(m["isps"]) if m["isps"] else "—"
-        lines.append(f"| {display(m)} | {m['protocol']} | {isp_str} | {capture_note(m)} | {restart_note(m)} |")
+        lines.append(row(m))
 
     with_gaps = [m for m in confirmed if m["gaps"]]
     if with_gaps:
@@ -682,8 +752,8 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
         "Working on real hardware with a report on file.",
         "Entries with an open capability gap are listed above, not here.",
         "",
-        "| Modem | Transport | ISPs | Capture | Restart |",
-        "|-------|-----------|------|---------|---------|",
+        "| Modem | Transport | ISPs | Capture | Restart | Landing |",
+        "|-------|-----------|------|---------|---------|---------|",
     ]
 
     # Gap-bearing modems are rendered in "Confirmed with Gaps" above;
@@ -691,8 +761,7 @@ def generate_catalog_audit(output_path: Path | None = None) -> str:  # noqa: C90
     for m in confirmed:
         if m["gaps"]:
             continue
-        isp_str = ", ".join(m["isps"]) if m["isps"] else "—"
-        lines.append(f"| {display(m)} | {m['protocol']} | {isp_str} | {capture_note(m)} | {restart_note(m)} |")
+        lines.append(row(m))
 
     lines += [
         "",

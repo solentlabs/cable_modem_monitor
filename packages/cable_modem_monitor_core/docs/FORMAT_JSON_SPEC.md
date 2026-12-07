@@ -108,6 +108,7 @@ upstream:
 | `fields[].separator` | string | no | Splits a compound string value on a delimiter before conversion (e.g. `"0.3/60.3"`). |
 | `fields[].separator_index` | integer | no | Which split segment to convert (default 0 = first; out-of-range falls back to the unsplit value). |
 | `fields[].range` | string | no | `span` only: emits `last - first` from the separator-split parts (band-edge string to `channel_width`). Requires `separator`. Values not carrying the separator skip silently (mixed SC-QAM/OFDM arrays sharing a key). |
+| `fields[].reference` | string | no | On a `frequency` mapping: `lower_edge` or `plc`, emitted as `frequency_reference` ([PARSING_SPEC.md § Frequency Reference](PARSING_SPEC.md#frequency-reference)). |
 | `fields[].null_values` | list | no | Firmware no-value sentinels (e.g. `"---"` on inactive channel slots). Matching raw values (compared whitespace-trimmed) skip silently as sparse data; the cannot-coerce WARN stays reserved for undeclared shapes. |
 | `channel_type` | object | no | `fixed:`, per-row `field:` + `map:`, or `derive:` form (same semantics as other formats). Applied before `fixed_fields`; rows that already extracted a `channel_type` keep it. |
 | `fixed_fields` | map | no | Static field values for every channel. Applied after channel_type, before filter (same semantics as XML tables). |
@@ -176,7 +177,7 @@ resource for that array. Either provide a shared section-level
 ``resource`` or give every array its own --- partial coverage is a
 validation error.
 
-#### Companion arrays (merge_by)
+### Companion arrays (merge_by)
 
 Some firmware reports a channel's error counters in a separate array
 from its signal fields. An array with `merge_by` is a companion: its
@@ -286,7 +287,7 @@ upstream:
 | `fields[].label` | string | yes | --- | Exact value to match in the row's `name_field` |
 | `fields[].field` | string | yes | --- | Canonical channel field name |
 | `fields[].type` | string | yes | --- | Field type (one of `FIELD_TYPES`) |
-| `fields[].unit` / `format` / `map` / `scale` | --- | no | --- | Same semantics as other formats |
+| `fields[].unit` / `format` / `map` / `scale` / `reference` | --- | no | --- | Same semantics as other formats |
 | `channel_type` | object | no | --- | `fixed:` or cross-field `field:` + `map:` |
 | `filter` | object | no | --- | Same equality / `not` rules as other formats. Keys may reference either a canonical channel field OR a raw row-name. Raw-row matching enables filtering on metrics that aren't mapped to a canonical field (e.g. firmware-state flags). |
 

@@ -4,8 +4,9 @@ The firmware reports an OFDM channel's band as "Carrier Zero" (the
 frequency of subcarrier 0, Hz), "First Carrier" (the first active
 subcarrier's index) and "Spacing" (kHz), per the docssignal.htm grid
 labels. Subcarrier k sits at ``zero + k * spacing``, so the lower edge
-of the active band is ``zero + first * spacing`` (FIELD_REGISTRY.md
-§ frequency semantics). The firmware's ``frequency`` key is not that
+of the active band is ``zero + first * spacing``, declared
+``frequency_reference: lower_edge`` (FIELD_REGISTRY.md § frequency
+semantics). The firmware's ``frequency`` key is not that
 edge and is not mapped.
 """
 
@@ -31,4 +32,5 @@ class PostProcessor:
                 zero, first, spacing_khz = (ch.pop(key, None) for key in _OFDM_INPUTS)
                 if zero is not None and first is not None and spacing_khz is not None:
                     ch["frequency"] = zero + first * spacing_khz * 1000
+                    ch["frequency_reference"] = "lower_edge"
         return channels

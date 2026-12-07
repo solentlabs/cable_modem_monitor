@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Monitor modemu kablowego",
+        "title": "Cable Modem Monitor",
         "description": "{icon}Jak chcesz dodać modem?",
         "menu_options": {
           "manufacturer": "Dodaj modem",
@@ -10,7 +10,7 @@
         }
       },
       "manufacturer": {
-        "title": "Monitor modemu kablowego",
+        "title": "Cable Modem Monitor",
         "description": "Wybierz producenta lub opcję „Wszyscy producenci”. Aby wyszukać modem w sieci, użyj opcji „Wykryj automatycznie”.",
         "data": {
           "manufacturer": "Producent"
@@ -113,7 +113,7 @@
       "session_rejected": "Logowanie powiodło się, ale modem odrzucił żądanie danych.\n\nLogowanie zadziałało, więc nie jest to problem z nazwą użytkownika ani hasłem. W dzienniku Home Assistant znajduje się już ostrzeżenie o nieudanym żądaniu wraz z odpowiedzią modemu.",
       "parse_failed": "Połączono, ale nie udało się odczytać danych modemu.\n\nMoże to oznaczać, że Twój modem wymaga innego wyboru wariantu. Spróbuj wrócić i wybrać inną opcję lub sprawdź, czy firmware Twojego modemu jest obsługiwany.",
       "unknown": "Nieoczekiwany błąd. Sprawdź logi Home Assistant, aby uzyskać szczegóły.",
-      "custom_yaml_invalid": "Konfiguracja modemu nie jest poprawnym YAML lub nie pasuje do formatu modem.yaml. Szczegóły są w raporcie własnej konfiguracji w dzienniku Home Assistant.",
+      "custom_yaml_invalid": "Konfiguracja modemu nie jest poprawnym YAML lub nie pasuje do formatu modem.yaml. Aby zobaczyć szczegóły, otwórz dziennik Home Assistant i wyszukaj \"custom config report\".",
       "custom_attempt_failed": "Test się nie powiódł. Otwórz dziennik Home Assistant i wyszukaj \"custom config report\": pokazuje każdy krok i odpowiedź modemu. Tutaj błąd logowania może wynikać z edytowanej konfiguracji, a nie tylko z nazwy użytkownika lub hasła."
     },
     "abort": {
@@ -174,7 +174,7 @@
       "parse_failed": "Połączono, ale nie udało się odczytać danych modemu.",
       "unknown": "Nieoczekiwany błąd. Sprawdź logi Home Assistant.",
       "custom_attempt_failed": "Test się nie powiódł. Otwórz dziennik Home Assistant i wyszukaj \"custom config report\": pokazuje każdy krok i odpowiedź modemu. Tutaj błąd logowania może wynikać z edytowanej konfiguracji, a nie tylko z nazwy użytkownika lub hasła.",
-      "custom_yaml_invalid": "Konfiguracja modemu nie jest poprawnym YAML lub nie pasuje do formatu modem.yaml. Szczegóły są w raporcie własnej konfiguracji w dzienniku Home Assistant.",
+      "custom_yaml_invalid": "Konfiguracja modemu nie jest poprawnym YAML lub nie pasuje do formatu modem.yaml. Aby zobaczyć szczegóły, otwórz dziennik Home Assistant i wyszukaj \"custom config report\".",
       "scan_interval_out_of_range": "Wpisz 00:00:00, aby wyłączyć odpytywanie, lub czas od 30 sekund do 24 godzin.",
       "health_check_interval_out_of_range": "Wpisz 00:00:00, aby wyłączyć sprawdzanie dostępności, lub czas od 10 sekund do 24 godzin."
     },

@@ -8,11 +8,19 @@ query ignored), the action name for ``hnap``, the ``fun`` code for
 
 from __future__ import annotations
 
+import importlib.util
 import json
+from pathlib import Path
 from typing import Any
 
 import pytest
-from solentlabs.cable_modem_monitor_core.test_harness.restart_evidence import restart_evidence
+
+_MODULE = Path(__file__).resolve().parents[1] / "scripts" / "restart_evidence.py"
+_spec = importlib.util.spec_from_file_location("restart_evidence", _MODULE)
+assert _spec is not None and _spec.loader is not None
+_module = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_module)
+restart_evidence = _module.restart_evidence
 
 
 def _entry(method: str, url: str, body: str = "", headers: dict[str, str] | None = None) -> dict[str, Any]:

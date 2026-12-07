@@ -4,5 +4,5 @@
 # the floor and on a pinned current Home Assistant.
 -r requirements-common.txt
 
-homeassistant==2026.11.3
-pytest-homeassistant==2026.11.3
+homeassistant==2026.12.0
+pytest-homeassistant==2026.12.0

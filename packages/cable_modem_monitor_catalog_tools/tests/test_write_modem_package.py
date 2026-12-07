@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from solentlabs.cable_modem_monitor_catalog_tools.write_modem_package import write_modem_package
-from tests._helpers import load_fixture
+from tools_test_helpers import load_fixture
 
 # ---------------------------------------------------------------------------
 # Fixture data

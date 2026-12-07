@@ -12,9 +12,9 @@ actions:
     type: hnap
     action_name: SetStatusSecuritySettings
     # "XXX" is NOT a placeholder. The firmware's MotoStatusSecurity.html
-    # really calls GetMotoStatusSecXXX and sends MotoStatusSecXXX: "XXX".
-    # Confirmed by cvonk's restart-flow HAR (issue #60, June 2026): modem
-    # replied SetStatusSecuritySettingsResult: OK, Action: REBOOT.
+    # really calls GetMotoStatusSecXXX and sends MotoStatusSecXXX: "XXX"
+    # (restart-flow HAR, #60). Restart confirmed through the integration
+    # on firmware 8611-19.2.18 (#60, June 2026).
     pre_fetch_action: GetMotoStatusSecXXX
     params:
       MotoStatusSecXXX: XXX
@@ -69,6 +69,18 @@ notes: |
   - User-submitted diagnostics JSON files
   - MotoStatusConnection.html JavaScript analysis revealing HNAP actions
   - External reference implementations (see references)
+
+  Fixture: test_data/modem.har is a composite. Its base is the #60
+  session: login, status pages, the security page and the restart. That
+  session has no channel-data call, so entry 41 (GetMultipleHNAPs with
+  the channel info actions) is another MB8611 unit's capture from #4,
+  with its HNAP_AUTH header reading [REDACTED]. Software and hardware
+  versions come from the #60 session. In the #60 entries, the encrypted
+  account values CurrentPwAdmin, CurrentNameUser and CurrentPwUser on
+  GetMotoStatusSecAccount, the login response's Challenge and
+  PublicKey, and the hash in each HNAP_AUTH header read as same-length
+  non-secret hex, by hand. A capture of this unit's channel data
+  replaces entry 41.
 
 references:
   issues:

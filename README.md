@@ -3,11 +3,11 @@
 [![GitHub Release](https://img.shields.io/github/v/release/solentlabs/cable_modem_monitor?include_prereleases)](https://github.com/solentlabs/cable_modem_monitor/releases)
 [![HA analytics installs](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=HA%20analytics&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.cable_modem_monitor.total)](https://analytics.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Supported Modems](https://img.shields.io/badge/Supported%20Modems-View%20Catalog-blue.svg)](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/)
+[![Supported Modems](https://img.shields.io/badge/Supported%20Modems-View%20Catalog-blue.svg)](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md#supported-modems)
 
-Your modem's status page only shows right now. When the internet drops at 9 pm, the evidence is gone by morning. Cable Modem Monitor keeps watching: it notices when the modem stops answering, and keeps a history of every channel's power, signal to noise and errors, so the bad hour is still there when you go looking.
+A Home Assistant integration for DOCSIS cable modems. It records every channel's power, signal to noise and error counts over time, and flags when the modem stops responding, so you have a history to check when the connection acts up.
 
-Reads straight from the modem, nothing leaves your network. Works with ARRIS, Motorola, Netgear, Technicolor and more: [check yours](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/).
+Reads straight from the modem, nothing leaves your network. Works with ARRIS, Motorola, Netgear, Technicolor and more: [check yours](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md#supported-modems).
 
 > **⭐ If you find this integration useful, please [star it on GitHub](https://github.com/solentlabs/cable_modem_monitor)!**
 > It helps others find the project.
@@ -31,7 +31,7 @@ Reads straight from the modem, nothing leaves your network. Works with ARRIS, Mo
 
 Modems from ARRIS, CommScope, Compal, Hitron, Motorola, Netgear, Sagemcom, SDMC, Sercomm, Technicolor and Ubee, including ISP-branded boxes such as Virgin Media and Xfinity. Compatibility varies by firmware and ISP customization.
 
-Check the [catalog of supported modems on PyPI](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/) before installing. Every supported model is listed with DOCSIS version and verification status.
+Check the [catalog of supported modems](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md#supported-modems) before installing. Every supported model is listed with DOCSIS version and verification status.
 
 Modem not listed? [File a request](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/MODEM_REQUEST.md); the guide walks through the capture.
 
@@ -48,7 +48,7 @@ Cable Modem Monitor is maintained by one person, in the evenings, around a day j
 
 ## Privacy and security
 
-The integration reads from the modem's local web interface; the only write action is a user-invoked restart button. GitHub CodeQL scans every push to the main and feature branches, every pull request to main, and weekly.
+The integration reads from the modem's local web interface; the only write action is a user-invoked restart button. GitHub CodeQL scans every push to the main and release branches, every pull request to main, and weekly.
 
 ## Using the integration
 

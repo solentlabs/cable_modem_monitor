@@ -1,0 +1,33 @@
+{
+  "_description": "A declared frequency reference is written beside each frequency the mapping produces",
+  "_html": "<html><body><script>function InitOfdmTagValue() {\n  var tagValueList = '1|33|690000000 Hz'\n}</script></body></html>",
+  "_resource": "/status.html",
+  "_function": {
+    "name": "InitOfdmTagValue",
+    "channel_type": "ofdm",
+    "delimiter": "|",
+    "fields_per_channel": 2,
+    "fields": [
+      {
+        "offset": 0,
+        "field": "channel_id",
+        "type": "integer"
+      },
+      {
+        "offset": 1,
+        "field": "frequency",
+        "type": "frequency",
+        "unit": "Hz",
+        "reference": "lower_edge"
+      }
+    ]
+  },
+  "_expected": [
+    {
+      "channel_id": 33,
+      "frequency": 690000000,
+      "frequency_reference": "lower_edge",
+      "channel_type": "ofdm"
+    }
+  ]
+}

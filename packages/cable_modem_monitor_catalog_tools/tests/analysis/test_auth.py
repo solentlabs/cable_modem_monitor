@@ -43,7 +43,7 @@ from solentlabs.cable_modem_monitor_catalog_tools.validation.har_utils import (
     parse_form_params,
     path_from_url,
 )
-from tests._helpers import collect_fixtures, load_fixture
+from tools_test_helpers import collect_fixtures, load_fixture
 
 FIXTURES_DIR = Path(__file__).parent.parent / "fixtures" / "auth"
 VALID_DIR = FIXTURES_DIR / "valid"

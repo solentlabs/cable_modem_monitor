@@ -402,6 +402,25 @@ json, xml, hnap, javascript).
   scale: 1000        # ksym/s → Sym/s
 ```
 
+#### Frequency Reference
+
+A `frequency` mapping can declare `reference:` (`lower_edge` or `plc`),
+the point in an OFDM/OFDMA band the value sits at
+([FIELD_REGISTRY.md § `frequency` semantics](FIELD_REGISTRY.md#frequency-semantics)).
+The parser writes it as `frequency_reference` beside each frequency the
+mapping produces, and the coordinator removes it from channels whose
+`channel_type` is not `ofdm` or `ofdma`, so one mapping can read both
+kinds of row. It is rejected on any other field and beside
+`fallback_key`, whose value can sit at another point. Available across
+all channel parser formats.
+
+```yaml
+- key: firstFrequency
+  field: frequency
+  type: frequency
+  reference: lower_edge
+```
+
 #### Uptime Normalization
 
 The `uptime` type normalizes raw uptime values to a canonical format:
@@ -518,15 +537,16 @@ class PostProcessor:
     ) -> list[dict]:
         """Compute OFDM `frequency` from a non-standard firmware shape.
 
-        OFDM ``frequency`` is the lower edge of the active subcarrier
-        band — see FIELD_REGISTRY.md § frequency semantics. Most
-        firmwares fit `range: span` (band string) or a discrete
-        lower-edge key; reach for a PostProcessor only when the
+        A hook that sets ``frequency`` sets ``frequency_reference``
+        where the capture proves the point — see FIELD_REGISTRY.md
+        § frequency semantics. Most firmwares fit a mapped key with
+        ``reference:``; reach for a PostProcessor only when the
         firmware shape is novel.
         """
         for ch in channels:
             if ch.get("channel_type") == "ofdm" and ch.get("freq_start"):
                 ch["frequency"] = ch["freq_start"]
+                ch["frequency_reference"] = "lower_edge"
         return channels
 
     def parse_system_info(
@@ -577,8 +597,9 @@ values, filter channels, or fully replace the extraction output.
      `urllib`), or process (`subprocess`) calls allowed.
    - **No Side Effects:** Hooks must not modify the `resources` dict or
      global state.
-   - **Validation:** The `validate_modem_package` tool and CI suite
-     enforce these rules via static analysis of the `parser.py` AST.
+   - **Validation:** Intake (`write_modem_package`, `run_tests`) and the
+     Catalog test suite enforce these rules by static analysis of the
+     `parser.py` AST.
 
 5. **Graduate recurring patterns.** When the same hook appears in
    3+ modems, it becomes a parser.yaml config field and the hooks
@@ -800,7 +821,7 @@ reported by roughly half the fleet.
 
 | Field | Type | Notes |
 | ----- | ---- | ----- |
-| `frequency` | int | Hz; lower edge of active subcarrier band (when available). See [FIELD_REGISTRY.md § `frequency` semantics](FIELD_REGISTRY.md#frequency-semantics). |
+| `frequency` | int | Hz; the point in the band the firmware reports, named by `frequency_reference` when known. See [FIELD_REGISTRY.md § `frequency` semantics](FIELD_REGISTRY.md#frequency-semantics). |
 | `power` | float | dBmV (PLC power) |
 | `snr` | float | Average RxMER in dB. Where a modem reports pilot, PLC and data averages separately, the data-subcarrier average |
 | `corrected` | int | LDPC codeword corrections (when available) |
@@ -811,7 +832,7 @@ reported by roughly half the fleet.
 
 | Field | Type | Notes |
 | ----- | ---- | ----- |
-| `frequency` | int | Hz; lower edge of active subcarrier band (when available). See [FIELD_REGISTRY.md § `frequency` semantics](FIELD_REGISTRY.md#frequency-semantics). |
+| `frequency` | int | Hz; the point in the band the firmware reports, named by `frequency_reference` when known. See [FIELD_REGISTRY.md § `frequency` semantics](FIELD_REGISTRY.md#frequency-semantics). |
 | `power` | float | dBmV |
 | `modulation` | str | Optional. Same rules as OFDM downstream. |
 
@@ -824,6 +845,7 @@ must use the canonical type and unit.
 | Field | Type | Notes |
 | ----- | ---- | ----- |
 | `channel_width` | int | Hz — normalize from MHz or string |
+| `frequency_reference` | str | `lower_edge` or `plc`, OFDM/OFDMA only — see [§ Frequency Reference](#frequency-reference) |
 | `fft_type` | str | `"2K"` / `"4K"` / `"8K"` |
 | `active_subcarriers` | int | |
 
@@ -1119,7 +1141,9 @@ The coordinator applies the derivation post-extraction (it knows
 direction from the section name). Combine with ``type: modulation`` on
 the modulation field so canonicalization runs before derivation.
 
-Use ``map:`` (below) instead when the modem publishes a sentinel
+A value the rule does not recognize leaves the channel with no
+`channel_type` and logs no warning. Use ``map:`` (below) instead when
+the modem publishes a sentinel
 value the universal rule doesn't recognize, or when the channel_type
 column is a separate field with non-canonical labels.
 
@@ -1283,12 +1307,10 @@ field is omitted from `system_info`. It is not set to zero.
 
 **Byte totals.** `total_downstream_bytes` sums `bytes` over every
 downstream channel, any type, because a byte is one unit on SC-QAM and
-OFDM alike (unlike FEC codewords, below). The total is declared only for
-a modem whose every downstream channel reports `bytes`. A modem that
-omits it on its OFDM channels (G54, CGA4236) or reports an expression
-(CODA56) declares no total. The sum is taken over locked channels'
-reported values; a channel that drops lock leaves the sum, so the total
-can fall without a reboot.
+OFDM alike (unlike FEC codewords, below). No catalog modem maps `bytes`
+([ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped](ARCHITECTURE_DECISIONS.md#byte-counters-are-expressible-not-mapped)).
+The sum is taken over locked channels' reported values; a channel that
+drops lock leaves the sum, so the total can fall without a reboot.
 
 **DOCSIS version scoping.** DOCSIS 3.0 modems use `channels: downstream`
 (all channels are SC-QAM). DOCSIS 3.1 modems use `channels: downstream.qam`

@@ -93,8 +93,7 @@ notes: |
   and session check included (test_data/modem.har entries 47 and 282); the
   login page GET carries none. Core sends the same (ARCHITECTURE_DECISIONS
   § Auth login POSTs carry session.query_params only where the firmware
-  does). Earlier releases logged in without _n, which the modem also
-  accepted (#86).
+  does). The modem also accepts a login without _n (#86).
 
   Fixture: test_data/modem.har is one full session (login, every status
   page, restart, logins after the reboot) captured with har-capture on
@@ -103,11 +102,11 @@ notes: |
   The last login (entry 329, the first after the reboot) answered
   p_status Lockout with p_waitTime 1; why the modem refused it is not
   known.
-  Hand-redacted at intake, values only: EncryptData in the three login
+  Hand-redacted, values only: EncryptData in the three login
   POSTs and encryptData in the two login responses, each replaced with a
   same-length non-secret hex string. Both are encrypted with a key derived
   from the password, so with the page's salt and IV they allow offline
-  password guessing; har-capture does not treat them as credentials. The
+  password guessing. The
   replay harness builds its own login responses, so no test reads them.
 
 references:

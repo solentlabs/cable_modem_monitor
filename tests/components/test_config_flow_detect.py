@@ -14,6 +14,7 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
+import voluptuous as vol
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.translation import async_get_translations
@@ -102,18 +103,26 @@ async def _start(hass: HomeAssistant, detections: list[Detection]) -> Any:
 def _selector_config(result: Any, field: str) -> dict[str, Any]:
     schema = result["data_schema"].schema
     key = next(k for k in schema if k == field)
-    return schema[key].serialize()["selector"]["select"]
+    config: dict[str, Any] = schema[key].serialize()["selector"]["select"]
+    return config
 
 
 def _options(result: Any, field: str) -> list[dict[str, str]]:
     return list(_selector_config(result, field)["options"])
 
 
+def _default(result: Any, field: str) -> Any:
+    """The preselected value of ``field``, or None when the form preselects nothing."""
+    key = next(k for k in result["data_schema"].schema if k == field)
+    return None if key.default is vol.UNDEFINED else key.default()
+
+
 async def test_auto_detect_is_the_second_step_1a_option(hass: HomeAssistant):
-    """Auto-detect sits below All while its matching is a best attempt."""
+    """Auto-detect sits below All, not preselected, while its matching is a best attempt."""
     with patch(f"{_CF}.load_modem_catalog", return_value=CATALOG):
         result: Any = await start_add_modem(hass)
 
+    assert _default(result, "manufacturer") is None
     manufacturer = _selector_config(result, "manufacturer")
     assert manufacturer["translation_key"] == "manufacturer"
     assert [option["value"] for option in manufacturer["options"]] == [
@@ -250,6 +259,20 @@ async def test_filtered_models_lists_only_the_tier_1_models(hass: HomeAssistant)
     assert not any("M6" in label or "Z1" in label for label in labels)
 
 
+async def test_filtered_models_list_a_branded_model_once(hass: HomeAssistant):
+    """One row per tier-1 model; its other brands stay in the label, not in rows of their own."""
+    branded = replace(M1, brands=["Brandy"])
+    result: Any = await _start(hass, [_detection("192.168.100.1", models=[branded, M2, M3, M4, M5])])
+
+    assert [(o["value"], o["label"]) for o in _options(result, "model")] == [
+        ("Acme/M1", "Acme M1 (Brandy)"),
+        ("Acme/M2", "Acme M2"),
+        ("Acme/M3", "Acme M3"),
+        ("Acme/M4", "Acme M4"),
+        ("Acme/M5", "Acme M5"),
+    ]
+
+
 async def test_nothing_identified_lands_on_the_manufacturer_step_with_the_host_carried(hass: HomeAssistant):
     """The device answered and nothing matched: Step 1a lists every maker, without Auto-detect."""
     with patch(f"{_CF}.log_event") as log_event, patch(f"{_CF}.load_modem_catalog", return_value=CATALOG):
@@ -314,6 +337,7 @@ async def test_choose_manually_goes_straight_to_step_1a_with_the_host_carried(ha
         result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input={"choice": "manual"})
         assert result.get("step_id") == "manufacturer"
         assert "auto_detect" not in [o["value"] for o in _options(result, "manufacturer")]
+        assert _default(result, "manufacturer") is None
 
         result = await hass.config_entries.flow.async_configure(
             result["flow_id"], user_input={"manufacturer": "all_manufacturers"}

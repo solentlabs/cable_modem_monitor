@@ -89,6 +89,12 @@ notes: |
   the channels by row ordinal (SC-QAM) or ChannelIndex (OFDM). On the CGA4236
   fixture, where both tables carry the counters, that join reproduces every
   channel's own values.
+  Octets is not parsed. ErrTbl carries it on every downstream channel,
+  OFDM included, and DSTbl on SC-QAM channels. The firmware's only label
+  for ErrTbl Octets is "Unerrored", under "Error Codewords", in a
+  commented-out template (test_data/modem.har, views/sta_docsis_signal.html),
+  so it may count unerrored codewords, not bytes.
+  See ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped.
   Login is the two-step PBKDF2 flow. A successful login answers message
   MSG_LOGIN_1, which the firmware's own translation table renders as an invalid
   login, so success is error == "ok" (login_success).
@@ -102,5 +108,4 @@ notes: |
   login, status pages, logout, a wrong-password login mid-run, and a restart.
   Hand-applied redaction, by the contributor's account in the issue: the
   login username, SSID, LAN hostnames and non-empty comments were replaced
-  with ***REDACTED***, because the sanitizer's review of those heuristic
-  matches was skipped. Everything else is sanitizer output.
+  with ***REDACTED***. Everything else is sanitizer output.

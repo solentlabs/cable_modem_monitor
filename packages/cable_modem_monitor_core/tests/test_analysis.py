@@ -1,7 +1,7 @@
 """Tests for the Core analysis module.
 
-Fixture-driven tests for log parsing, inline tests for diagnostics
-and computed properties.
+Fixture-driven tests for log parsing, inline tests for computed
+properties.
 """
 
 from __future__ import annotations
@@ -14,7 +14,6 @@ from solentlabs.cable_modem_monitor_core.analysis import (
     CoreAnalysis,
     HealthEvent,
     parse_core_logs,
-    parse_diagnostics,
     parse_ts,
 )
 from solentlabs.cable_modem_monitor_core.analysis.log_parser import CORE_PATTERNS
@@ -31,9 +30,6 @@ from solentlabs.cable_modem_monitor_core.orchestration.events import (
     StatusTransition,
 )
 from solentlabs.cable_modem_monitor_core.orchestration.logging import _format
-from solentlabs.cable_modem_monitor_core.orchestration.models import (
-    OrchestratorDiagnostics,
-)
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures" / "analysis"
 
@@ -362,42 +358,3 @@ class TestOutageDurations:
         assert len(durations) == 2
         assert durations[0] == timedelta(minutes=2)
         assert durations[1] == timedelta(minutes=1)
-
-
-# ---------------------------------------------------------------------------
-# parse_diagnostics
-# ---------------------------------------------------------------------------
-
-
-class TestParseDiagnostics:
-    """Diagnostics-to-CoreAnalysis bridge."""
-
-    def test_healthy_diagnostics_empty(self) -> None:
-        diag = OrchestratorDiagnostics(
-            poll_duration=1.5,
-            auth_failure_streak=0,
-            circuit_breaker_open=False,
-            session_is_valid=True,
-            connectivity_streak=0,
-            connectivity_backoff_remaining=0,
-        )
-        result = parse_diagnostics(diag)
-
-        assert isinstance(result, CoreAnalysis)
-        assert result.backoffs == []
-        assert result.polls == []
-
-    def test_connectivity_backoff_produces_event(self) -> None:
-        diag = OrchestratorDiagnostics(
-            poll_duration=None,
-            auth_failure_streak=0,
-            circuit_breaker_open=False,
-            session_is_valid=False,
-            connectivity_streak=3,
-            connectivity_backoff_remaining=2,
-        )
-        result = parse_diagnostics(diag)
-
-        assert len(result.backoffs) == 1
-        assert result.backoffs[0].streak == 3
-        assert result.backoffs[0].backoff == 2

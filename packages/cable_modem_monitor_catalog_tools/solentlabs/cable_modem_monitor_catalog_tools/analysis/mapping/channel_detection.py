@@ -10,7 +10,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from solentlabs.cable_modem_monitor_core.spec_conformance import canonicalize_modulation
+from solentlabs.cable_modem_monitor_core.spec_conformance import (
+    canonicalize_modulation,
+    derive_channel_type_from_modulation,
+)
 
 from ..format.types import DetectedTable
 from .types import FieldMapping
@@ -44,9 +47,10 @@ def detect_channel_type_table(
        etc.) and return ``{index, map}``.  The caller removes the raw
        mapping from the columns list so the enriched version is not
        duplicated.
-    2. Modulation column (downstream only) — QAM/OFDM values imply
-       channel type.  Upstream modulation (e.g., QAM64 on ATDMA channels)
-       does NOT indicate channel type and is skipped.
+    2. Modulation column (downstream only) — ``derive: from_modulation``
+       when Core's rule recognizes every observed value, else a map of
+       them.  Upstream modulation (e.g., QAM64 on ATDMA channels) does
+       NOT indicate channel type and is skipped.
     3. Fixed fallback per direction (downstream → qam, upstream → atdma).
     """
     # 1. Dedicated channel_type column takes precedence
@@ -63,6 +67,8 @@ def detect_channel_type_table(
         mod_mapping = FieldMapping.find_by(mappings, "modulation")
         if mod_mapping is not None and mod_mapping.index is not None:
             observed_values = _collect_col_values(table, mod_mapping.index)
+            if observed_values and all(derive_channel_type_from_modulation(v, "downstream") for v in observed_values):
+                return {"derive": "from_modulation"}
             if observed_values:
                 type_map = _build_modulation_map(observed_values)
                 if type_map:

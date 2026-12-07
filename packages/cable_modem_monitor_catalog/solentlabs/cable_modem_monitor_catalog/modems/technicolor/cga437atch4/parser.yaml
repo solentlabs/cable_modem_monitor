@@ -25,9 +25,6 @@ downstream:
         - key: Modulation
           field: modulation
           type: modulation
-        - key: Octets
-          field: bytes
-          type: integer
         - key: LockStatus
           field: lock_status
           type: lock_status
@@ -55,7 +52,8 @@ downstream:
           type: float
         - key: BandWidth
           field: channel_width
-          type: integer
+          type: frequency
+          unit: "MHz"
         - key: LockStatus
           field: lock_status
           type: lock_status
@@ -120,7 +118,8 @@ upstream:
           type: float
         - key: BandWidth
           field: channel_width
-          type: integer
+          type: frequency
+          unit: "MHz"
         - key: LockStatus
           field: lock_status
           type: lock_status
@@ -189,3 +188,10 @@ aggregate:
   total_uncorrected:
     sum: uncorrected
     channels: downstream.qam
+
+computed:
+  memory_used_pct:
+    operation: percent_used
+    inputs:
+      total: memory_total
+      free: memory_free

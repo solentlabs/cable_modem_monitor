@@ -1,0 +1,36 @@
+{
+  "_description": "A declared frequency reference is written beside each frequency the mapping produces",
+  "_html": "<html><body><table border=1><tr><th>Downstream</th><th>Value</th></tr><tr><td>Channel ID</td><td>33</td></tr><tr><td>PLC Frequency</td><td>702000000 Hz</td></tr></table></body></html>",
+  "_resource": "/status.html",
+  "_config": {
+    "selector": {
+      "type": "header_text",
+      "match": "Downstream"
+    },
+    "rows": [
+      {
+        "label": "Channel ID",
+        "field": "channel_id",
+        "type": "integer"
+      },
+      {
+        "label": "PLC Frequency",
+        "field": "frequency",
+        "type": "frequency",
+        "unit": "Hz",
+        "reference": "plc"
+      }
+    ],
+    "channel_type": {
+      "fixed": "ofdm"
+    }
+  },
+  "_expected": [
+    {
+      "channel_id": 33,
+      "frequency": 702000000,
+      "frequency_reference": "plc",
+      "channel_type": "ofdm"
+    }
+  ]
+}

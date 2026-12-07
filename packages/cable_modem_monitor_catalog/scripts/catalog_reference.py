@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 from pathlib import Path
 from urllib.parse import quote
 
@@ -123,35 +124,31 @@ def auth_to_badge(strategy: str) -> str:
     return f'![{label}](https://img.shields.io/badge/-{_shields_text(label)}-{color}?style=flat-square "{tooltip}")'
 
 
-def generate_auth_legend() -> list[str]:
-    """Build Auth legend lines, grouped by family.
+_AUTH_GROUPS: list[tuple[str, list[str]]] = [
+    ("No auth", ["none"]),
+    ("Simple", ["basic"]),
+    ("Form-based", ["form", "form_nonce", "form_pbkdf2", "form_sjcl", "form_cbn"]),
+    ("Token-based", ["url_token", "bearer", "json_sjcl"]),
+    ("Protocol", ["hnap", "json_rpc"]),
+]
 
-    Returns a list of markdown lines suitable for extending into the Legend
-    section. Groups the strategies so the legend stays readable even
-    as new strategies are added over time.
-    """
-    _groups: list[tuple[str, list[str]]] = [
-        ("No auth", ["none"]),
-        ("Simple", ["basic"]),
-        ("Form-based", ["form", "form_nonce", "form_pbkdf2", "form_sjcl", "form_cbn"]),
-        ("Token-based", ["url_token", "bearer", "json_sjcl"]),
-        ("Protocol", ["hnap", "json_rpc"]),
-    ]
-    # Append Core-registered strategies not yet in any group (gray fallback).
-    known = {s for _, strategies in _groups for s in strategies}
+
+def _auth_groups() -> list[tuple[str, list[str]]]:
+    """Auth strategy families, with Core-registered strategies not in any group under "Other"."""
+    known = {s for _, strategies in _AUTH_GROUPS for s in strategies}
     extras = [s for s in _AUTH_DISPLAY_LABELS if s not in known]
-    groups: list[tuple[str, list[str]]] = list(_groups) + ([("Other", extras)] if extras else [])
+    return list(_AUTH_GROUPS) + ([("Other", extras)] if extras else [])
 
-    lines = ["- **Auth**:"]
-    for group_name, strategies in groups:
-        parts = []
-        for strategy in strategies:
-            label = _auth_badge_label(strategy)
-            color = _AUTH_COLORS.get(strategy, _AUTH_COLOR_FALLBACK)
-            tooltip = _AUTH_DISPLAY_LABELS.get(strategy, strategy)
-            badge = f"![{label}](https://img.shields.io/badge/-{_shields_text(label)}-{color}?style=flat-square)"
-            parts.append(f"{badge} {tooltip}")
-        lines.append(f"  - {group_name}: " + " | ".join(parts))
+
+def generate_auth_legend(counts: Mapping[str, int]) -> list[str]:
+    """Build the Auth legend table: one row per strategy in use, grouped by family, with its config count."""
+    lines = ["| Auth family | Strategy | Configs |", "|-------------|----------|--------:|"]
+    for group_name, strategies in _auth_groups():
+        in_use = [s for s in strategies if counts.get(s)]
+        for i, strategy in enumerate(in_use):
+            family = group_name if i == 0 else ""
+            label = _AUTH_DISPLAY_LABELS.get(strategy, strategy)
+            lines.append(f"| {family} | {auth_to_badge(strategy)} {label} | {counts[strategy]} |")
     return lines
 
 

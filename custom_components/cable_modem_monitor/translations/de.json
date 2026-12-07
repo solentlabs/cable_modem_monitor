@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Kabelmodem-Monitor",
+        "title": "Cable Modem Monitor",
         "description": "{icon}Wie möchtest du dein Modem hinzufügen?",
         "menu_options": {
           "manufacturer": "Modem hinzufügen",
@@ -10,7 +10,7 @@
         }
       },
       "manufacturer": {
-        "title": "Kabelmodem-Monitor",
+        "title": "Cable Modem Monitor",
         "description": "Wähle einen Hersteller oder 'Alle'. Mit 'Automatisch erkennen' suchst du dein Modem im Netzwerk.",
         "data": {
           "manufacturer": "Hersteller"
@@ -113,7 +113,7 @@
       "session_rejected": "Anmeldung erfolgreich, aber das Modem hat die Datenanfrage abgelehnt.\n\nDie Anmeldung hat funktioniert, es liegt also kein Problem mit Benutzername oder Passwort vor. Im Home Assistant Protokoll steht bereits eine Warnung zur fehlgeschlagenen Anfrage mit der Antwort des Modems.",
       "parse_failed": "Verbunden, aber Modemdaten konnten nicht gelesen werden.\n\nDies kann bedeuten, dass dein Modem eine andere Variantenauswahl benötigt. Gehe zurück und wähle eine andere Option, oder prüfe ob die Firmware deines Modems unterstützt wird.",
       "unknown": "Unerwarteter Fehler. Überprüfe die Home Assistant-Logs für Details.",
-      "custom_yaml_invalid": "Die Modemkonfiguration ist kein gültiges YAML oder entspricht nicht dem modem.yaml-Format. Details stehen im Custom-Config-Bericht im Home Assistant-Protokoll.",
+      "custom_yaml_invalid": "Die Modemkonfiguration ist kein gültiges YAML oder entspricht nicht dem modem.yaml-Format. Für Details öffne das Home Assistant-Protokoll und suche nach \"custom config report\".",
       "custom_attempt_failed": "Der Test ist fehlgeschlagen. Öffne das Home Assistant-Protokoll und suche nach \"custom config report\": Dort steht jeder Schritt und was das Modem geantwortet hat. Ein Anmeldefehler kann hier auch von deiner bearbeiteten Konfiguration kommen, nicht nur von Benutzername oder Passwort."
     },
     "abort": {
@@ -174,7 +174,7 @@
       "parse_failed": "Verbunden, aber Modemdaten konnten nicht gelesen werden.",
       "unknown": "Unerwarteter Fehler. Home Assistant-Logs prüfen.",
       "custom_attempt_failed": "Der Test ist fehlgeschlagen. Öffne das Home Assistant-Protokoll und suche nach \"custom config report\": Dort steht jeder Schritt und was das Modem geantwortet hat. Ein Anmeldefehler kann hier auch von deiner bearbeiteten Konfiguration kommen, nicht nur von Benutzername oder Passwort.",
-      "custom_yaml_invalid": "Die Modemkonfiguration ist kein gültiges YAML oder entspricht nicht dem modem.yaml-Format. Details stehen im Custom-Config-Bericht im Home Assistant-Protokoll.",
+      "custom_yaml_invalid": "Die Modemkonfiguration ist kein gültiges YAML oder entspricht nicht dem modem.yaml-Format. Für Details öffne das Home Assistant-Protokoll und suche nach \"custom config report\".",
       "scan_interval_out_of_range": "00:00:00 eingeben, um Abfragen zu deaktivieren, oder eine Zeit von 30 Sekunden bis 24 Stunden.",
       "health_check_interval_out_of_range": "00:00:00 eingeben, um Erreichbarkeitsprüfungen zu deaktivieren, oder eine Zeit von 10 Sekunden bis 24 Stunden."
     },

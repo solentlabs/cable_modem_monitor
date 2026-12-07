@@ -1,7 +1,6 @@
 {
   "downstream": [
     {
-      "bytes": 240474754,
       "channel_id": 5,
       "channel_index": 1,
       "channel_number": 1,
@@ -15,7 +14,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 239593853,
       "channel_id": 1,
       "channel_index": 2,
       "channel_number": 2,
@@ -29,7 +27,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 239598976,
       "channel_id": 2,
       "channel_index": 3,
       "channel_number": 3,
@@ -43,7 +40,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 239644781,
       "channel_id": 3,
       "channel_index": 4,
       "channel_number": 4,
@@ -57,7 +53,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 239681998,
       "channel_id": 4,
       "channel_index": 5,
       "channel_number": 5,
@@ -71,7 +66,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 239741252,
       "channel_id": 6,
       "channel_index": 6,
       "channel_number": 6,
@@ -85,7 +79,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 239761622,
       "channel_id": 7,
       "channel_index": 7,
       "channel_number": 7,
@@ -99,7 +92,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 239833114,
       "channel_id": 8,
       "channel_index": 8,
       "channel_number": 8,
@@ -113,7 +105,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 239863247,
       "channel_id": 9,
       "channel_index": 9,
       "channel_number": 9,
@@ -127,7 +118,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 239922961,
       "channel_id": 10,
       "channel_index": 10,
       "channel_number": 10,
@@ -141,7 +131,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 239941644,
       "channel_id": 11,
       "channel_index": 11,
       "channel_number": 11,
@@ -155,7 +144,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240005449,
       "channel_id": 12,
       "channel_index": 12,
       "channel_number": 12,
@@ -169,7 +157,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240039428,
       "channel_id": 13,
       "channel_index": 13,
       "channel_number": 13,
@@ -183,7 +170,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240081998,
       "channel_id": 14,
       "channel_index": 14,
       "channel_number": 14,
@@ -197,7 +183,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240093402,
       "channel_id": 15,
       "channel_index": 15,
       "channel_number": 15,
@@ -211,7 +196,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240103572,
       "channel_id": 16,
       "channel_index": 16,
       "channel_number": 16,
@@ -225,7 +209,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240112478,
       "channel_id": 17,
       "channel_index": 17,
       "channel_number": 17,
@@ -239,7 +222,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240122866,
       "channel_id": 18,
       "channel_index": 18,
       "channel_number": 18,
@@ -253,7 +235,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240129980,
       "channel_id": 19,
       "channel_index": 19,
       "channel_number": 19,
@@ -267,7 +248,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240141437,
       "channel_id": 20,
       "channel_index": 20,
       "channel_number": 20,
@@ -281,7 +261,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240149261,
       "channel_id": 30,
       "channel_index": 21,
       "channel_number": 21,
@@ -295,7 +274,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240161746,
       "channel_id": 31,
       "channel_index": 22,
       "channel_number": 22,
@@ -309,7 +287,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240166750,
       "channel_id": 32,
       "channel_index": 23,
       "channel_number": 23,
@@ -323,7 +300,6 @@
       "uncorrected": 0
     },
     {
-      "bytes": 240174318,
       "channel_id": 33,
       "channel_index": 24,
       "channel_number": 24,
@@ -341,7 +317,7 @@
       "channel_index": 25,
       "channel_number": 25,
       "channel_type": "ofdm",
-      "channel_width": 141,
+      "channel_width": 141000000,
       "corrected": 2471879577,
       "frequency": 189000000,
       "lock_status": "locked",
@@ -356,6 +332,7 @@
     "hardware_version": "1.0",
     "memory_free": "478992",
     "memory_total": "795712",
+    "memory_used_pct": 39.8,
     "model_name": "CGA437ATCH4",
     "rate_uncorrected": 0.0,
     "software_version": "CGA437ATCH1-TCH4-23.2-REL-50-RQ",
@@ -409,7 +386,7 @@
       "channel_id": 7,
       "channel_number": 5,
       "channel_type": "ofdma",
-      "channel_width": 9,
+      "channel_width": 9000000,
       "frequency": 59000000,
       "lock_status": "locked",
       "power": 39.0

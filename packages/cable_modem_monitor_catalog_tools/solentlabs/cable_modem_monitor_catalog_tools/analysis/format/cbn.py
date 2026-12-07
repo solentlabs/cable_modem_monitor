@@ -1,8 +1,8 @@
 """Phase 5 - CBN getter answers as pages.
 
 Each getter call's XML answer becomes one page whose resource is its
-``fun`` code, the shape Core's CBN loader hands the parser. Core's
-``cbn_har_results`` builds that shape for golden generation too, so
+``fun`` code, the shape Core's CBN loader hands the parser.
+``har_resources.cbn_har_results`` builds that shape for golden generation too, so
 analysis and grading read the same answer. The XML is read as records:
 an element with child elements is a list entry, so a table's repeated
 children form a channel array at ``root.child`` and the JSON detection
@@ -16,8 +16,7 @@ from __future__ import annotations
 from typing import Any
 from xml.etree.ElementTree import Element
 
-from solentlabs.cable_modem_monitor_core.har import cbn_har_results
-
+from ...har_resources import cbn_har_results
 from ..auth.cbn import cbn_getter_endpoint
 from .types import XML_CONTENT_TYPE, PageAnalysis
 

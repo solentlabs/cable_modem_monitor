@@ -44,6 +44,8 @@ Review path depends on which surface the PR touches:
 - **PR that introduces net-new direction without a prior Discussion** — likely to be closed in favor of a Discussion. That is a sequencing call, not a judgment on the work: direction is shaped in a Discussion before code is written, and once it is agreed a follow-up PR is welcome.
 - **Issue that should have been a Discussion** — converted to a Discussion (GitHub supports this), or you'll be asked to open one. No need to refile.
 
+Leave a PR's base as `main`. The maintainer moves it to the open beta branch; until then a failing "Require a release branch" step in Changelog Check is expected and needs no fix.
+
 PR titles and bodies are not edited by the maintainer — any feedback comes in review or close comments.
 
 ---

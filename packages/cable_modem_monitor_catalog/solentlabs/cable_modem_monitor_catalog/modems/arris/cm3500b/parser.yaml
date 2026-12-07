@@ -45,6 +45,12 @@ downstream:
         type: header_text
       row_start: 1
       columns:
+        # The firmware gives no OFDM DCID; the number in the row label
+        # is both the channel ID and the source channel number.
+        - index: 0
+          field: channel_id
+          type: integer
+          pattern: "(\\d+)"
         - index: 0
           field: source_channel_number
           type: integer
@@ -59,12 +65,13 @@ downstream:
         - index: 3
           field: active_subcarriers
           type: integer
+        # "First Active Subcarrier (MHz)": the lower edge
+        # (FIELD_REGISTRY.md § frequency semantics).
         - index: 4
-          field: first_subcarrier_freq
-          type: float
-        - index: 5
-          field: last_subcarrier_freq
-          type: float
+          field: frequency
+          type: frequency
+          unit: "MHz"
+          reference: lower_edge
         - index: 8
           field: snr
           type: float
@@ -114,6 +121,12 @@ upstream:
         type: header_text
       row_start: 1
       columns:
+        # The firmware gives no OFDM DCID; the number in the row label
+        # is both the channel ID and the source channel number.
+        - index: 0
+          field: channel_id
+          type: integer
+          pattern: "(\\d+)"
         - index: 0
           field: source_channel_number
           type: integer
@@ -128,12 +141,13 @@ upstream:
         - index: 3
           field: active_subcarriers
           type: integer
+        # "First Active Subcarrier (MHz)": the lower edge
+        # (FIELD_REGISTRY.md § frequency semantics).
         - index: 6
-          field: first_subcarrier_freq
-          type: float
-        - index: 7
-          field: last_subcarrier_freq
-          type: float
+          field: frequency
+          type: frequency
+          unit: "MHz"
+          reference: lower_edge
         - index: 8
           field: power
           type: float

@@ -101,7 +101,7 @@ notes: |
   captured nowTime was the browser's clock; whether the unit reads the value is unverified.
   Restart: answered 302 to /Reboot.htm; the unit was silent from about 6 s to about 104 s
   after the request.
-  Hand redaction, four values that har-capture 0.18.0 left in script and that now read
+  Hand redaction, four values in script that read
   [REDACTED]: on /WirelessSettings_h.htm the 2.4 GHz network name in tagValueList; on
   /WirelessSettings.htm three values in commented-out sample lists, the shared-secret field
   of the list commented out in InitTagEnterprise() and two key-shaped values in the comment

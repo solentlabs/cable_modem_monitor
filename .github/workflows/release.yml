@@ -86,7 +86,7 @@ jobs:
           # repo but does not need to ship to users at runtime.
           # See https://hacs.xyz/docs/publish/include#check-brands
           # Tests run in tests.yml on every push to main and
-          # feature/*; release.yml does not re-run them — by the time
+          # release/*; release.yml does not re-run them — by the time
           # we tag, tests have already passed on the same commit.
           zip -r ../../cable_modem_monitor.zip . -x 'docs/*' 'brand/*' '*__pycache__*'
           # MIT's one condition: the notice goes with every copy.

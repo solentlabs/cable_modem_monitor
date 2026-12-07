@@ -66,8 +66,9 @@ notes: |
   Compatible: S33v2 (same parser, MD5 HMAC), S33v3 (same parser, SHA256 HMAC).
 
   The device serial in modem.har entries 35 (SerialNumber) and 44, 60
-  (StatusSoftwareSerialNum) was redacted here afterwards to [REDACTED].
-  The older automated pass left it; har-capture 0.13.1 flags it.
+  (StatusSoftwareSerialNum) read [REDACTED], by hand.
+  The login response's Challenge and PublicKey and the hash in each
+  HNAP_AUTH header read as same-length non-secret hex, by hand.
 
 references:
   issues:

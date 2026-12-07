@@ -75,16 +75,18 @@ notes: |
   (todo=reboot, 200), not the integration's button. Asked on #92
   (2026-07-23, 07-24, 07-31); no reply.
 
-  OFDM/OFDMA carry no usable frequency — the firmware exposes only a
-  sercomm-specific placement value, not the active-band lower edge.
-  Rationale in parser.yaml.
+  OFDM downstream carries no frequency: the firmware gives only
+  subcarrier zero, without the first active subcarrier (parser.yaml).
+  OFDMA frequency is "First UnExc Freq", the lower edge (parser.py).
 
   modem.har is a maintainer-declared HYBRID fixture
   (MODEM_INTAKE_WORKFLOW § Assembled fixtures): the 2026-07-21 session
   (#92), with the login exchange and the version/cm_status pages from
   the 2026-01-05 capture of the same unit. Declaration in its
-  log.comment. Replace with a single full-session capture if one
-  arrives.
+  log.comment. The pws, passwd and cur_passwd login parameters and the
+  serial in the base64 setup.cgi?todo=Version_Info response read
+  [REDACTED], by hand.
+  Replace with a single full-session capture if one arrives.
 
 references:
   issues:

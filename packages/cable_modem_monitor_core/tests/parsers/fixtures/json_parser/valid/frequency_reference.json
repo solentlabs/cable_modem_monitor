@@ -1,0 +1,40 @@
+{
+  "_description": "A declared frequency reference is written beside each frequency the mapping produces",
+  "_json": {
+    "ofdm": {
+      "channels": [
+        {
+          "id": 33,
+          "first": "690"
+        }
+      ]
+    }
+  },
+  "_resource": "/api/ofdm",
+  "_config": {
+    "format": "json",
+    "resource": "/api/ofdm",
+    "array_path": "ofdm.channels",
+    "fields": [
+      {
+        "key": "id",
+        "field": "channel_id",
+        "type": "integer"
+      },
+      {
+        "key": "first",
+        "field": "frequency",
+        "type": "frequency",
+        "unit": "MHz",
+        "reference": "lower_edge"
+      }
+    ]
+  },
+  "_expected": [
+    {
+      "channel_id": 33,
+      "frequency": 690000000,
+      "frequency_reference": "lower_edge"
+    }
+  ]
+}

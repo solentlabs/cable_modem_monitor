@@ -512,6 +512,16 @@ to five hops, pairing each target with a recorded `GET` of that exact
 URL; a target the HAR never requested ends the chain at the redirect
 response.
 
+When `detection.info_path()` returns a path
+([DETECTION_SPEC.md § Info page](../../cable_modem_monitor_core/docs/DETECTION_SPEC.md#info-page)),
+the info page is the HAR's recorded `GET` of that path on the scheme and
+host of the final landing response, sent without a `Cookie` header, since a request made after login
+does not show what a credential-free one returns. A HAR with no such
+request is graded on the landing reply alone. The report prints how many
+HARs called for an info page, how many recorded it credential-free, and
+how many of those named their own entry, then one line per HAR with the
+path and the entries the page named.
+
 ### Entry outcomes
 
 Graded per HAR, for the entry the HAR belongs to:
@@ -534,6 +544,32 @@ have reached.
 
 A HAR with no `GET /` has no landing reply, so its entry is graded
 `NOT_TESTABLE`; its config still supplies signals at runtime.
+
+### Standing
+
+Graded per HAR: where Core's ranking puts the HAR's own entry among the
+candidates, which is what any front end presents. Evidence groups follow
+[DETECTION_SPEC.md § Narrowing](../../cable_modem_monitor_core/docs/DETECTION_SPEC.md#narrowing):
+tier 1 named, tier 1 by signal, tier 2, tier 3. Order within a group is
+catalog order, not evidence, so entries in one group are tied.
+
+| Standing | Meaning |
+|----------|---------|
+| `SINGLED_OUT` | The entry is in tier 1, and no other entry is in its group or a stronger one |
+| `TIED` | The entry is in tier 1, no entry is in a stronger group, and others share its group |
+| `OUTRANKED` | Another entry is in a stronger group: the evidence points past the real modem |
+| `NO_TIER_1` | No entry is in tier 1: the reply holds no evidence strong enough to suggest a modem |
+| `LOST` | The contradiction rule removed the entry |
+| `NOT_TESTABLE` | The HAR holds no `GET /` |
+
+The report prints the count of each standing, then one line per HAR: the
+standing, the entry's group, the entries tied with it and the entries
+ahead of it. Like intake accuracy, standing is measured for progress and
+never fails the regression: in CI the job summary heads with each
+standing's count and lists every HAR not `SINGLED_OUT`, and `--compare`
+(see **Comparing two runs** above) prints each standing's count in both
+cards and each HAR whose standing changed. A card written before
+standings existed skips that part of the comparison.
 
 ### Name outcomes
 
@@ -593,6 +629,14 @@ python packages/cable_modem_monitor_catalog_tools/scripts/catalog_field_sweep.py
 python packages/cable_modem_monitor_catalog_tools/scripts/catalog_field_sweep.py --json
 ```
 
+**System info coverage.** The text report ends with each system_info
+field and the number of entries whose golden populates it, most first.
+It is the count
+[SYSTEM_INFO_SPEC.md § System Info Field Tiers](../../cable_modem_monitor_core/docs/SYSTEM_INFO_SPEC.md#system-info-field-tiers)
+weighs when a field may earn a dedicated sensor ("multiple modems
+expose it"). The golden is what the entry emits, so a computed,
+aggregated or post-processor field counts.
+
 **Against unread resources.** That report is endpoint-granular, has no
 registry knowledge, and runs at intake on a HAR with no committed
 config yet. It cannot see an endpoint that is read but read
@@ -620,7 +664,10 @@ vocabulary is the shipped alias maps (`field_registry.json`,
 addresses, boot filenames, event logs and MTA lines have no registry
 field — they are new-schema questions gated by
 [ARCHITECTURE_DECISIONS.md § Core Schema Model](../../cable_modem_monitor_core/docs/ARCHITECTURE_DECISIONS.md),
-and several are PII-adjacent. Keys are printed, never values, for the
+and several are PII-adjacent. Byte counters resolve in the alias maps
+but are never mapped
+([ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped](../../cable_modem_monitor_core/docs/ARCHITECTURE_DECISIONS.md#byte-counters-are-expressible-not-mapped)),
+so they are not reported. Keys are printed, never values, for the
 same reason as unread resources.
 
 **Known blind spots**, all consequences of reading names off the wire:

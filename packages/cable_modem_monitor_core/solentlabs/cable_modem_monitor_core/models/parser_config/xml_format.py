@@ -12,7 +12,7 @@ from typing import ClassVar, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from .common import ChannelTypeConfig, FilterValue, _check_field_type
+from .common import ChannelTypeConfig, FilterValue, FrequencyReference, _check_field_type, _check_reference
 from .format_registry import DecodeKind
 
 
@@ -31,11 +31,13 @@ class XMLColumnMapping(BaseModel):
     format: str = ""
     scale: int | float | None = None
     map: dict[str, str] | None = None
+    reference: FrequencyReference | None = None
 
     @model_validator(mode="after")
     def validate_field_type(self) -> XMLColumnMapping:
         """Ensure type is a valid FIELD_TYPES value."""
         _check_field_type(self.type, self.format)
+        _check_reference(self.field, self.reference)
         return self
 
 

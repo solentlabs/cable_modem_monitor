@@ -104,7 +104,7 @@ class TestUrlTokenAuthManager:
         data page. Advertising it as reusable causes the loader to decode
         the token string as HTML and skip the real data fetch.
 
-        Regression: SB8200 #81 (dtaubert v3.14.0-beta.2 — 0/0 channels).
+        Regression: SB8200 #81 (v3.14.0-beta.2 — 0/0 channels).
         """
         entries, _ = load_auth_fixture("har_url_token_login_body_token.json")
         with HARMockServer(entries) as server:

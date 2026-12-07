@@ -23,6 +23,10 @@ hardware:
   chipset: "Broadcom BCM3390"
   release_date: "2020"
 
+detection:
+  http_headers:
+    - "WebServer"
+
 status: awaiting_verification
 
 sources:
@@ -52,9 +56,11 @@ notes: |
   PBKDF2 parameters from HAR JavaScript (sjcl.js): iterations and key
   length are firmware defaults, may need verification per firmware version.
   Processor speed: 1503 MHz (BCM3390, hardware-fixed; documented here, not parsed as a live sensor).
-  Downstream bytes are not parsed: DSTbl rows carry `Octets` but exDSTbl
-  (OFDM) rows carry no byte or codeword counter, so a total would count
-  SC-QAM channels only.
+  Octets is not parsed. ErrTbl carries it on every downstream channel,
+  OFDM included, and DSTbl on SC-QAM channels. The firmware's only label
+  for ErrTbl Octets is "Unerrored", under "Error Codewords", in a
+  commented-out template (test_data/modem.har, views/sta_docsis_signal.html),
+  so it may count unerrored codewords, not bytes.
   See ARCHITECTURE_DECISIONS.md § Byte counters are expressible, not mapped.
 
 references:

@@ -71,8 +71,7 @@ notes: |
   parser.yaml reads only /network_setup.jst. Unobserved on this unit: the
   landing body and headers, the check.jst POST mechanics and the session
   cookie. The factory Wi-Fi SSID and default password in the Device Label
-  Information block on network_setup.jst were redacted by hand: har-capture
-  had no labeled-credential detector at capture time.
+  Information block on network_setup.jst were redacted by hand.
 
   cookie_name "session" is unobserved. The XB6, XB8 and XB10 captures in
   test_data and the RDK-B web UI

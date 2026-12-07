@@ -23,15 +23,16 @@ downstream:
       field: channel_id
       type: integer
     # OFDM rows report Frequency as a "low~high" band; SC-QAM rows
-    # report a numeric MHz value. separator_index 0 picks the lower
-    # edge for OFDM (see FIELD_REGISTRY.md § frequency semantics);
-    # SC-QAM numeric values pass through (separator only applies to
-    # strings containing it).
+    # report a numeric MHz value. separator_index 0 picks the low end
+    # of the band for OFDM, declared lower_edge (see FIELD_REGISTRY.md
+    # § frequency semantics); SC-QAM numeric values pass through
+    # (separator only applies to strings containing it).
     - key: Frequency
       field: frequency
       type: frequency
       separator: "~"
       separator_index: 0
+      reference: lower_edge
     # OFDM channel_width from the same band range. range:span silently
     # skips SC-QAM rows (no separator in the raw value).
     - key: Frequency
@@ -81,6 +82,7 @@ upstream:
       type: frequency
       separator: "~"
       separator_index: 0
+      reference: lower_edge
     - key: Frequency
       field: channel_width
       type: frequency

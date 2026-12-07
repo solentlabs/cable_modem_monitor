@@ -121,6 +121,8 @@ def _extract_channel(element: Element, table: XMLTableDefinition) -> dict[str, A
         value = _extract_column(element, col)
         if value is not None:
             channel[col.field] = value
+            if col.reference is not None:
+                channel["frequency_reference"] = col.reference
 
     _apply_channel_type(channel, table.channel_type)
 

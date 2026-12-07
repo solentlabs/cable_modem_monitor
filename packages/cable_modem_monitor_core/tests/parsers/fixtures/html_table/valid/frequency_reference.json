@@ -1,0 +1,37 @@
+{
+  "_description": "A declared frequency reference is written beside each frequency the mapping produces",
+  "_html": "<html><body><table><tr><th colspan='2'>OFDM Channels</th></tr><tr><th>Channel</th><th>First Active Subcarrier</th></tr><tr><td>33</td><td>690000000 Hz</td></tr></table></body></html>",
+  "_resource": "/status.html",
+  "_config": {
+    "selector": {
+      "type": "header_text",
+      "match": "OFDM Channels"
+    },
+    "row_start": 2,
+    "columns": [
+      {
+        "index": 0,
+        "field": "channel_id",
+        "type": "integer"
+      },
+      {
+        "index": 1,
+        "field": "frequency",
+        "type": "frequency",
+        "unit": "Hz",
+        "reference": "lower_edge"
+      }
+    ],
+    "channel_type": {
+      "fixed": "ofdm"
+    }
+  },
+  "_expected": [
+    {
+      "channel_id": 33,
+      "frequency": 690000000,
+      "frequency_reference": "lower_edge",
+      "channel_type": "ofdm"
+    }
+  ]
+}

@@ -152,6 +152,5 @@ notes: |
 
   Hand-applied sanitization: the TLS certificate subjectName (the
   device's bare-hex identifier) is replaced with same-length X on every
-  HTTPS entry, as in the fleet fixtures; har-capture masks headers and
-  cookies but not _securityDetails. Nothing else differs from the
+  HTTPS entry, as in the fleet fixtures. Nothing else differs from the
   capture.

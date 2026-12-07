@@ -160,6 +160,16 @@ Keep these terms unchanged:
 - Technical terms: ping, HTTP, VPN, WiFi
 - Login scheme and protocol names: HNAP, JSON-RPC, URL Token, Basic,
   CBN, Nonce, PBKDF2, SJCL, and the `WWW-Authenticate` header
+- File names: `modem.yaml`
+- Text the user must find on an English-only surface, such as the log:
+  "custom config report". The English quotes it, so it reads as literal
+
+The checker fails a translation that drops a term its English string
+uses, case-insensitively. It leaves out IP address formats and Basic
+and Nonce, which are also everyday English words, so review keeps
+those. A new term goes in this list and in `_KEEP_ENGLISH`; a term that
+can be a whole string, such as an option label, also goes in
+`_ALLOW_IDENTICAL`.
 
 ## Translation Glossary
 
@@ -251,8 +261,9 @@ correction survives the next translation pass instead of being overwritten.
 The checker enforces these rules: `en.json` matches `strings.json`;
 every language covers the in-scope keys and carries no others; no
 language holds a value identical to English; every translation keeps
-the English string's placeholders; the English matches the snapshot it
-was last translated from; and no language falls below its accent floor
+the English string's placeholders and its
+[What NOT to Translate](#what-not-to-translate) terms; the English
+matches the snapshot it was last translated from; and no language falls below its accent floor
 (see [Accent Integrity](#accent-integrity)).
 
 The identical-to-English check is what catches an untranslated string.

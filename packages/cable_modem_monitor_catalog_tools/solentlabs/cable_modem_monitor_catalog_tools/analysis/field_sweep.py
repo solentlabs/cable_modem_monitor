@@ -44,7 +44,7 @@ See INTAKE_PIPELINE.md § Catalog Field Sweep.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any, Literal
 from xml.etree.ElementTree import Element, ParseError
@@ -55,7 +55,7 @@ from ..validation.har_utils import content_type_of, decode_body, is_static_resou
 from .format.http import analyze_page
 from .format.table_analysis import is_channel_table
 from .format.types import PageAnalysis
-from .mapping.field_resolution import HEADER_FIELD_MAP, JSON_KEY_MAP
+from .mapping.field_resolution import HEADER_FIELD_MAP, JSON_KEY_MAP, UNMAPPED_FIELDS
 from .mapping.service_flows import detect_service_flow_aggregates
 from .mapping.system_info import _ID_FIELD_MAP, _JSON_SYSINFO_MAP, _LABEL_FIELD_MAP
 
@@ -106,7 +106,7 @@ def sweep_entry(
     gaps = [
         FieldGap("channel", field, tuple(sorted(keys)))
         for field, keys in sorted(channel_seen.items())
-        if field not in channel_extracted
+        if field not in channel_extracted and field not in UNMAPPED_FIELDS
     ]
     gaps += [
         FieldGap("system_info", field, tuple(sorted(keys)))
@@ -114,6 +114,19 @@ def sweep_entry(
         if field not in system_extracted
     ]
     return gaps
+
+
+def system_info_coverage(goldens: Iterable[tuple[str, dict[str, Any] | None]]) -> dict[str, frozenset[str]]:
+    """Map each system_info field to the entries whose golden populates it, from ``(entry, golden)`` pairs."""
+    # The golden is what the entry emits: config fields, aggregates,
+    # computed values and post-processor output alike.
+    coverage: dict[str, set[str]] = {}
+    for entry, golden in goldens:
+        info = golden.get("system_info") if golden else None
+        if isinstance(info, dict):
+            for field in info:
+                coverage.setdefault(field, set()).add(entry)
+    return {field: frozenset(entries) for field, entries in coverage.items()}
 
 
 # -----------------------------------------------------------------------

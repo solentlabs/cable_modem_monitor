@@ -94,8 +94,7 @@ notes: |
   /goform/logout?id=N (the v3.13.1 fixture), so a plain GET may not end the
   session. A capture that logs in, logs out and logs in again decides it.
   Hand redaction: the TLS certificate subject in modem.har carried the unit's
-  MAC (har-capture's pseudonym for it) and now reads XX:XX:XX:XX:XX:XX;
-  har-capture masks headers and cookies but not _securityDetails.
+  MAC and reads XX:XX:XX:XX:XX:XX.
 
 references:
   issues:

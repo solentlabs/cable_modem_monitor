@@ -40,6 +40,10 @@ _UNIT_PATTERNS: list[tuple[re.Pattern[str], str, str]] = [
     (re.compile(r"^-?\d+\.?\d*\s*dB$", re.IGNORECASE), "float", "dB"),
 ]
 
+# Registry fields intake recognizes, so they never fall to Tier 3, but
+# never maps (ARCHITECTURE_DECISIONS § Byte counters are expressible, not mapped).
+UNMAPPED_FIELDS = frozenset({"bytes"})
+
 # Type sets derived from registry
 _KNOWN_INTEGER_FIELDS = frozenset(name for name, ftype in _FIELD_TYPE_MAP.items() if ftype == "integer")
 

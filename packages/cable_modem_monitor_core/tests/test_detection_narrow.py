@@ -1,7 +1,7 @@
 """Tests for detection.read_reply() and detection.narrow() — the pure evidence and tiering steps.
 
 Table-driven, invented names. Contract: DETECTION_SPEC.md § Reply evidence,
-§ Signals and § Narrowing.
+§ Signals, § Narrowing and § Info page.
 """
 
 from __future__ import annotations
@@ -9,9 +9,12 @@ from __future__ import annotations
 import pytest
 from solentlabs.cable_modem_monitor_core.catalog_manager import ModemSummary
 from solentlabs.cable_modem_monitor_core.detection import (
+    Candidate,
     Observation,
     PageMatch,
     Reply,
+    combine,
+    info_path,
     narrow,
     read_reply,
 )
@@ -289,3 +292,69 @@ def test_tier_1_evidence_protects_a_no_auth_entry_from_the_login_form() -> None:
     result = narrow([named, signalled], _match(models=[named]), Reply(["/status.html"], [], None), LOGIN_FORM)
 
     assert [(c.summary.model, c.tier) for c in result] == [("A", 1), ("B", 1)]
+
+
+# ---------------------------------------------------------------------------
+# info_path()
+# ---------------------------------------------------------------------------
+
+
+def _tied(
+    model: str, *, info: tuple[str, ...] = ("/info.cgi",), strategies: tuple[str, ...] = ("none",), named: bool = False
+) -> Candidate:
+    summary = ModemSummary(
+        manufacturer="Acme", model=model, auth_strategies=list(strategies), info_paths=["/status.cgi", *info]
+    )
+    return Candidate(summary, 1, ["/status.cgi"], named=named)
+
+
+# ┌───────────────────────────────────────────────┬──────────────────┐
+# │ tier 1                                        │ info_path()      │
+# ├───────────────────────────────────────────────┼──────────────────┤
+# │ two no-auth entries sharing one unfound path  │ that path        │
+# │ no-auth and login entries                     │ the no-auth path │
+# │ a single tier 1 entry                         │ None             │
+# │ the page names an entry                       │ None             │
+# │ no no-auth entry                              │ None             │
+# │ an entry with no-auth and login variants      │ None             │
+# │ no path every no-auth entry shares            │ None             │
+# │ two shared unfound paths                      │ None             │
+# │ the only shared path is a found signal        │ None             │
+# └───────────────────────────────────────────────┴──────────────────┘
+#
+# fmt: off
+INFO_CASES = [
+    ([_tied("A"), _tied("B")],                                       "/info.cgi", "shared_path"),
+    ([_tied("A"), _tied("B", info=("/b.cgi",), strategies=("form",))], "/info.cgi", "login_entry_ignored"),
+    ([_tied("A")],                                                   None,        "no_tie"),
+    ([_tied("A", named=True), _tied("B")],                           None,        "page_names_one"),
+    ([_tied("A", strategies=("form",)), _tied("B", strategies=("form",))], None,  "no_no_auth_entry"),
+    ([_tied("A", strategies=("none", "form")), _tied("B", strategies=("form",))], None, "mixed_variants"),
+    ([_tied("A"), _tied("B", info=("/b.cgi",))],                     None,        "nothing_shared"),
+    ([_tied("A", info=("/x", "/y")), _tied("B", info=("/x", "/y"))], None,        "two_shared"),
+    ([_tied("A", info=()), _tied("B", info=())],                     None,        "only_the_found_signal"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(("tier_1", "path", "case_id"), INFO_CASES, ids=[c[-1] for c in INFO_CASES])
+def test_info_path(tier_1: list[Candidate], path: str | None, case_id: str) -> None:
+    candidates = [*tier_1, Candidate(ModemSummary(manufacturer="Acme", model="Z", auth_strategies=["none"]), 3)]
+
+    assert info_path(candidates, OBSERVATION) == path
+
+
+def test_no_info_page_behind_a_login_form() -> None:
+    assert info_path([_tied("A"), _tied("B")], LOGIN_FORM) is None
+
+
+def test_combine_adds_the_info_page_names_once() -> None:
+    a, b = _entry("A"), _entry("B")
+    landing = PageMatch(models=[a], buckets=["Acme"], matched=["Acme", "A"])
+    info = PageMatch(models=[a, b], buckets=["Acme", "Bolt"], matched=["B", "Bolt"])
+
+    combined = combine(landing, info)
+
+    assert [m.model for m in combined.models] == ["A", "B"]
+    assert combined.buckets == ["Acme", "Bolt"]
+    assert combined.matched == ["Acme", "A", "B", "Bolt"]

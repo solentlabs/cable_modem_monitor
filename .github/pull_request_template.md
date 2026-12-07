@@ -7,6 +7,10 @@ Before opening — gating rule:
   Link the Discussion + regression tests + golden files + real-modem evidence.
 - New features, sensors, architecture, workflow/doc proposals: link a Discussion first.
 
+Leave the base as `main`. The maintainer moves the PR to the open beta
+branch; until then a failing "Require a release branch" step in
+Changelog Check is expected and needs no fix.
+
 PRs without a prior Discussion may be closed in favor of starting one.
 See CONTRIBUTING.md § Before You File / § What Happens After You File.
 

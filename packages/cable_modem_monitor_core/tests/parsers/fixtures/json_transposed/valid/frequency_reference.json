@@ -1,0 +1,41 @@
+{
+  "_description": "A declared frequency reference is written beside each frequency the mapping produces",
+  "_resource": "/api/upstream",
+  "_json": {
+    "nodes": [
+      {
+        "name": "CH",
+        "index1": "9"
+      },
+      {
+        "name": "First",
+        "index1": "40.500000"
+      }
+    ]
+  },
+  "_config": {
+    "format": "json_transposed",
+    "resource": "/api/upstream",
+    "fields": [
+      {
+        "label": "CH",
+        "field": "channel_id",
+        "type": "integer"
+      },
+      {
+        "label": "First",
+        "field": "frequency",
+        "type": "frequency",
+        "unit": "MHz",
+        "reference": "lower_edge"
+      }
+    ]
+  },
+  "_expected": [
+    {
+      "channel_id": 9,
+      "frequency": 40500000,
+      "frequency_reference": "lower_edge"
+    }
+  ]
+}

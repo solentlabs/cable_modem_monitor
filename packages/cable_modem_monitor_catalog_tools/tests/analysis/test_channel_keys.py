@@ -18,7 +18,7 @@ from solentlabs.cable_modem_monitor_catalog_tools.analysis.ambiguity import Ambi
 from solentlabs.cable_modem_monitor_catalog_tools.analysis.format import detect_sections
 from solentlabs.cable_modem_monitor_catalog_tools.analysis.types import FleetPatterns
 from solentlabs.cable_modem_monitor_catalog_tools.analyze_har import analyze_har
-from tests._helpers import load_fixture, write_har
+from tools_test_helpers import load_fixture, write_har
 
 _JSON_RPC_FIXTURE = Path(__file__).parent.parent / "fixtures" / "analyze_har" / "json_rpc" / "login_and_data.json"
 

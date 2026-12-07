@@ -51,9 +51,12 @@ downstream:
         - source: dsid
           field: channel_id
           type: integer
+        # The firmware names this value the PLC frequency
+        # (FIELD_REGISTRY.md § frequency semantics).
         - source: plcFrequency
           field: frequency
           type: frequency
+          reference: plc
         - source: PLCPower
           field: power
           type: float

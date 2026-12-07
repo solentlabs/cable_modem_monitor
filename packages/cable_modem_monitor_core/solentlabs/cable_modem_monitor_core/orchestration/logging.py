@@ -420,7 +420,8 @@ def _format(event: OrchestratorEvent) -> str:  # noqa: PLR0911, C901
             f"Detection match [{event.host}] — page names: {named}"
             f" (models: {', '.join(event.models) or 'none'};"
             f" makers and brands: {', '.join(event.buckets) or 'none'};"
-            f" signals: {', '.join(event.signals) or 'none'}; candidates: {event.candidates})"
+            f" signals: {', '.join(event.signals) or 'none'}; candidates: {event.candidates}"
+            + (f"; info page: {event.info_path})" if event.info_path else ")")
         )
 
     if isinstance(event, DetectionChosen):

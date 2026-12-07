@@ -18,6 +18,9 @@ UPTIME_COMPONENTS = ("days", "hours", "minutes", "seconds")
 
 _PLACEHOLDER = re.compile(r"\{(\w*)\}")
 
+# FIELD_REGISTRY.md § frequency semantics: where in its band an OFDM/OFDMA channel's frequency sits.
+FrequencyReference = Literal["lower_edge", "plc"]
+
 
 def uptime_format_error(input_format: str) -> str | None:
     """Why ``input_format`` is not a valid uptime format, or None when it is."""
@@ -32,6 +35,17 @@ def uptime_format_error(input_format: str) -> str | None:
     if unknown:
         return f"uptime format '{input_format}' has unknown placeholders {unknown}"
     return None
+
+
+def _check_reference(field: str, reference: FrequencyReference | None, fallback_key: str = "") -> None:
+    """Allow ``reference`` only on a ``frequency`` mapping that reads one key."""
+    if reference is None:
+        return
+    if field != "frequency":
+        raise ValueError(f"reference applies to field 'frequency', not '{field}'")
+    if fallback_key:
+        # The fallback key's value can sit at another point in the band.
+        raise ValueError("reference cannot be declared with fallback_key")
 
 
 def _check_field_type(field_type: str, field_format: str = "") -> None:
@@ -58,11 +72,13 @@ class ColumnMapping(BaseModel):
     pattern: str = ""
     map: dict[str, str] | None = None
     scale: int | float | None = None
+    reference: FrequencyReference | None = None
 
     @model_validator(mode="after")
     def validate_field_type(self) -> ColumnMapping:
         """Ensure type is a valid FIELD_TYPES value."""
         _check_field_type(self.type, self.format)
+        _check_reference(self.field, self.reference)
         return self
 
 
@@ -77,11 +93,13 @@ class RowMapping(BaseModel):
     format: str = ""
     map: dict[str, str] | None = None
     scale: int | float | None = None
+    reference: FrequencyReference | None = None
 
     @model_validator(mode="after")
     def validate_field_type(self) -> RowMapping:
         """Ensure type is a valid FIELD_TYPES value."""
         _check_field_type(self.type, self.format)
+        _check_reference(self.field, self.reference)
         return self
 
 
@@ -98,6 +116,7 @@ class ChannelMapping(BaseModel):
     fallback_key: str = ""
     map: dict[str, str] | None = None
     scale: int | float | None = None
+    reference: FrequencyReference | None = None
 
     @model_validator(mode="after")
     def validate_has_position(self) -> ChannelMapping:
@@ -110,6 +129,7 @@ class ChannelMapping(BaseModel):
     def validate_field_type(self) -> ChannelMapping:
         """Ensure type is a valid FIELD_TYPES value."""
         _check_field_type(self.type, self.format)
+        _check_reference(self.field, self.reference, self.fallback_key)
         return self
 
 
@@ -146,11 +166,13 @@ class JsonChannelMapping(BaseModel):
     range: Literal["span"] | None = None
     scale: int | float | None = None
     null_values: list[str] = []
+    reference: FrequencyReference | None = None
 
     @model_validator(mode="after")
     def validate_field_type(self) -> JsonChannelMapping:
         """Ensure type is a valid FIELD_TYPES value."""
         _check_field_type(self.type, self.format)
+        _check_reference(self.field, self.reference, self.fallback_key)
         return self
 
     @model_validator(mode="after")

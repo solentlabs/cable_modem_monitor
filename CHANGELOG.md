@@ -7,6 +7,82 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.14.15-beta.12] - 2026-12-07
+
+### Added
+
+- **SDMC NE6037 confirmed on hardware (#215).** Hardware 1.0, software
+  7.1.12.3.37, 33 downstream and 6 upstream channels locked. Restart is
+  not yet confirmed on hardware.
+- **Arris TG1682G confirmed on hardware (#241).** Hardware 11, software
+  9.1.103HB.SIP.PC20, 24 downstream and 4 upstream channels, confirmed
+  on 3.14.15-beta.11.
+- **CGA437ATCH4 reports memory used (#227).** A Memory Used Pct sensor
+  shows the share of the modem's memory in use, as the CGA4236 already
+  does. It keeps no long-term statistics.
+- **OFDM channels say where their frequency sits.** Modems report
+  different points of an OFDM band as its frequency. Where a modem's
+  own page shows which point it reports, OFDM and OFDMA channels gain
+  a `frequency_reference` attribute: `lower_edge` on the CM3500B,
+  DM1000, G54, NE6037, TG3442DE and TG3442S, and `plc` on the SB8200
+  with CBN firmware. The DM1000's OFDMA channel gains its frequency,
+  the lower edge its page reports; no other frequency changes.
+
+### Changed
+
+- **Critical fixes ship in the next beta.** There are no patch releases
+  off a stable version. A stable user who needs a fix before the next
+  stable can turn on pre-releases in HACS.
+- **Contributor PRs move to the beta branch.** Open a PR against `main`
+  as usual; it is moved to the open beta branch before review. Until
+  then its "Require a release branch" step in Changelog Check fails,
+  which is expected and needs no fix.
+- **Auto-detect lists each likely modem once (#241).** When it offers
+  several modems, a modem also sold under another brand no longer gets
+  a second row; the brand stays in its label. Five tied Arris modems
+  now show as five rows, not nine.
+- **Intake types downstream channels by modulation.** When Core
+  recognizes every modulation a downstream table shows, the generated
+  config derives each channel's type from its modulation, in place of
+  a map of the values the capture showed. A constellation the capture
+  missed still gets its type. Catalog entries are unchanged.
+
+### Fixed
+
+- **An MB8611 login lockout reads as a lockout.** When too many logins
+  fail, MB8611 firmware answers `AUTH_FAIL` and its own page says login
+  is disabled for 5 minutes. The integration read that answer as wrong
+  credentials and asked you to log in again, a login the locked modem
+  must not receive. It now reports the lockout and sends a notification
+  instead.
+- **The custom config error names a phrase the log contains (#243).**
+  When a custom config is not valid YAML, the setup and Configure error
+  tells you to search the Home Assistant log for "custom config report".
+  Every language but English had translated that phrase, which the
+  English-only log never contains. Contributed for Portuguese by
+  @jepharaujo.
+- **The setup title keeps the product name.** It reads "Cable Modem
+  Monitor" in every language; eight had translated it.
+- **Auto-detect names a modem its landing page does not (#241).** When
+  that page leaves several no-login modems tied, Auto-detect reads the
+  one page all of them read their system info from, with no login, and
+  offers the modem that page names. On the TG1682G this ends a five-way
+  Arris tie.
+- **Auto-detect no longer offers the S33 for an SB8200 on CBN
+  firmware.** That login page reuses the S33's page code, and a code
+  name in it read as the S33's model name. Auto-detect now ignores page
+  comments and the names developers give page elements. It offers the
+  SB8200 among the likely modems; on an S33 it offers the S33 the same
+  way, no longer alone.
+- **CGA437ATCH4 channel width is in Hz (#227).** The modem reports
+  OFDM and OFDMA width in MHz, and the integration stored the number
+  as is: the `channel_width` attribute read 141 and 9 where every other
+  modem reads Hz. It now reads 141000000 and 9000000. A template that
+  used the old value needs updating.
+- **Intake leaves byte counters out.** It mapped any Octets column to
+  per-channel bytes, which the catalog does not map; the CGA437ATCH4
+  entry drops the counts it shipped. No sensor read them.
+
 ## [3.14.15-beta.11] - 2026-12-01
 
 ### Added

@@ -1,0 +1,23 @@
+{
+  "_expected_error": "reference applies to field 'frequency', not 'power'",
+  "_config": {
+    "downstream": {
+      "format": "json",
+      "resource": "/api/data",
+      "array_path": "channels",
+      "fields": [
+        {
+          "key": "id",
+          "field": "channel_id",
+          "type": "integer"
+        },
+        {
+          "key": "p",
+          "field": "power",
+          "type": "float",
+          "reference": "lower_edge"
+        }
+      ]
+    }
+  }
+}

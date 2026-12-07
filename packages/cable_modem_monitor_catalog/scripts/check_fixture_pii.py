@@ -171,6 +171,7 @@ TAGVALUE_SAFE_PATTERNS: set[str] = set(_SAFE["safe_tagvalue_patterns"])
 _SAFE_SERIAL_PREFIXES: tuple[str, ...] = tuple(_SAFE["safe_serial_prefixes"])
 _CODE_INDICATORS: tuple[str, ...] = tuple(_SAFE["code_indicators"])
 _SAFE_CREDENTIAL_PLACEHOLDERS: set[str] = {v.lower() for v in _SAFE.get("safe_credential_placeholders", [])}
+_SAFE_URL_SEGMENTS: set[str] = set(_SAFE.get("safe_url_segments", []))
 
 # Known safe values (har-capture allowlist + common placeholders +
 # documented public credential placeholders from the catalog).
@@ -676,7 +677,8 @@ def find_url_secrets(url: str, query_string: list[dict] | None = None) -> list[s
     """
     findings: list[str] = []
     for candidate in _url_candidates(url, query_string):
-        if _is_asset_name(candidate):
+        # Exact match only: a token that merely contains an endpoint name is still a token.
+        if _is_asset_name(candidate) or candidate in _SAFE_URL_SEGMENTS:
             continue
 
         # A credential may sit behind a prefix (``login_<base64>``), so
@@ -703,6 +705,59 @@ def check_har_urls(har_data: dict | list) -> list[str]:
         request = entry.get("request", {}) if isinstance(entry, dict) else {}
         for finding in find_url_secrets(request.get("url", ""), request.get("queryString")):
             issues.append(f"  {finding} (in log.entries[{index}].request)")
+    return issues
+
+
+# Serial-labelled fields: the label marks the value as a serial, so the
+# value must be a placeholder. Covers base64 bodies, which no other
+# pattern here reads decoded.
+_SERIAL_FIELD_PATTERNS = (
+    re.compile(r'"(?P<label>[\w ]*serial[\w ]*)"\s*:\s*"(?P<value>[^"]*)"', re.IGNORECASE),
+    re.compile(r"\b(?P<label>\w*serial\w*)\s*:\s*['\"](?P<value>[^'\"]*)['\"]", re.IGNORECASE),
+    re.compile(r"<(?P<label>\w*serial\w*)(?:\s[^>]*)?>(?P<value>[^<]*)</", re.IGNORECASE),
+    re.compile(
+        # Attributes start after whitespace or "/": a bare [^>]* overlaps \w+
+        # and backtracks exponentially on input like "serial<00><00><...".
+        r"(?P<label>Serial\s*(?:Number|No\.?)?)\s*:?\s*(?:</?\w+(?:[\s/][^>]*)?>\s*)*?</t[dh]>\s*<td[^>]*>\s*"
+        r"(?:<[^>]+>\s*)*(?P<value>[^<]*?)\s*<",
+        re.IGNORECASE,
+    ),
+    re.compile(r"(?P<label>\w*serial\w*)=(?P<value>[^;&\s\"']*)", re.IGNORECASE),
+)
+# A serial carries a digit and no spaces; "Unknown" or label text does not.
+_SERIAL_VALUE_RE = re.compile(r"(?=[A-Za-z0-9\-]*\d)[A-Za-z0-9\-]{6,}")
+
+
+def _entry_texts(entry: dict) -> list[str]:
+    """Return an entry's URL, headers, request body and decoded response body."""
+    request, response = entry.get("request", {}), entry.get("response", {})
+    texts = [request.get("url", ""), (request.get("postData") or {}).get("text") or ""]
+    texts += [h.get("value", "") for h in request.get("headers", []) + response.get("headers", [])]
+    content = response.get("content") or {}
+    body = content.get("text") or ""
+    if content.get("encoding") == "base64":
+        try:
+            body = base64.b64decode(body).decode("utf-8", "replace")
+        except (binascii.Error, ValueError):
+            body = ""
+    texts.append(body)
+    return texts
+
+
+def check_har_serials(har_data: dict | list) -> list[str]:
+    """Report serial-labelled fields that hold a value, naming the field only."""
+    issues: list[str] = []
+    entries = har_data.get("log", {}).get("entries", []) if isinstance(har_data, dict) else []
+    for index, entry in enumerate(entries):
+        labels: dict[str, None] = {}
+        for text in _entry_texts(entry) if isinstance(entry, dict) else []:
+            for pattern in _SERIAL_FIELD_PATTERNS:
+                for match in pattern.finditer(text):
+                    value = match.group("value").strip()
+                    if _SERIAL_VALUE_RE.fullmatch(value) and not value.startswith(_SAFE_SERIAL_PREFIXES):
+                        labels.setdefault(match.group("label"), None)
+        for label in labels:
+            issues.append(f"  serial_number: '{label}' holds a serial, not a placeholder (in log.entries[{index}])")
     return issues
 
 
@@ -749,6 +804,7 @@ def check_har_file(filepath: Path) -> list[str]:  # noqa: C901
     extract_text(har_data)
     issues.extend(check_cert_identifiers(har_data))
     issues.extend(check_har_urls(har_data))
+    issues.extend(check_har_serials(har_data))
     return issues
 
 

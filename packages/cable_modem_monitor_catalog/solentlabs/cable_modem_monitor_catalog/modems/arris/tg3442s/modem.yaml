@@ -122,8 +122,8 @@ notes: |
   Hand-applied sanitization: every EncryptedData value (requests [56]
   [57] [58] [303] [387], responses [57] [273] [303] [387]) is replaced
   with a same-length hex placeholder, sha256("sanitized") hex digest
-  repeated and truncated to the original length. The automated pass left
-  them intact; they are ciphertext of the login credentials and of other
+  repeated and truncated to the original length. They are ciphertext of
+  the login credentials and of other
   request and response bodies. The TLS certificate subjectName (the
   device's bare-hex identifier) is replaced with same-length X on every
   HTTPS entry, as in the fleet fixtures. Nothing else differs from the

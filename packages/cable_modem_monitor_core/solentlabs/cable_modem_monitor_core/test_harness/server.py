@@ -320,6 +320,7 @@ class _MockHandler(BaseHTTPRequestHandler):
         self.send_response(500)
         self.send_header("Content-Type", "text/plain")
         self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Connection", "close")
         self.end_headers()
         if not getattr(self, "_is_head", False):
             self.wfile.write(payload)
@@ -459,6 +460,11 @@ def _find_login_entry(
     return None
 
 
+# Headers that describe the captured connection, not the response
+# (RFC 9110 § 7.6.1). The harness owns its own connections.
+_HOP_BY_HOP = frozenset({"connection", "keep-alive", "proxy-connection", "te", "trailer", "upgrade"})
+
+
 class _UnsupportedFramingError(Exception):
     """Raised when a captured framing header cannot be reconstructed on the wire."""
 
@@ -474,7 +480,9 @@ def _frame_wire_response(
     headers. Serving both verbatim promises framing (chunked, gzip) the
     bytes don't have, so the client errors; this re-applies the framing
     the headers declare. Absolute Location targets are rewritten to the
-    harness origin so redirects stay inside the harness.
+    harness origin so redirects stay inside the harness. Every response
+    closes its connection: a replayed keep-alive would park the
+    single-threaded server on the client's idle connection.
     """
     out, encoding, chunked = _transform_headers(headers, origin)
     payload = _encode_payload(body.encode("utf-8"), encoding)
@@ -482,6 +490,7 @@ def _frame_wire_response(
         payload = _chunk_encode(payload)
     else:
         out.append(("Content-Length", str(len(payload))))
+    out.append(("Connection", "close"))
     return out, payload
 
 
@@ -493,8 +502,14 @@ def _transform_headers(
     out: list[tuple[str, str]] = []
     encoding = ""
     chunked = False
+    # A Connection value may name further headers that are hop-by-hop for this response.
+    named = {
+        token.strip().lower() for name, value in headers if name.lower() == "connection" for token in value.split(",")
+    }
     for name, value in headers:
         lower = name.lower()
+        if lower in _HOP_BY_HOP or lower in named:
+            continue
         if lower == "content-length":
             # Recomputed by the caller; captured values drift after redaction.
             continue

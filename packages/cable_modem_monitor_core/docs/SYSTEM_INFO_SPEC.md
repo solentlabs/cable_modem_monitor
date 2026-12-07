@@ -511,8 +511,7 @@ returns every match, each is converted with the field's `type`, and the
 field carries their total. A match that does not convert is skipped; no
 match, or none that converts, omits the field. The selector must pick
 data cells only (for example `td:nth-child(2):not(.hd)` to leave the
-header cells out). The TC4400's LAN statistics table, one row per
-interface, uses it to total each counter:
+header cells out). For a LAN statistics table, one row per interface:
 
 ```yaml
 - css: "tr > td:nth-child(2):not(.hd)"
@@ -674,10 +673,15 @@ no code change needed.
 
 **Watchlist (Tier 3, candidates for future elevation):**
 
-- `board_temperature` (1 modem) — strong Tier 2 candidate when a
-  second modem surfaces it
-- `connected_devices` (1 modem) — good metric with state_class=MEASUREMENT
-- `memory_used_pct` (computed, 1 modem) — percentage with device_class
+- `board_temperature` — strong Tier 2 candidate when a second modem
+  surfaces it
+- `connected_devices` — good metric with state_class=MEASUREMENT
+- `memory_used_pct` (computed) — percentage with device_class
+
+How many modems populate each field is counted from the catalog's
+golden files by `make catalog-field-sweep`
+([INTAKE_PIPELINE.md § Catalog Field Sweep](../../cable_modem_monitor_catalog_tools/docs/INTAKE_PIPELINE.md#catalog-field-sweep)),
+not recorded here.
 
 `serial_number` and `mac_address` are identity PII with no CMM consumer
 and are **not collected**: no `parser.yaml` extracts them and the intake

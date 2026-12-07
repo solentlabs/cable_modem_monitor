@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Monitor de Modem a Cabo",
+        "title": "Cable Modem Monitor",
         "description": "{icon}Como você quer adicionar seu modem?",
         "menu_options": {
           "manufacturer": "Adicionar modem",
@@ -10,7 +10,7 @@
         }
       },
       "manufacturer": {
-        "title": "Monitor de Modem a Cabo",
+        "title": "Cable Modem Monitor",
         "description": "Selecione um fabricante ou escolha 'Todos'. Para procurar seu modem na rede, escolha 'Detectar automaticamente'.",
         "data": {
           "manufacturer": "Fabricante"

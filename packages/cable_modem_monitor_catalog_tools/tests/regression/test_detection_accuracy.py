@@ -18,13 +18,15 @@ from solentlabs.cable_modem_monitor_catalog_tools.regression.detection_accuracy 
     detection_scorecard,
     grade_detection,
     grade_har,
+    grade_standing,
     landing_captures,
     landing_response,
     render_detection_report,
+    render_standing_summary,
 )
 from solentlabs.cable_modem_monitor_catalog_tools.regression.marker_accuracy import MARKERS, score_markers
 from solentlabs.cable_modem_monitor_core.catalog_manager import ModemSummary
-from solentlabs.cable_modem_monitor_core.detection import Observation, PageMatch, Reply, match_page
+from solentlabs.cable_modem_monitor_core.detection import Candidate, Observation, PageMatch, Reply, match_page
 from solentlabs.cable_modem_monitor_core.models.modem_config.auth import LandingSignals
 
 ENTRY = ModemSummary(manufacturer="Acme", model="AB600", brands=["Cosmos"], path=Path("acme/ab600"))
@@ -204,7 +206,8 @@ def test_report_counts_every_outcome_and_lists_wrong_and_no_hit() -> None:
         assert count in report
     assert "b/three" in report and "Bolt ZZ1" in report
     assert "c/four" in report and "micro_httpd" in report and "/login" in report
-    assert "a/one" not in report and "d/five" not in report
+    listed = report.split("  WRONG:", 1)[1]
+    assert "a/one" not in listed and "d/five" not in listed
     assert "4 of 5" in report
 
 
@@ -342,3 +345,182 @@ def test_report_lists_lost_and_unranked_entries_with_what_the_config_declared() 
     assert "declared /login.cgi, SID; the reply points at 2 paths, cookies: PHPSESSID, server: lighttpd" in report
     assert "LOST (a real modem removed" in report and "c/three" in report
     assert "a/one (modem.har): declared" not in report
+
+
+# ---------------------------------------------------------------------------
+# Info page (DETECTION_SPEC.md § Info page)
+# ---------------------------------------------------------------------------
+
+
+def _twin(model: str, path: str) -> ModemSummary:
+    return ModemSummary(
+        manufacturer="Acme",
+        model=model,
+        path=Path(path),
+        auth_strategies=["none"],
+        landing_signals=_SIG(("/app.js",)),
+        info_paths=["/app.js", "/info.cgi"],
+    )
+
+
+def _info(*, body: str = "Model AB700", status: int = 200, cookie: bool = False) -> dict[str, Any]:
+    entry = _entry("http://h/info.cgi", status=status, body=body)
+    if cookie:
+        entry["request"]["headers"] = [{"name": "Cookie", "value": "SID=1"}]
+    return entry
+
+
+# ┌──────────────────────────────────────┬──────────┬─────────────────┬──────────────┐
+# │ HAR records /info.cgi                │ recorded │ info page names │ first        │
+# ├──────────────────────────────────────┼──────────┼─────────────────┼──────────────┤
+# │ credential-free, 200, names the entry│ yes      │ the entry       │ the entry    │
+# │ only with a Cookie                   │ no       │ -               │ catalog order│
+# │ not at all                           │ no       │ -               │ catalog order│
+# │ credential-free, not 200             │ yes      │ -               │ catalog order│
+# └──────────────────────────────────────┴──────────┴─────────────────┴──────────────┘
+#
+# fmt: off
+INFO_PAGE_CASES = [
+    ([_info()],             True,  ["acme/ab700"], "acme/ab700", "names_own"),
+    ([_info(cookie=True)],  False, [],             "acme/ab600", "cookie_sent"),
+    ([],                    False, [],             "acme/ab600", "not_recorded"),
+    ([_info(status=302)],   True,  [],             "acme/ab600", "not_200"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(
+    ("extra", "recorded", "named", "first", "case_id"), INFO_PAGE_CASES, ids=[c[-1] for c in INFO_PAGE_CASES]
+)
+def test_grade_har_reads_the_info_page(
+    extra: list[dict[str, Any]], recorded: bool, named: list[str], first: str, case_id: str
+) -> None:
+    a, b = _twin("AB600", "acme/ab600"), _twin("AB700", "acme/ab700")
+    entries = [_entry("http://h/", body='<script src="/app.js">'), *extra]
+
+    result = grade_har("acme/ab700", "modem.har", entries, b, [a, b], {"h"})
+
+    assert result.info_path == "/info.cgi"
+    assert result.info_recorded is recorded
+    assert [str(p) for p in result.info_models] == named
+    assert result.match is not None
+    assert str((result.match.models or [a])[0].path) == first
+
+
+def test_report_counts_info_pages_and_lists_each() -> None:
+    results = [
+        _result(
+            "a/one", "EXACT", entry_path=Path("a/one"), info_path="/i", info_recorded=True, info_models=[Path("a/one")]
+        ),
+        _result("b/two", "EXACT", info_path="/i"),
+        _result("c/three", "EXACT"),
+    ]
+
+    report = render_detection_report(results)
+
+    assert "Info page: called for 2, recorded credential-free 1, named its own entry 1" in report
+    assert "a/one (modem.har): /i names one" in report
+    assert "b/two (modem.har): /i not recorded credential-free" in report
+
+
+# ---------------------------------------------------------------------------
+# Standing (INTAKE_PIPELINE.md § Standing)
+# ---------------------------------------------------------------------------
+
+
+def _cand(summary: ModemSummary, tier: int, named: bool = False) -> Candidate:
+    return Candidate(summary, tier, named=named)
+
+
+# ┌───────────────────────────────────────────┬─────────────┬──────────────────┬──────┬───────┐
+# │ candidates (own = AB600)                  │ standing    │ group            │ tied │ ahead │
+# ├───────────────────────────────────────────┼─────────────┼──────────────────┼──────┼───────┤
+# │ own named, others tier 2                  │ SINGLED_OUT │ tier 1 named     │ 0    │ 0     │
+# │ own and another both named                │ TIED        │ tier 1 named     │ 1    │ 0     │
+# │ own by signal, another by signal          │ TIED        │ tier 1 by signal │ 1    │ 0     │
+# │ own by signal, another named              │ OUTRANKED   │ tier 1 by signal │ 0    │ 1     │
+# │ own tier 2, another tier 1                │ OUTRANKED   │ tier 2           │ 0    │ 1     │
+# │ own alone in tier 3                       │ NO_TIER_1   │ tier 3           │ 0    │ 0     │
+# │ own and another in tier 2, none in tier 1 │ NO_TIER_1   │ tier 2           │ 1    │ 0     │
+# │ own removed                               │ LOST        │ -                │ 0    │ 0     │
+# └───────────────────────────────────────────┴─────────────┴──────────────────┴──────┴───────┘
+#
+# fmt: off
+STANDING_CASES = [
+    ([_cand(ENTRY, 1, True),  _cand(OTHER, 2)],          "SINGLED_OUT", "tier 1 named",   0, 0, "named_alone"),
+    ([_cand(ENTRY, 1, True),  _cand(OTHER, 1, True)],    "TIED",      "tier 1 named",     1, 0, "both_named"),
+    ([_cand(ENTRY, 1),        _cand(OTHER, 1)],          "TIED",      "tier 1 by signal", 1, 0, "both_by_signal"),
+    ([_cand(OTHER, 1, True),  _cand(ENTRY, 1)],          "OUTRANKED", "tier 1 by signal", 0, 1, "other_named"),
+    ([_cand(OTHER, 1),        _cand(ENTRY, 2)],          "OUTRANKED", "tier 2",           0, 1, "other_tier_1"),
+    ([_cand(ENTRY, 3)],                                  "NO_TIER_1", "tier 3",           0, 0, "alone_in_tier_3"),
+    ([_cand(ENTRY, 2),        _cand(OTHER, 2)],          "NO_TIER_1", "tier 2",           1, 0, "tied_in_tier_2"),
+    ([_cand(OTHER, 1)],                                  "LOST",      None,               0, 0, "removed"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(
+    ("candidates", "standing", "group", "tied", "ahead", "case_id"),
+    STANDING_CASES,
+    ids=[c[-1] for c in STANDING_CASES],
+)
+def test_grade_standing(
+    candidates: list[Candidate], standing: str, group: str | None, tied: int, ahead: int, case_id: str
+) -> None:
+    graded = grade_standing(candidates, ENTRY)
+
+    assert (graded[0], graded[1], len(graded[2]), len(graded[3])) == (standing, group, tied, ahead)
+
+
+def test_grade_standing_matches_the_entry_by_path_not_by_equality() -> None:
+    twin = ModemSummary(manufacturer="Acme", model="AB600", path=Path("acme/ab600-twin"))
+
+    assert grade_standing([_cand(twin, 1, True)], ENTRY)[0] == "LOST"
+
+
+def test_grade_har_grades_standing_from_the_final_candidates() -> None:
+    entries = [_entry("http://h/", body="Acme AB700 login")]
+
+    result = grade_har("acme/ab600", "modem.har", entries, ENTRY, CATALOG, {"h"})
+
+    assert result.standing == "OUTRANKED"
+    assert [s.path for s in result.ahead] == [Path("acme/ab700")]
+
+
+def test_report_prints_each_standing_and_one_line_per_har() -> None:
+    results = [
+        _result("a/one", "EXACT", standing="SINGLED_OUT", group="tier 1 named"),
+        _result("b/two", "MAKER_ONLY", standing="OUTRANKED", group="tier 1 by signal", ahead=[STRANGER], tied=[OTHER]),
+        _result("c/three", "NOT_TESTABLE"),
+    ]
+
+    report = render_detection_report(results)
+
+    assert "Standing: SINGLED_OUT 1  TIED 0  OUTRANKED 1  NO_TIER_1 0  LOST 0  NOT_TESTABLE 1" in report
+    assert "a/one (modem.har): SINGLED_OUT in tier 1 named" in report
+    assert "b/two (modem.har): OUTRANKED in tier 1 by signal; behind Bolt ZZ1; tied with 1: Acme AB700" in report
+    assert "c/three (modem.har): NOT_TESTABLE" in report
+
+
+def test_detection_scorecard_records_each_standing() -> None:
+    results = [_result("a/one", "EXACT", standing="OUTRANKED", ahead=[STRANGER], tied=[OTHER])]
+
+    block = detection_scorecard(results, [])
+
+    assert block["standing_summary"]["OUTRANKED"] == 1
+    assert block["hars"][0]["standing"] == "OUTRANKED"
+    assert block["hars"][0]["ahead"] == ["bolt/zz1"]
+    assert block["hars"][0]["tied"] == 1
+
+
+def test_standing_summary_heads_with_every_count_and_lists_hars_not_singled_out() -> None:
+    results = [
+        _result("a/one", "EXACT", standing="SINGLED_OUT"),
+        _result("b/two", "MAKER_ONLY", standing="OUTRANKED", ahead=[STRANGER], tied=[OTHER]),
+    ]
+
+    summary = render_standing_summary(results)
+
+    assert summary.startswith("## Auto-detect standing: SINGLED_OUT **1** · TIED **0** · OUTRANKED **1**")
+    assert "| b/two | modem.har | OUTRANKED | Bolt ZZ1 | 1 |" in summary
+    assert "a/one" not in summary

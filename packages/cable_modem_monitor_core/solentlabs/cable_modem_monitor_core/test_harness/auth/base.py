@@ -85,6 +85,11 @@ def template_match(template: tuple[str, ...], actual: tuple[str, ...]) -> bool:
     )
 
 
+def endpoint_matches_path(endpoint: str, path: str) -> bool:
+    """Whether a request path is the declared endpoint: its query ignored, ``{...}`` segments wild."""
+    return template_match(segments(endpoint.split("?", 1)[0]), segments(path))
+
+
 class AuthHandler:
     """Base auth handler — no authentication required.
 
@@ -156,7 +161,7 @@ class AuthHandler:
         """Check if this request targets the declared logout endpoint."""
         if not self._actions.logout_path or method != self._actions.logout_method.upper():
             return False
-        return template_match(segments(self._actions.logout_path), segments(path))
+        return endpoint_matches_path(self._actions.logout_path, path)
 
     def handle_logout(self) -> RouteEntry:
         """Handle a logout request. Clears session state."""
@@ -166,7 +171,7 @@ class AuthHandler:
         """Check if this request targets the declared restart endpoint."""
         if not self._actions.restart_path or method != self._actions.restart_method.upper():
             return False
-        return template_match(segments(self._actions.restart_path), segments(path))
+        return endpoint_matches_path(self._actions.restart_path, path)
 
     def handle_restart(self, *, body: bytes = b"") -> RouteEntry:
         """Handle a restart request. Returns 200 and clears session."""

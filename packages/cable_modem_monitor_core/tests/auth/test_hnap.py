@@ -238,6 +238,7 @@ def test_login_failure(
 # │ FAILED       │ rejected    │ "Incorrect username or password"             │
 # │ LOCKUP       │ lockout     │ "Login will be locked for a period of time"  │
 # │ REBOOT       │ lockout     │ "restart your modem" to clear the lock       │
+# │ AUTH_FAIL    │ lockout     │ "disabled for 5 minutes" (MB8611)            │
 # │ RELOAD       │ busy        │ reloads Login.html; no message to the user   │
 # │ NOT_A_TOKEN  │ unexpected  │ absent from Login.js — protocol state we      │
 # │              │             │ have never observed                          │
@@ -256,6 +257,7 @@ LOGIN_RESULT_CASES = [
     ("FAILED",      "rejected"),
     ("LOCKUP",      "lockout"),
     ("REBOOT",      "lockout"),
+    ("AUTH_FAIL",   "lockout"),
     ("RELOAD",      "busy"),
     ("NOT_A_TOKEN", "unexpected"),
 ]

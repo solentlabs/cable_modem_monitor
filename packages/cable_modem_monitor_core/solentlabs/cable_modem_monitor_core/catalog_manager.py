@@ -56,6 +56,8 @@ class ModemSummary:
             and parser resources declare (DETECTION_SPEC.md § Signals).
         server_headers: ``Server`` products the entry's landing replies
             showed, from ``modem.yaml`` ``detection.http_headers``.
+        info_paths: Paths of the ``system_info`` resources the entry's
+            ``parser.yaml`` files read over HTTP (DETECTION_SPEC.md § Info page).
     """
 
     manufacturer: str
@@ -72,6 +74,7 @@ class ModemSummary:
     auth_strategies: list[str] = field(default_factory=list)
     landing_signals: LandingSignals = field(default_factory=LandingSignals)
     server_headers: list[str] = field(default_factory=list)
+    info_paths: list[str] = field(default_factory=list)
 
 
 def list_modems(catalog_path: Path) -> list[ModemSummary]:
@@ -149,6 +152,7 @@ def list_modems(catalog_path: Path) -> list[ModemSummary]:
         if _any_variant_confirmed(all_dirs, reads):
             summary.status = "confirmed"
         summary.auth_strategies, summary.landing_signals, summary.server_headers = _detection_fields(all_dirs, reads)
+        summary.info_paths = _info_paths(all_dirs, reads)
 
     _logger.info(
         "Catalog discovery: %d modems found (%d directories)",
@@ -228,6 +232,32 @@ def _parser_paths(directory: Path) -> list[str]:
     except Exception:
         _logger.debug("No parser paths from %s", parser_yaml, exc_info=True)
         return []
+
+
+def _info_paths(dirs: list[Path], reads: dict[Path, Any]) -> list[str]:
+    """The GET paths of the ``system_info`` resources the HTTP-transport directories' parser.yaml read."""
+    paths: list[str] = []
+    for directory in dirs:
+        # Every grouped directory's summary file already parsed, so this read is cached and cannot fail.
+        source = _summary_source(directory)
+        raw = _read_yaml(source, reads) if source else None
+        # HNAP, CBN and JSON-RPC read through one endpoint; only HTTP names a page per resource.
+        if not isinstance(raw, dict) or raw.get("transport", "http") != "http":
+            continue
+        parser_yaml = directory / "parser.yaml"
+        if not parser_yaml.is_file():
+            continue
+        try:
+            config = load_parser_config(parser_yaml)
+            targets = collect_fetch_targets(config)
+        except Exception:
+            _logger.debug("No info paths from %s", parser_yaml, exc_info=True)
+            continue
+        if config.system_info is None:
+            continue
+        info = {getattr(s, "resource", "") for s in config.system_info.sources}
+        paths.extend(t.path for t in targets if t.path in info and t.method == "GET")
+    return list(dict.fromkeys(paths))
 
 
 def _any_variant_confirmed(dirs: list[Path], reads: dict[Path, Any]) -> bool:

@@ -43,13 +43,13 @@ isps:
   - Spectrum
 
 notes: |
-  Confirmed on two Spectrum hardware revisions: HW v7 / AB01.02.053.01 (#124,
-  @rct) and HW v6 / AB01.01.009.51 (#170, @bmn001). HW v6 is the original
-  request and the build source for this config — the auth and parser were built
-  from the #170 HAR, and @bmn001's beta.11 diagnostics later confirmed that same
-  contract on real HW v6 hardware (34 DS + 4 US locked, no errors, full
-  system_info). The committed modem-body-token.verified.json fixture is @rct's HW v7
-  capture; both revisions exercise the identical auth and parser contract.
+  Confirmed on two Spectrum hardware revisions: HW v7 / AB01.02.053.01
+  (#124) and HW v6 / AB01.01.009.51 (#170). The auth and parser are built
+  from the #170 HAR, and the #170 reporter's diagnostics confirm the same
+  contract on HW v6 hardware (34 DS + 4 US locked, no errors, full
+  system_info). The committed modem-body-token.verified.json fixture is
+  the #124 HW v7 capture; both revisions exercise the identical auth and
+  parser contract.
   Hardware version does not determine the contract; firmware and ISP
   provisioning do.
 

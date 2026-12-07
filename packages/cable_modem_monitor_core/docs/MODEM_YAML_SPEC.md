@@ -678,7 +678,7 @@ for loader reuse causes the loader to surface the auth artefact —
 or empty body — as the parsed data page and skip the real fetch.
 See `RESOURCE_LOADING_SPEC.md` § Auth Response Reuse and the
 `AuthResult` docstring in `auth/base.py` for the full contract.
-Regression: SB8200 #81 (v3.14.0-beta.2 dtaubert — 0/0 channels).
+Regression: SB8200 #81 (v3.14.0-beta.2 — 0/0 channels).
 
 **Credential in failure text:** the credential rides in the login URL and
 `requests` repeats the URL in its error text, so a failed login (connection
@@ -715,12 +715,10 @@ HNAP auth is fully constrained by the transport. The endpoint (`/HNAP1/`),
 session mechanism (`uid` + `PrivateKey` cookies, `HNAP_AUTH` header), and
 protocol are all fixed. Only the HMAC algorithm varies across modems.
 
-**Success detection:** The HNAP login response is a JSON object with
-a `LoginResult` field. Accepted values: `"OK"` or `"OK_CHANGED"`
-(success). `"FAILED"` means wrong credentials. `"LOCKUP"` or
-`"REBOOT"` mean the firmware's anti-brute-force mechanism has
-triggered (temporary lockout or forced device restart). These are
-protocol-fixed — not configurable per modem.
+**Success detection:** The HNAP login response's `LoginResult` field
+decides the outcome. The values and what each means are
+protocol-fixed, not configurable per modem; AUTH_HNAP_SPEC.md § Auth
+Flow step 5 lists them.
 
 Evidence: modems using the HNAP protocol with HMAC challenge-response.
 The HMAC algorithm (MD5 or SHA256) varies across models and hardware

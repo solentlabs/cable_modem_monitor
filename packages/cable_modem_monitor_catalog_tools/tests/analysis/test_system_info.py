@@ -21,7 +21,7 @@ from solentlabs.cable_modem_monitor_catalog_tools.analysis.mapping.system_info i
     detect_system_info,
 )
 from solentlabs.cable_modem_monitor_catalog_tools.analysis.types import FleetPatterns
-from tests._helpers import collect_fixtures, load_fixture
+from tools_test_helpers import collect_fixtures, load_fixture
 
 FIXTURES_DIR = Path(__file__).parent.parent / "fixtures" / "system_info"
 VALID_DIR = FIXTURES_DIR / "valid"

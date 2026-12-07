@@ -2,8 +2,8 @@
 
 <!-- Versions & Install -->
 [![GitHub Release](https://img.shields.io/github/v/release/solentlabs/cable_modem_monitor?include_prereleases)](https://github.com/solentlabs/cable_modem_monitor/releases)
-[![Core](https://img.shields.io/badge/core-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/solentlabs-cable-modem-monitor-core/)
-[![Catalog](https://img.shields.io/badge/catalog-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/)
+[![Core](https://img.shields.io/badge/core-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/solentlabs-cable-modem-monitor-core/#history)
+[![Catalog](https://img.shields.io/badge/catalog-PyPI-3775A9?logo=pypi&logoColor=white)](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/#history)
 [![HA analytics installs](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=HA%20analytics&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.cable_modem_monitor.total)](https://analytics.home-assistant.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -15,7 +15,7 @@
 [![AI Assisted](https://img.shields.io/badge/AI-Claude%20Assisted-5A67D8.svg)](https://claude.ai)
 [![Supported Modems](https://img.shields.io/badge/Supported%20Modems-View%20Catalog-blue.svg)](#supported-modems)
 
-Your modem's status page only shows right now. When the internet drops at 9 pm, the evidence is gone by morning. Cable Modem Monitor keeps watching: it notices when the modem stops answering, and keeps a history of every channel's power, signal to noise and errors, so the bad hour is still there when you go looking.
+A Home Assistant integration for DOCSIS cable modems. It records every channel's power, signal to noise and error counts over time, and flags when the modem stops responding, so you have a history to check when the connection acts up.
 
 > **⭐ If you find this integration useful, please star this repo!**
 > It helps others find the project.
@@ -144,7 +144,7 @@ Track your cable modem's health with comprehensive dashboards and real-time moni
 
 This integration supports modems from ARRIS, CommScope, Compal, Hitron, Motorola, Netgear, Sagemcom, SDMC, Sercomm, Technicolor and Ubee, including ISP-branded boxes such as Virgin Media and Xfinity. Compatibility varies with firmware and ISP customization.
 
-> **[View the Supported Modems List](https://pypi.org/project/solentlabs-cable-modem-monitor-catalog/)** - Complete list with DOCSIS versions, ISP compatibility, verification status, and model timelines.
+> **[View the Supported Modems List](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md#supported-modems)** - Complete list with DOCSIS versions, ISP compatibility, verification status, and model timelines.
 
 ## Adding a Modem
 
@@ -431,7 +431,7 @@ Home Assistant grades only its built-in integrations against its [Integration Qu
 
 ### Security Features
 
-- **CodeQL Scanning**: Automated security analysis on every push to the main and feature branches, every pull request to main, and weekly.
+- **CodeQL Scanning**: Automated security analysis on every push to the main and release branches, every pull request to main, and weekly.
   - **Standard CodeQL Python suite**: 100+ security queries covering OWASP Top 10 and broad CWE coverage — command injection, hardcoded credentials, SSL/TLS misuse, path traversal, XXE, and more.
   - **Custom queries**: One project-specific query at `cable-modem-monitor-ql/queries/no_timeout.ql` flags HTTP requests without explicit timeouts, which would otherwise hang the integration on unreachable modems.
 - **Security Documentation**: See [CodeQL Testing Guide](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/reference/CODEQL_TESTING_GUIDE.md) for details

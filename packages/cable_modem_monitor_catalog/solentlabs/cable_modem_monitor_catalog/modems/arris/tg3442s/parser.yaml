@@ -42,6 +42,7 @@ downstream:
         - key: MinFreq
           field: frequency
           type: frequency
+          reference: lower_edge
         # Mapped as reported (138), though MaxFreq - MinFreq is 135.
         - key: ChannelWidth
           field: channel_width

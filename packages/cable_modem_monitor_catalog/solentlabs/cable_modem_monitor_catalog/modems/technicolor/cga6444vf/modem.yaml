@@ -60,6 +60,10 @@ hardware:
   chipset: "Broadcom BCM3390"
   release_date: "2021"
 
+detection:
+  http_headers:
+    - "WebServer"
+
 status: awaiting_verification
 
 sources:
@@ -113,6 +117,9 @@ notes: |
   login_busy mirror this. The browser's salt POST also sends
   logout: <bool> to evict a rival session; Core deliberately never sends
   it (MODEM_YAML_SPEC.md § Single-session modems).
+  Fixture: the #120 capture session (340 requests), less 9 entries that
+  carry a telephone number or LAN client device names; the HAR's
+  log.comment lists them. None is read here.
 
 references:
   issues:

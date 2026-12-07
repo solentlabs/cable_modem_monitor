@@ -21,6 +21,8 @@ Checks:
 - Other languages must keep the English string's placeholders. Home
   Assistant drops a translation whose placeholders differ and shows
   English instead, without telling the user.
+- Other languages must keep each _KEEP_ENGLISH term their English
+  string uses.
 - In-scope English must match translations-source.json, the English the
   languages were last translated from. A changed English string fails
   until its translations are updated and the snapshot is refreshed with
@@ -42,6 +44,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import string
 import sys
 from pathlib import Path
@@ -71,6 +74,40 @@ _ALLOW_IDENTICAL = frozenset(
         "Status",  # de, nl, pt-BR, sv: the card's Status row is the same word
     }
 )
+
+# Terms every language keeps in English wherever the English string uses
+# them: names, protocols, and text the user must find on an English-only
+# surface such as the log. Mirrors "What NOT to Translate" in
+# docs/TRANSLATION_GUIDE.md, less IP address formats and the login types
+# Basic and Nonce, which are also everyday English words. A translation
+# of "custom config report" sent users searching the log for words it
+# never contains (#243).
+_KEEP_ENGLISH = (
+    "Cable Modem Monitor",
+    "Home Assistant",
+    "DOCSIS",
+    "custom config report",
+    "modem.yaml",
+    "ping",
+    "HTTP",
+    "VPN",
+    "WiFi",
+    "HNAP",
+    "JSON-RPC",
+    "URL Token",
+    "CBN",
+    "PBKDF2",
+    "SJCL",
+    "WWW-Authenticate",
+)
+
+# Case-insensitive ("Ping" opens an English sentence, French writes
+# "ping"), anchored at the start only so inflected forms pass, such as
+# Swedish "Home Assistants". The anchor is ASCII, since Chinese may write
+# a term with no space after a character, which Unicode \w counts.
+_KEEP_ENGLISH_PATTERNS = {
+    term: re.compile(rf"(?<![A-Za-z0-9_]){re.escape(term)}", re.IGNORECASE) for term in _KEEP_ENGLISH
+}
 
 # Minimum non-ASCII characters per 1000, per language.
 #
@@ -216,6 +253,24 @@ def _check_placeholders(en_strings: dict[str, str], trans: dict[str, Any], name:
     ]
 
 
+def _check_kept_english(en_strings: dict[str, str], trans: dict[str, Any], name: str) -> list[str]:
+    """Check each in-scope translation keeps the _KEEP_ENGLISH terms its English uses."""
+    dropped = [
+        f"{path} ({term!r})"
+        for path, value in _extract_strings(trans).items()
+        if _in_scope(path) and path in en_strings
+        for term, pattern in _KEEP_ENGLISH_PATTERNS.items()
+        if pattern.search(en_strings[path]) and not pattern.search(value)
+    ]
+    if not dropped:
+        return []
+    shown = ", ".join(sorted(dropped)[:3])
+    return [
+        f"  {name}: {len(dropped)} term(s) translated that stay in English (e.g., {shown})\n"
+        f"    Fix: keep the term as the English writes it (see What NOT to Translate)"
+    ]
+
+
 def _check_snapshot(english: dict[str, str], snapshot: dict[str, str] | None) -> list[str]:
     """Check in-scope English still matches the English the languages were translated from."""
     if snapshot is None:
@@ -295,6 +350,7 @@ def _check_language_files(strings: dict[str, Any]) -> list[str]:
         errors.extend(_check_scope(strings_keys, trans, trans_path.name))
         errors.extend(_check_translated(en_strings, trans, trans_path.name))
         errors.extend(_check_placeholders(en_strings, trans, trans_path.name))
+        errors.extend(_check_kept_english(en_strings, trans, trans_path.name))
         errors.extend(_check_diacritics(trans, trans_path.stem, trans_path.name))
     return errors
 

@@ -67,7 +67,8 @@
       "username": "Netgear C3700 E-mail.htm notification form defaults (tagValueList '...|username|password|...'), identical in the pre-sanitization capture. Appears in the netgear/c3700 fixture.",
       "changeme": "Commented-out example in the Netgear C3700 SetPassword_h.htm help page ('//    var tagValueList = 'changeme|';'), identical in the pre-sanitization capture. Appears in the netgear/c3700 fixture.",
       "readyshare": "Netgear ReadySHARE default share name in the C3700 USBBasic.htm and USBAdvRetail.htm tagValueList, identical in the pre-sanitization capture. Appears in the netgear/c3700 fixture.",
-      "workgroup": "Netgear ReadySHARE default workgroup in the C3700 USBAdvRetail.htm tagValueList, identical in the pre-sanitization capture. Appears in the netgear/c3700 fixture."
+      "workgroup": "Netgear ReadySHARE default workgroup in the C3700 USBAdvRetail.htm tagValueList, identical in the pre-sanitization capture. Appears in the netgear/c3700 fixture.",
+      "installed": "Netgear CM1100 RouterStatus.asp tagValueList position 3, which the page's own field-list comment names 'CM certificate': the certificate status, not a credential. From the #104 capture session, 2026-01-21. Appears in the netgear/cm1100 fixture."
     },
     "values": [
       "password",
@@ -129,7 +130,8 @@
       "username",
       "changeme",
       "readyshare",
-      "workgroup"
+      "workgroup",
+      "installed"
     ]
   },
 
@@ -146,7 +148,7 @@
       "nologin": "Hitron CODA56 guest mode (user=nologin/pws=nologin) — modem.yaml sources.auth_config cites issue #89",
       "sanitized": "Sanitization placeholder, not a credential — the password half of the format-preserving base64 substitution sanctioned by MODEM_INTAKE_WORKFLOW.md § Hand-applied sanitization (e.g. YWRtaW46c2FuaXRpemVk = admin:sanitized)",
       "redacted": "Sanitization placeholder, not a credential — the lowercase form of the [REDACTED] substitution prescribed by MODEM_INTAKE_WORKFLOW.md § Hand-applied sanitization",
-      "pw": "Synthetic login password in the sagemcom/f3896lg-vmb fixture, which declares itself synthesized (log.creator.name 'synthesized', log.comment). Issue #82's documented login used a different placeholder; this value was never sent to a modem.",
+      "pw": "Synthetic login password in the sagemcom/f3896lg-vmb fixture, which declares itself synthesized (log.creator.name 'synthesized', log.comment). Issue #82's documented login used a different placeholder; this value was never sent to a modem. Also the password half of the admin/pw stand-in in arris/sb6190 modem-form-nonce-b64.har's two login POSTs, declared in modem-form-nonce.yaml notes.",
       "test-bearer-token": "Synthetic bearer token in the sagemcom/f3896lg-vmb fixture (login response and reboot Authorization header). The fixture declares itself synthesized (log.creator.name 'synthesized', log.comment); issue #82 shows a different token value."
     }
   },
@@ -200,7 +202,8 @@
       "3.81.21.97": "Not an IP: substring of the Technicolor XB8 BOOT version 'S1TC-3.81.21.97' in the technicolor/xb8 fixture. Firmware version self-reported by the contributor in issue #101; the IPv4 regex matches the dotted tail of the version string.",
       "192.168.178.1": "Static example gateway in a Sagemcom F3896LG Dutch help string ('Open vervolgens een browser en ga naar 192.168.178.1'). Firmware UI copy in index.js, not the contributor's LAN. Appears in the sagemcom/f3896lg-zg fixture.",
       "1.5.75.75": "Not an IP: substring of an inline SVG path in the Sagemcom F3896LG index.js ('...5.75v3.75a.75.75 0 01-1.5 0V9...'). The IPv4 regex matches the dotted coordinate run.",
-      "7.1.12.2": "Not an IP: the dotted head of the SDMC NE6037 firmware version '7.1.12.2.4445' (CM.getMisc softwareVersion and SYS.getRunning in the sdmc/ne6037 fixture, and system_info.software_version in its golden). Firmware version self-reported by the filer in issue #215."
+      "7.1.12.2": "Not an IP: the dotted head of the SDMC NE6037 firmware version '7.1.12.2.4445' (CM.getMisc softwareVersion and SYS.getRunning in the sdmc/ne6037 fixture, and system_info.software_version in its golden). Firmware version self-reported by the filer in issue #215.",
+      "7.1.12.3": "Not an IP: the dotted head of the SDMC NE6037 firmware version '7.1.12.3.37' (system_info.software_version in sdmc/ne6037/test_data/modem.verified.json), from the hardware-confirmation diagnostics attached to issue #215."
     },
     "values": [
       "3.81.21.97",
@@ -208,7 +211,8 @@
       "11.22.11.22",
       "192.168.178.1",
       "1.5.75.75",
-      "7.1.12.2"
+      "7.1.12.2",
+      "7.1.12.3"
     ]
   },
 
@@ -219,6 +223,34 @@
     },
     "values": [
       "santhosh.thottingal@gmail.com"
+    ]
+  },
+
+  "safe_url_segments": {
+    "_description": "Request-URL path segments and query values that have the opaque-token shape (16+ characters with a digit) but are firmware endpoint names or build stamps, not secrets. Matched exactly. Each entry cites the capture that shows the endpoint serving non-secret content.",
+    "_provenance": {
+      "AssociatedDevices24": "Technicolor CGA6444VF endpoint /api/v1/host/AssociatedDevices24: the list of clients associated with the 2.4 GHz radio (per client: __id, macAddr, linkRate, features). Requested by the web UI in the #120 capture session, 2026-02-26.",
+      "AssociatedDevices5": "Technicolor CGA6444VF endpoint /api/v1/host/AssociatedDevices5: the list of clients associated with the 5 GHz radio, same fields as AssociatedDevices24. Requested by the web UI in the #120 capture session, 2026-02-26.",
+      "local_ip_network_ipv4": "CommScope G54 endpoint /cgi-bin/luci/admin/gateway/connection/local_ip_network/local_ip_network_ipv4: the LAN IPv4 settings page of the LuCI web UI. Requested in the #72 capture session, 2025-12-19.",
+      "local_ip_network_ipv6": "CommScope G54 endpoint /cgi-bin/luci/admin/gateway/connection/local_ip_network/local_ip_network_ipv6: the LAN IPv6 settings page of the LuCI web UI. Requested in the #72 capture session, 2025-12-19.",
+      "git-25.057.40490-f1ecbd1": "CommScope G54 LuCI build version, the ?v= cache-busting stamp on 27 LuCI static assets (luci.js, cbi.js, jQuery and CSS files): a firmware build identifier (git-<yy.ddd.build>-<commit>), not a secret. Requested in the #72 capture session, 2025-12-19.",
+      "git-22.354.58149-be935da": "CommScope G54 LuCI build version, the ?v= cache-busting stamp on cbi.js: a firmware build identifier (git-<yy.ddd.build>-<commit>), not a secret. Requested in the #72 capture session, 2025-12-19.",
+      "git-22.360.38825-496934c": "CommScope G54 LuCI build version, the ?v= cache-busting stamp on cbi.js: a firmware build identifier (git-<yy.ddd.build>-<commit>), not a secret. Requested in the #72 capture session, 2025-12-19.",
+      "git-23.006.07724-79896a1": "CommScope G54 LuCI build version, the ?v= cache-busting stamp on cbi.js: a firmware build identifier (git-<yy.ddd.build>-<commit>), not a secret. Requested in the #72 capture session, 2025-12-19.",
+      "git-23.016.22210-82c2bbc": "CommScope G54 LuCI build version, the ?v= cache-busting stamp on cbi.js: a firmware build identifier (git-<yy.ddd.build>-<commit>), not a secret. Requested in the #72 capture session, 2025-12-19.",
+      "git-23.019.27738-cb0ab52": "CommScope G54 LuCI build version, the ?v= cache-busting stamp on cbi.js: a firmware build identifier (git-<yy.ddd.build>-<commit>), not a secret. Requested in the #72 capture session, 2025-12-19."
+    },
+    "values": [
+      "AssociatedDevices24",
+      "AssociatedDevices5",
+      "local_ip_network_ipv4",
+      "local_ip_network_ipv6",
+      "git-25.057.40490-f1ecbd1",
+      "git-22.354.58149-be935da",
+      "git-22.360.38825-496934c",
+      "git-23.006.07724-79896a1",
+      "git-23.016.22210-82c2bbc",
+      "git-23.019.27738-cb0ab52"
     ]
   }
 }

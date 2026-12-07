@@ -113,7 +113,7 @@
       "session_rejected": "Logged in successfully, but the modem refused the data request.\n\nThe login worked, so this is not a username or password problem. The Home Assistant log already has a warning for the failing request showing what the modem returned.",
       "parse_failed": "Connected but couldn't read modem data.\n\nThis may mean your modem needs a different variant selection. Try going back and selecting another option, or check that your modem's firmware is supported.",
       "unknown": "Unexpected error. Check Home Assistant logs for details.",
-      "custom_yaml_invalid": "The modem config is not valid YAML, or doesn't match the modem.yaml format. The details are in the custom config report in the Home Assistant log.",
+      "custom_yaml_invalid": "The modem config is not valid YAML, or doesn't match the modem.yaml format. For the details, open the Home Assistant log and search for \"custom config report\".",
       "custom_attempt_failed": "The test failed. Open the Home Assistant log and search for \"custom config report\": it shows each step and what the modem answered. A login failure here can come from your edited config, not only the username or password."
     },
     "abort": {
@@ -174,7 +174,7 @@
       "parse_failed": "Connected but couldn't read modem data.",
       "unknown": "Unexpected error. Check Home Assistant logs.",
       "custom_attempt_failed": "The test failed. Open the Home Assistant log and search for \"custom config report\": it shows each step and what the modem answered. A login failure here can come from your edited config, not only the username or password.",
-      "custom_yaml_invalid": "The modem config is not valid YAML, or doesn't match the modem.yaml format. The details are in the custom config report in the Home Assistant log.",
+      "custom_yaml_invalid": "The modem config is not valid YAML, or doesn't match the modem.yaml format. For the details, open the Home Assistant log and search for \"custom config report\".",
       "scan_interval_out_of_range": "Enter 00:00:00 to turn polling off, or a time from 30 seconds to 24 hours.",
       "health_check_interval_out_of_range": "Enter 00:00:00 to turn health checks off, or a time from 10 seconds to 24 hours."
     },
