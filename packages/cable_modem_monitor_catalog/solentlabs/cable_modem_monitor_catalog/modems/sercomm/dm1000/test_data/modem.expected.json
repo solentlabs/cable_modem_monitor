@@ -459,6 +459,8 @@
       "channel_id": 0,
       "channel_number": 5,
       "channel_type": "ofdma",
+      "frequency": 45700001,
+      "frequency_reference": "lower_edge",
       "lock_status": "locked",
       "power": 58.391663
     }

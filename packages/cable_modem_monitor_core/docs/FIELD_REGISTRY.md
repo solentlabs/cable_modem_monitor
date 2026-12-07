@@ -45,30 +45,34 @@ differs from the unified `channel_number`. See
 
 ### `frequency` semantics
 
-Hz, integer. The same field name carries different physical meaning
-across channel types — but the catalog stores one canonical value
-per channel, by convention:
+Hz, integer.
 
 | `channel_type` | What `frequency` represents |
 |----------------|-----------------------------|
 | `qam`, `atdma` | Carrier center frequency (the SC-QAM channel is a single 6/8 MHz carrier; center is unambiguous) |
-| `ofdm`, `ofdma` | **Lower edge of the active subcarrier band** |
+| `ofdm`, `ofdma` | The value the firmware reports, at the point in the band `frequency_reference` names |
 
-The OFDM/OFDMA convention is "lower edge" — not center, not FFT-block
-boundary — for fleet consistency. Different firmwares report the band
-in different shapes (a single MHz value, a `"low~high"` range string,
-a discrete `firstFrequency` key, a `firstActiveSubcarrier` index, etc.);
-each parser.yaml maps whichever firmware shape lands at the lower edge,
-and downstream consumers can treat the value uniformly. `channel_width`
-(Tier 2) carries the band span when the firmware exposes it.
+An OFDM/OFDMA channel spans a band, and firmware reports different
+points in it under names that do not reliably say which: a "center"
+column whose arithmetic fits a lower edge, a "PLC" key holding
+subcarrier zero. The modem's own tables in `DOCS-IF31-MIB`
+(`docsIf31CmDsOfdmChanTable`) carry subcarrier zero, the first and last
+active subcarrier numbers, the spacing and the PLC frequency, but no
+lower edge or center. So the catalog keeps the reported value and
+records where it sits:
 
-How this convention was chosen: CM2050V's reported OFDM frequency
-(690 MHz) overlaps SC-QAM channels at 642–651 MHz if interpreted as
-center, which is physically impossible (no spectrum sharing). Lower
-edge places the 96 MHz block at 690–786 MHz, clear of SC-QAM, matching
-`DOCS-IF31-MIB` `docsIf31CmtsDsOfdmChanLowerBdryFreq`, the lowest active
-subcarrier when no guardband is defined. The MIB's CM tables carry no
-boundary or channel-width object.
+| `frequency_reference` | The value is |
+|-----------------------|--------------|
+| `lower_edge` | The low end of the active subcarrier band: the first active subcarrier, or the band's lower boundary half a subcarrier spacing below it. Firmware resolution rarely tells the two apart. |
+| `plc` | The PHY Link Channel frequency, a 6 MHz block inside the band. |
+
+The parser.yaml mapping declares it
+([PARSING_SPEC.md § Frequency Reference](PARSING_SPEC.md#frequency-reference))
+only where the capture proves the point: a column or script label, or
+arithmetic against the modem's other values. Otherwise the field is
+absent and the point is unknown. A value joins this table when a
+capture proves one. `channel_width` (Tier 2) carries the band span when
+the firmware exposes it.
 
 ### Canonical channel key order (JSON serialization)
 
@@ -129,6 +133,9 @@ registered_fields:
     profile_id:
       type: string
       description: "OFDM downstream profile ID"
+    frequency_reference:
+      type: string
+      description: "Where an OFDM channel's frequency sits in its band (§ frequency semantics)"
     bytes:
       type: integer
       unit: "B"
@@ -138,6 +145,9 @@ registered_fields:
       type: integer
       unit: "Hz"
       description: "Upstream channel bandwidth (SC-QAM or OFDMA)"
+    frequency_reference:
+      type: string
+      description: "Where an OFDMA channel's frequency sits in its band (§ frequency semantics)"
     ranging_status:
       type: string
       description: "Upstream ranging status"

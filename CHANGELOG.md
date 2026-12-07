@@ -18,6 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CGA437ATCH4 reports memory used (#227).** A Memory Used Pct sensor
   shows the share of the modem's memory in use, as the CGA4236 already
   does. It keeps no long-term statistics.
+- **OFDM channels say where their frequency sits.** Modems report
+  different points of an OFDM band as its frequency. Where a modem's
+  own page shows which point it reports, OFDM and OFDMA channels gain
+  a `frequency_reference` attribute: `lower_edge` on the CM3500B,
+  DM1000, G54, NE6037, TG3442DE and TG3442S, and `plc` on the SB8200
+  with CBN firmware. The DM1000's OFDMA channel gains its frequency,
+  the lower edge its page reports; no other frequency changes.
 
 ### Changed
 

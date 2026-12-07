@@ -206,6 +206,8 @@ def _extract_channel(
 
         if value is not None:
             channel[row_def.field] = value
+            if row_def.reference is not None:
+                channel["frequency_reference"] = row_def.reference
 
     return channel if channel else None
 

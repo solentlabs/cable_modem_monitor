@@ -144,6 +144,7 @@ Each item in `tables`:
 | `columns[].field` | string | yes | Canonical field name (from field registry) |
 | `columns[].type` | string | yes | Target type: `integer`, `float`, `string`, `frequency`, `boolean`, `lock_status`, `uptime` |
 | `columns[].scale` | number | no | Multiplier applied after type conversion (e.g., `1000000` for Msym/s → Sym/s). Whole-number results cast to int. |
+| `columns[].reference` | string | no | On a `frequency` column: `lower_edge` or `plc`, emitted as `frequency_reference` ([PARSING_SPEC.md § Frequency Reference](PARSING_SPEC.md#frequency-reference)). |
 | `channel_type` | object | no | Fixed or field-derived channel type assignment |
 | `lock_status` | object | no | `all_of`: list of sub-element tag names whose boolean values are ANDed — all true → `"locked"`, otherwise `"not_locked"` |
 | `fixed_fields` | map | no | Static field values for every channel. Applied after column extraction and channel_type. |

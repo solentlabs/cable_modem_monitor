@@ -183,6 +183,8 @@ class JSEmbeddedParser(BaseParser):
 
             if value is not None:
                 channel[mapping.field] = value
+                if mapping.reference is not None:
+                    channel["frequency_reference"] = mapping.reference
 
         return channel if channel else None
 

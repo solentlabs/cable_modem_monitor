@@ -1,0 +1,127 @@
+{
+  "_description": "A frequency reference stays on OFDM/OFDMA channels only, including when channel_type is derived after extraction; one mapping reads both kinds of row",
+  "_json": {
+    "/api/downstream": {
+      "channels": [
+        {
+          "id": 1,
+          "mod": "QAM256",
+          "freq": 507000000
+        },
+        {
+          "id": 33,
+          "mod": "OFDM",
+          "freq": 690000000
+        }
+      ]
+    },
+    "/api/upstream": {
+      "channels": [
+        {
+          "id": 4,
+          "type": "SC-QAM",
+          "freq": 25900000
+        },
+        {
+          "id": 9,
+          "type": "OFDMA",
+          "freq": 40500000
+        }
+      ]
+    }
+  },
+  "_parser_config": {
+    "downstream": {
+      "format": "json",
+      "resource": "/api/downstream",
+      "array_path": "channels",
+      "fields": [
+        {
+          "key": "id",
+          "field": "channel_id",
+          "type": "integer"
+        },
+        {
+          "key": "mod",
+          "field": "modulation",
+          "type": "modulation"
+        },
+        {
+          "key": "freq",
+          "field": "frequency",
+          "type": "frequency",
+          "unit": "Hz",
+          "reference": "lower_edge"
+        }
+      ],
+      "channel_type": {
+        "derive": "from_modulation"
+      }
+    },
+    "upstream": {
+      "format": "json",
+      "resource": "/api/upstream",
+      "array_path": "channels",
+      "fields": [
+        {
+          "key": "id",
+          "field": "channel_id",
+          "type": "integer"
+        },
+        {
+          "key": "type",
+          "field": "channel_type",
+          "type": "string",
+          "map": {
+            "OFDMA": "ofdma",
+            "SC-QAM": "atdma"
+          }
+        },
+        {
+          "key": "freq",
+          "field": "frequency",
+          "type": "frequency",
+          "unit": "Hz",
+          "reference": "lower_edge"
+        }
+      ]
+    }
+  },
+  "_expected": {
+    "downstream": [
+      {
+        "channel_id": 1,
+        "channel_number": 1,
+        "channel_type": "qam",
+        "modulation": "QAM256",
+        "frequency": 507000000
+      },
+      {
+        "channel_id": 33,
+        "channel_number": 2,
+        "channel_type": "ofdm",
+        "frequency": 690000000,
+        "frequency_reference": "lower_edge"
+      }
+    ],
+    "upstream": [
+      {
+        "channel_id": 4,
+        "channel_number": 1,
+        "channel_type": "atdma",
+        "frequency": 25900000
+      },
+      {
+        "channel_id": 9,
+        "channel_number": 2,
+        "channel_type": "ofdma",
+        "frequency": 40500000,
+        "frequency_reference": "lower_edge"
+      }
+    ],
+    "system_info": {
+      "downstream_channel_count": 2,
+      "upstream_channel_count": 2
+    }
+  }
+}

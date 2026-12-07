@@ -72,23 +72,22 @@ class PostProcessor:
             if "OPERATE" not in state:
                 continue
 
-            # "Center Freq SC0" is the only OFDMA frequency-shaped value
-            # sercomm exposes; semantic is sercomm-specific and likely the
-            # CMTS-assigned channel placement frequency rather than the
-            # active-band lower edge required by FIELD_REGISTRY.md §
-            # frequency semantics. Not mapping to canonical `frequency`
-            # until hardware verification clarifies. See parser.yaml's
-            # OFDM section for the parallel reasoning.
-            channels.append(
-                {
-                    "channel_id": int(ch_data.get("CH", "0")),
-                    "channel_type": "ofdma",
-                    # Gated on STATE=OPERATE above — the firmware's
-                    # native lock signal for OFDMA channels.
-                    "lock_status": "locked",
-                    "power": float(ch_data.get("rep power", "0")),
-                }
-            )
+            channel: dict[str, Any] = {
+                "channel_id": int(ch_data.get("CH", "0")),
+                "channel_type": "ofdma",
+                # Gated on STATE=OPERATE above — the firmware's
+                # native lock signal for OFDMA channels.
+                "lock_status": "locked",
+                "power": float(ch_data.get("rep power", "0")),
+            }
+            # "First UnExc Freq" (MHz) is the first non-excluded
+            # subcarrier: "Center Freq SC0" + "First Active SC" x 50 kHz
+            # (2K FFT) in the capture, 42.0 + 74 x 0.05 = 45.7.
+            first_mhz = ch_data.get("First UnExc Freq")
+            if first_mhz:
+                channel["frequency"] = round(float(first_mhz) * 1_000_000)
+                channel["frequency_reference"] = "lower_edge"
+            channels.append(channel)
         return channels
 
     def parse_system_info(

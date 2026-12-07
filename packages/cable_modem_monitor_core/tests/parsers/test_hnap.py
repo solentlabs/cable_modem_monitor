@@ -272,6 +272,21 @@ class TestUpstreamSection:
         assert channels[0]["power"] == 47.0
         assert channels[1]["channel_type"] == "ofdma"
 
+    def test_declared_frequency_reference_written_beside_frequency(self) -> None:
+        """The parser writes the declaration on every row; the coordinator keeps it on OFDM/OFDMA only."""
+        config = _make_config(
+            fields=[
+                {"index": 3, "field": "channel_id", "type": "integer"},
+                {"index": 4, "field": "frequency", "type": "frequency", "reference": "plc"},
+            ],
+        )
+        parser = HNAPParser(config)
+        resources = _make_resources("1^Locked^OFDM PLC^33^702000000")
+
+        channels = parser.parse(resources)
+
+        assert channels == [{"channel_id": 33, "frequency": 702000000, "frequency_reference": "plc"}]
+
 
 # ┌─────────────────┬──────────────────────────────────┬──────────┬───────────────────────────┐
 # │ raw_value       │ map_config                       │ expected │ description               │

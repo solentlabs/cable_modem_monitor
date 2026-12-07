@@ -387,7 +387,7 @@ _OFDM_TYPES = frozenset({"ofdm", "ofdma"})
 
 
 def _strip_ofdm_fields(channels: list[dict[str, Any]]) -> None:
-    """Strip fields that don't belong on OFDM/OFDMA channels (in-place).
+    """Strip fields that don't belong on OFDM/OFDMA channels, and ``frequency_reference`` from the rest (in-place).
 
     ``is_ofdm`` is redundant with ``channel_type``. ``symbol_rate`` is
     not applicable to OFDM/OFDMA. A modulation value that names no real
@@ -410,6 +410,11 @@ def _strip_ofdm_fields(channels: list[dict[str, Any]]) -> None:
             mod = channel.get("modulation")
             if mod is not None and canonicalize_modulation(mod) is None:
                 del channel["modulation"]
+        else:
+            # A single-carrier frequency is its centre; the reference names
+            # a point in an OFDM/OFDMA band, and one mapping can read both
+            # kinds of row. See FIELD_REGISTRY.md § frequency semantics.
+            channel.pop("frequency_reference", None)
 
 
 def _count_locked(channels: list[dict[str, Any]]) -> int:

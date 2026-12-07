@@ -272,6 +272,7 @@
       "channel_width": 190000000,
       "fft_type": "4K",
       "frequency": 135000000,
+      "frequency_reference": "lower_edge",
       "snr": 43.0,
       "source_channel_number": 1
     },
@@ -283,6 +284,7 @@
       "channel_width": 110000000,
       "fft_type": "4K",
       "frequency": 751000000,
+      "frequency_reference": "lower_edge",
       "snr": 29.0,
       "source_channel_number": 2
     }
@@ -343,6 +345,7 @@
       "channel_width": 32000000,
       "fft_type": "2K",
       "frequency": 29800000,
+      "frequency_reference": "lower_edge",
       "power": 45.0,
       "source_channel_number": 0
     }

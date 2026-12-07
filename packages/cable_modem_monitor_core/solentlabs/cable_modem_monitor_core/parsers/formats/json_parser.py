@@ -269,7 +269,15 @@ def _extract_channel(
 
         channel[mapping.field] = value
 
+    _declare_reference(channel, mappings)
     return channel if channel else None
+
+
+def _declare_reference(channel: dict[str, Any], mappings: list[JsonChannelMapping]) -> None:
+    """Write a mapping's declared ``reference`` beside the frequency it produced."""
+    for mapping in mappings:
+        if mapping.reference is not None and mapping.field in channel:
+            channel["frequency_reference"] = mapping.reference
 
 
 def _apply_transform(

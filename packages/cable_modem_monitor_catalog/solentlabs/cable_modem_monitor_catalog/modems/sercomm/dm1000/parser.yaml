@@ -46,13 +46,10 @@ downstream:
         - key: num
           field: channel_id
           type: integer
-        # OFDMFreq is the only OFDM frequency-shaped value sercomm exposes
-        # and its semantic is sercomm-specific — under the lower-edge active-
-        # band convention (FIELD_REGISTRY.md § frequency semantics), the
-        # test HAR's value at 827.6 MHz overlaps real SC-QAM channels at
-        # 825-861 MHz, which is physically impossible. Most likely it's a
-        # CMTS-assigned channel placement frequency, not the active-band
-        # edge. Not mapping to canonical `frequency` to avoid misreporting.
+        # OFDMFreq is the page's "Subcarry 0 Freq": subcarrier zero, which
+        # sits below the active band. The firmware gives no first active
+        # subcarrier to place the band from it, so `frequency` is not
+        # mapped (FIELD_REGISTRY.md § frequency semantics).
         - key: PLC_power
           field: power
           type: float

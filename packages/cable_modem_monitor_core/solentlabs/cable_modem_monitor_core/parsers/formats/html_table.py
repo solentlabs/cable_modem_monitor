@@ -130,6 +130,10 @@ def _extract_row(
     if len(channel) < len(columns) // 2:
         return None
 
+    for col in columns:
+        if col.reference is not None and col.field in channel:
+            channel["frequency_reference"] = col.reference
+
     return channel
 
 

@@ -390,6 +390,7 @@
       "channel_number": 33,
       "channel_type": "ofdm",
       "frequency": 767000000,
+      "frequency_reference": "lower_edge",
       "lock_status": "locked",
       "power": -5.7,
       "snr": 39.0

@@ -1,0 +1,24 @@
+{
+  "_expected_error": "reference cannot be declared with fallback_key",
+  "_config": {
+    "downstream": {
+      "format": "json",
+      "resource": "/api/data",
+      "array_path": "channels",
+      "fields": [
+        {
+          "key": "id",
+          "field": "channel_id",
+          "type": "integer"
+        },
+        {
+          "key": "c",
+          "field": "frequency",
+          "type": "frequency",
+          "fallback_key": "s",
+          "reference": "lower_edge"
+        }
+      ]
+    }
+  }
+}
