@@ -30,9 +30,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Critical fixes ship in the next beta.** There are no patch releases
-  off a stable version. A stable user who needs a fix before the next
-  stable can turn on pre-releases in HACS.
 - **Contributor PRs move to the beta branch.** Open a PR against `main`
   as usual; it is moved to the open beta branch before review. Until
   then its "Require a release branch" step in Changelog Check fails,
