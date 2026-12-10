@@ -28,7 +28,7 @@ rules:
     comment: Core and catalog are MIT, on PyPI, published by .github/workflows/publish.yml from v* tags via trusted publishing.
   docs-actions:
     status: done
-    comment: .github/README.md Services; docs/EXAMPLES.md.
+    comment: docs/USER_GUIDE.md Services; docs/EXAMPLES.md.
   docs-conditions:
     status: exempt
     comment: The integration provides no conditions.
@@ -37,10 +37,10 @@ rules:
     comment: .github/README.md and README.md introductions.
   docs-installation-instructions:
     status: done
-    comment: .github/README.md Installation (Marketplace, beta install).
+    comment: docs/USER_GUIDE.md Installation (Marketplace, NixOS, beta install).
   docs-removal-instructions:
     status: done
-    comment: .github/README.md Removing the Integration.
+    comment: docs/USER_GUIDE.md Removing the Integration.
   docs-triggers:
     status: exempt
     comment: The integration provides no triggers.
@@ -75,10 +75,10 @@ rules:
     comment: async_unload_entry unloads platforms; listeners use entry.async_on_unload (__init__.py).
   docs-configuration-parameters:
     status: done
-    comment: .github/README.md Options covers every options-flow field.
+    comment: docs/USER_GUIDE.md Options covers every options-flow field.
   docs-installation-parameters:
-    status: todo
-    comment: .github/README.md Setup omits the Entity ID Prefix field asked in the model step (strings.json config.step.model).
+    status: done
+    comment: docs/USER_GUIDE.md Setup parameters describes every config-flow field (strings.json config.step).
   entity-unavailable:
     status: todo
     comment: Deliberate deviation (#178). Software version, last boot time and system-info sensors stay available and hold their last value during an outage (sensor.py _StickyAvailabilityMixin); measurement sensors go unavailable.
@@ -113,25 +113,25 @@ rules:
     comment: Depends on discovery.
   docs-data-update:
     status: done
-    comment: .github/README.md Options states poll and health intervals, defaults and limits.
+    comment: docs/USER_GUIDE.md Options states poll and health intervals, defaults and limits.
   docs-examples:
     status: done
     comment: docs/EXAMPLES.md, docs/examples/automations.
   docs-known-limitations:
     status: done
-    comment: .github/README.md Known Limitations.
+    comment: docs/USER_GUIDE.md Known Limitations.
   docs-supported-devices:
     status: done
     comment: .github/README.md Supported Modems and the generated catalog index.
   docs-supported-functions:
     status: done
-    comment: .github/README.md Available Sensors, Controls, Services.
+    comment: docs/USER_GUIDE.md Available Sensors, Controls, Services.
   docs-troubleshooting:
     status: done
     comment: docs/TROUBLESHOOTING.md.
   docs-use-cases:
     status: done
-    comment: .github/README.md At a Glance and Features; docs/EXAMPLES.md.
+    comment: .github/README.md What it does; docs/EXAMPLES.md.
   dynamic-devices:
     status: exempt
     comment: One static device per config entry, tied to the entry's lifecycle.

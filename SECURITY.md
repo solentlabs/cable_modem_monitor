@@ -61,7 +61,7 @@ When using Cable Modem Monitor:
 - **Read-Only Access**: This integration only reads data from your modem and does not modify its configuration (except for the optional restart button feature)
 - **Local Network**: The integration communicates only with devices on your local network
 - **No Cloud Services**: All data stays local - no information is sent to external services
-- **Authentication**: Supports the login methods listed in the [README](.github/README.md); credentials are sent only to the modem
+- **Authentication**: Supports the login methods listed in the [User Guide](docs/USER_GUIDE.md#supported-logins); credentials are sent only to the modem
 
 ### Security-Related Configuration
 

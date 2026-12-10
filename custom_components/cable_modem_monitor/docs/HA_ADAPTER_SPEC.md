@@ -316,7 +316,7 @@ would destroy history a user may want, so we leave it to them. HA has
 no quality-scale rule in either direction; this is a deliberate design
 choice, not a cited best practice.
 
-**User-facing removal instructions** live in `.github/README.md`
+**User-facing removal instructions** live in `docs/USER_GUIDE.md`
 § Removing the Integration, satisfying HA's Bronze
 [`docs-removal-instructions`](https://developers.home-assistant.io/docs/core/integration-quality-scale/rules/docs-removal-instructions/)
 rule (which covers documenting removal only — it says nothing about
