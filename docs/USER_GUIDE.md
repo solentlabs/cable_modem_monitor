@@ -148,6 +148,8 @@ Channel sensor naming depends on the **Channel Identity** mode you picked at set
   - Example: `sensor.cable_modem_us_atdma_ch_3_frequency`
   - DOCSIS 3.1 modems also have OFDM/OFDMA channels: `sensor.cable_modem_ds_ofdm_ch_1_power`
 
+Channel sensor display names follow the same split: `DS Ch 32 Power` in Channel Number mode, `DS QAM Ch 32 Power` in Channel ID mode. DS is downstream, US is upstream.
+
 Channel Identity is set when you add the integration; to switch it, see [Known Limitations](#known-limitations).
 
 ### Modem Status
@@ -200,6 +202,28 @@ Replace `{type}` with channel type (atdma, ofdma) and `X` with the channel numbe
 - `sensor.cable_modem_us_{type}_ch_X_power`: Transmit power level in dBmV
 - `sensor.cable_modem_us_{type}_ch_X_frequency`: Channel frequency (MHz on Home Assistant 2026.5 and later, Hz before)
 
+### DOCSIS Channel Types
+
+| Channel Type | Direction | DOCSIS | Description |
+| ------------- | ----------- | -------- | ------------- |
+| **QAM** | Downstream | 3.0/3.1 | Traditional downstream (256-QAM or 1024-QAM) |
+| **OFDM** | Downstream | 3.1 | High-capacity DOCSIS 3.1 downstream (4096-QAM) |
+| **ATDMA** | Upstream | 3.0/3.1 | Traditional upstream |
+| **OFDMA** | Upstream | 3.1 | High-capacity DOCSIS 3.1 upstream |
+
+**DOCSIS 3.0 modems:** Only have QAM (downstream) and ATDMA (upstream) channels.
+**DOCSIS 3.1 modems:** Have both traditional channels (QAM/ATDMA) and high-capacity channels (OFDM/OFDMA).
+
+### Sensor Attributes
+
+Each channel sensor exposes the channel's other fields as attributes, for example:
+
+- `channel_id`: CMTS-assigned channel identifier (stable per frequency)
+- `channel_number`: The channel's position in the modem's table
+- `channel_type`: Modulation type (qam, ofdm, atdma, ofdma)
+- `frequency`: Channel frequency in Hz (on every channel sensor except the frequency sensor itself)
+- `lock_status`, `modulation`, `symbol_rate`: where the modem reports them
+
 ### Controls
 
 The integration registers two buttons under the modem device, plus Restart where the modem supports it:
@@ -210,7 +234,7 @@ The integration registers two buttons under the modem device, plus Restart where
 
 ### Services
 
-- **`cable_modem_monitor.generate_dashboard_card`**: Generates the YAML for one Lovelace card tailored to your modem's channel layout, to paste into a dashboard through Add card > By card > Manual. Configurable: which graphs to include (status card, downstream/upstream power/SNR/frequency, errors, latency), `graph_hours` window (1–168), and short-title mode.
+- **`cable_modem_monitor.generate_dashboard_card`**: Generates the YAML for one Lovelace card tailored to your modem's channels. Steps and options are in [Dashboard Card Generator](EXAMPLES.md#dashboard-card-generator).
 - **`cable_modem_monitor.request_refresh`**: Triggers an immediate data poll for the selected device.
 - **`cable_modem_monitor.request_health_check`**: Runs an immediate health probe (ICMP and TCP, plus HTTP where the modem supports it) outside the regular cadence.
 - **`cable_modem_monitor.convert_channel_identity`**: Renames recorder statistics from the previous Channel Identity mode to the current one, so historical graphs survive a remove-and-re-add in the other mode. Modem must be online.
