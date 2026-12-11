@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **SDMC NE6037 Restart confirmed on hardware (#215)**, on
+  3.14.15-beta.12.
+
 ### Changed
 
 - **The ping check no longer needs the `ping` command.** It sends its
