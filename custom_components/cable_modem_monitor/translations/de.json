@@ -284,6 +284,10 @@
           "catalog_test_failed": "Die Projektkonfiguration ist mit deinem Modem fehlgeschlagen. Deine eigene Konfiguration bleibt in Gebrauch; der Bericht steht im Home Assistant-Protokoll."
         }
       }
+    },
+    "ping_unavailable": {
+      "title": "Ping ist nicht verfügbar",
+      "description": "Home Assistant kann keinen Ping senden: Kein ICMP-Socket ist erlaubt, und es gibt keinen `ping`-Befehl im `PATH`. Cable Modem Monitor prüft deine Modems nur über TCP und kann die Ping-Latenz nicht messen.\n\nUm Ping einzuschalten, installiere den `ping`-Befehl (unter NixOS `\"ping\"` zu `services.home-assistant.extraComponents` hinzufügen) oder erlaube unprivilegierte ICMP-Sockets mit `net.ipv4.ping_group_range`. Starte danach Home Assistant neu und drücke bei jedem Modem die Schaltfläche **Reset Entities**."
     }
   },
   "selector": {

@@ -284,6 +284,10 @@
           "catalog_test_failed": "Konfiguracja projektu nie zadziałała na twoim modemie. Nadal używana jest twoja własna konfiguracja; raport znajdziesz w dzienniku Home Assistant."
         }
       }
+    },
+    "ping_unavailable": {
+      "title": "Ping jest niedostępny",
+      "description": "Home Assistant nie może wysyłać pingów: żadne gniazdo ICMP nie jest dozwolone, a w `PATH` nie ma polecenia `ping`. Cable Modem Monitor sprawdza modemy tylko przez TCP i nie może zmierzyć opóźnienia ping.\n\nAby włączyć ping, zainstaluj polecenie `ping` (w NixOS dodaj `\"ping\"` do `services.home-assistant.extraComponents`) albo zezwól na nieuprzywilejowane gniazda ICMP przez `net.ipv4.ping_group_range`. Następnie uruchom ponownie Home Assistant i naciśnij przycisk **Reset Entities** każdego modemu."
     }
   },
   "selector": {

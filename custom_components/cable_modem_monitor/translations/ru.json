@@ -284,6 +284,10 @@
           "catalog_test_failed": "Конфигурация проекта не прошла проверку на вашем модеме. Остаётся ваша собственная конфигурация; отчёт находится в журнале Home Assistant."
         }
       }
+    },
+    "ping_unavailable": {
+      "title": "Ping недоступен",
+      "description": "Home Assistant не может отправлять ping: ни один ICMP-сокет не разрешён, а команды `ping` нет в `PATH`. Cable Modem Monitor проверяет модемы только по TCP и не может измерить задержку ping.\n\nЧтобы включить ping, установите команду `ping` (в NixOS добавьте `\"ping\"` в `services.home-assistant.extraComponents`) или разрешите непривилегированные ICMP-сокеты через `net.ipv4.ping_group_range`. Затем перезапустите Home Assistant и нажмите кнопку **Reset Entities** у каждого модема."
     }
   },
   "selector": {

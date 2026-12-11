@@ -11,7 +11,7 @@ would corrupt the metric).
 Use case coverage:
 - UC-50: Normal health check — both probes
 - UC-53: Outage detection between data polls
-- UC-54: ICMP blocked network
+- UC-54: ICMP blocked network; a host that can send no ICMP is not blocked
 - UC-55: Degraded — TCP fails, ICMP succeeds
 - UC-56: Both probes disabled
 - UC-57: Health during restart — independent
@@ -45,6 +45,13 @@ def _mock_tcp_socket():
     """
     mock_sock = MagicMock()
     with patch(f"{_MODULE}.socket.create_connection", return_value=mock_sock):
+        yield
+
+
+@pytest.fixture(autouse=True)
+def _icmp_available():
+    """Treat the test host as able to send ICMP, so probes reach the mocked echo."""
+    with patch(f"{_MODULE}.icmp_available", return_value=True):
         yield
 
 
@@ -317,6 +324,18 @@ class TestUC54ICMPBlocked:
         info = monitor.ping()
 
         assert info.health_status == HealthStatus.ICMP_BLOCKED
+
+    @patch(f"{_MODULE}.icmp_echo")
+    def test_host_without_icmp_is_not_blocked(self, mock_echo: MagicMock) -> None:
+        """An entry stored with ICMP on a host that can send none: ICMP not run, status from TCP."""
+        monitor, session = _make_monitor()
+        session.head.return_value = _mock_http_response()
+        with patch(f"{_MODULE}.icmp_available", return_value=False):
+            info = monitor.ping()
+
+        mock_echo.assert_not_called()
+        assert info.icmp_latency_ms is None
+        assert info.health_status == HealthStatus.RESPONSIVE
 
 
 # ------------------------------------------------------------------

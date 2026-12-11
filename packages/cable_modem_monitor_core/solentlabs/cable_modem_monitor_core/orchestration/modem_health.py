@@ -36,7 +36,10 @@ import time
 import requests
 
 from ..connectivity import create_session
-from ..icmp import echo as icmp_echo
+from ..icmp import (
+    available as icmp_available,
+    echo as icmp_echo,
+)
 from .events import HealthStatusReport
 from .logging import log_event
 from .models import HealthInfo
@@ -153,7 +156,9 @@ class HealthMonitor:
         http_bytes: int | None = None
 
         # ICMP probe — independent layer, runs regardless of collection state.
-        if self._supports_icmp:
+        # A host that can send no ICMP at all says nothing about the modem,
+        # so the probe counts as not run and status comes from TCP.
+        if self._supports_icmp and icmp_available():
             icmp_ok, icmp_ms = self._probe_icmp()
 
         # TCP and HEAD probes share a skip gate: while a collection is

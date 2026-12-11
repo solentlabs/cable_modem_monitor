@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **SDMC NE6037 Restart confirmed on hardware (#215)**, on
   3.14.15-beta.12.
+- **Home Assistant now says when it can't send ping at all.** With no
+  ICMP socket permitted and no `ping` command, a Repairs issue explains
+  how to turn ping on, and the status no longer reads ICMP Blocked for
+  a modem set up while ping still worked. Before, the Ping Latency
+  sensor was just missing, or the status blamed the network.
 
 ### Changed
 

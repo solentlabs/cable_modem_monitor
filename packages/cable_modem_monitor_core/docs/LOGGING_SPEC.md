@@ -406,7 +406,9 @@ reason; adding an event type for them would not improve diagnostics.
 | `orchestration/actions/hnap_action.py` | `"Interpolated %s: ${%s} → ..."` (DEBUG ×2) | Variable interpolation detail for action payload construction. |
 | `auth/form.py` | `"Login form action not found on %s..."` (ERROR) | A declared source that stopped resolving is a config defect; the static action keeps the login working, so the login does not fail. |
 | `auth/form_pbkdf2.py` | `"CSRF cookie %r absent after login..."` (ERROR) | A declared `csrf_source: cookie` that yields nothing is a config defect; the modem accepted the login, so the login does not fail. |
-| `orchestration/modem_health.py` | ICMP/HTTP probe debug calls (DEBUG ×4) | Individual probe failures below the aggregate `HealthStatusReport` signal. Documented above in § probe/health. |
+| `orchestration/modem_health.py` | HTTP HEAD probe debug call (DEBUG) | Individual probe failures below the aggregate `HealthStatusReport` signal. Documented above in § probe/health. |
+| `icmp.py` | Socket mode chosen, socket error, `ping` command failure (DEBUG ×4) | Individual ICMP failures below the aggregate `HealthStatusReport` signal. |
+| `icmp.py` | `"ICMP unavailable: ..."` (WARNING, once per process) | A fact about the host, not the modem: no ICMP socket is permitted and no `ping` command is on `PATH`. The HA adapter shows it as the `ping_unavailable` repair issue. |
 
 ## Test pattern
 

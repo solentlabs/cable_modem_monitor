@@ -21,6 +21,7 @@ import pytest
 from homeassistant.config_entries import SOURCE_REAUTH
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryError, HomeAssistantError
+from solentlabs.cable_modem_monitor_core.icmp import available as icmp_available
 from solentlabs.cable_modem_monitor_core.models.modem_config import ModemConfig
 from solentlabs.cable_modem_monitor_core.orchestration.models import (
     ModemIdentity,
@@ -282,16 +283,12 @@ async def test_setup_entry_catalog_failure():
     """
     hass = MagicMock()
 
-    call_count = 0
-
     async def _mock_executor_job(func, *args):
-        nonlocal call_count
-        call_count += 1
-        if call_count == 1:
-            # First call: _get_package_versions
-            return "core: v1.0.0, catalog: v1.0.0"
-        # Second call: _create_core_components — raises
-        raise FileNotFoundError("modem.yaml not found")
+        if func is _create_core_components:
+            raise FileNotFoundError("modem.yaml not found")
+        if func is icmp_available:
+            return True
+        return "core: v1.0.0, catalog: v1.0.0"  # _get_package_versions
 
     hass.async_add_executor_job = _mock_executor_job
 

@@ -284,6 +284,10 @@
           "catalog_test_failed": "De projectconfiguratie werkte niet op je modem. Je eigen configuratie blijft in gebruik; het rapport staat in het Home Assistant-logboek."
         }
       }
+    },
+    "ping_unavailable": {
+      "title": "Ping is niet beschikbaar",
+      "description": "Home Assistant kan geen ping versturen: er is geen ICMP-socket toegestaan en er staat geen `ping`-opdracht in het `PATH`. Cable Modem Monitor controleert je modems alleen via TCP en kan de ping-latentie niet meten.\n\nOm ping in te schakelen, installeer je de `ping`-opdracht (voeg op NixOS `\"ping\"` toe aan `services.home-assistant.extraComponents`) of sta je niet-geprivilegieerde ICMP-sockets toe met `net.ipv4.ping_group_range`. Herstart daarna Home Assistant en druk bij elk modem op de knop **Reset Entities**."
     }
   },
   "selector": {

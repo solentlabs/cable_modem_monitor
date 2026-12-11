@@ -1,4 +1,4 @@
-"""Tests for icmp.echo(): socket mode selection, socket echo, and the ping-command fallback.
+"""Tests for icmp.echo(): socket mode selection, availability, socket echo, and the ping-command fallback.
 
 See ORCHESTRATION_SPEC.md § Probe Strategy (How ICMP is sent).
 """
@@ -27,10 +27,12 @@ def _set_outcome(mock: MagicMock, outcome: object) -> None:
 
 @pytest.fixture(autouse=True)
 def _fresh_mode_cache() -> Iterator[None]:
-    """Clear the cached socket mode so each test chooses it afresh."""
+    """Clear the cached socket mode and availability so each test chooses afresh."""
     icmp.socket_mode.cache_clear()
+    icmp.available.cache_clear()
     yield
     icmp.socket_mode.cache_clear()
+    icmp.available.cache_clear()
 
 
 # =============================================================================
@@ -86,6 +88,62 @@ def test_socket_mode_is_chosen_once() -> None:
         icmp.socket_mode()
         icmp.socket_mode()
     assert mock_ping.call_count == 1
+
+
+# =============================================================================
+# available(): a socket or the ping command
+# =============================================================================
+#
+# ┌──────────────┬─────────────────┬──────────┬──────────┬──────────────────────┐
+# │ socket_mode  │ ping on PATH    │ expected │ warns    │ description          │
+# ├──────────────┼─────────────────┼──────────┼──────────┼──────────────────────┤
+# │ True         │ no              │ True     │ no       │ raw socket           │
+# │ False        │ no              │ True     │ no       │ datagram socket      │
+# │ None         │ yes             │ True     │ no       │ command fallback     │
+# │ None         │ no              │ False    │ yes      │ ICMP impossible      │
+# └──────────────┴─────────────────┴──────────┴──────────┴──────────────────────┘
+#
+# fmt: off
+AVAILABLE_CASES = [
+    # (socket_mode, which("ping"),   expected, warns, id)
+    (True,          None,            True,     False, "raw"),
+    (False,         None,            True,     False, "datagram"),
+    (None,          "/usr/bin/ping", True,     False, "command"),
+    (None,          None,            False,    True,  "none"),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(
+    "mode, which, expected, warns",
+    [c[:4] for c in AVAILABLE_CASES],
+    ids=[c[4] for c in AVAILABLE_CASES],
+)
+def test_available(
+    mode: bool | None, which: str | None, expected: bool, warns: bool, caplog: pytest.LogCaptureFixture
+) -> None:
+    """ICMP is available through any socket or the command; with neither, a warning says so."""
+    with (
+        patch(f"{_MODULE}.socket_mode", return_value=mode),
+        patch(f"{_MODULE}.shutil.which", return_value=which),
+    ):
+        assert icmp.available() is expected
+    assert ("ICMP unavailable" in caplog.text) is warns
+
+
+def test_unavailable_warns_once_and_sends_nothing(caplog: pytest.LogCaptureFixture) -> None:
+    """With no socket and no command, echo reports no reply and the warning is logged once."""
+    with (
+        patch(f"{_MODULE}.socket_mode", return_value=None),
+        patch(f"{_MODULE}.shutil.which", return_value=None),
+        patch(f"{_MODULE}.icmplib.ping") as mock_ping,
+        patch(f"{_MODULE}.subprocess.run") as mock_run,
+    ):
+        assert icmp.echo(_HOST, timeout=3) == (False, None)
+        assert icmp.echo(_HOST, timeout=3) == (False, None)
+    mock_ping.assert_not_called()
+    mock_run.assert_not_called()
+    assert caplog.text.count("ICMP unavailable") == 1
 
 
 # =============================================================================
@@ -170,6 +228,7 @@ def test_echo_command(outcome: object, expected: tuple[bool, float | None]) -> N
     """With no socket available, echo runs the ping command and parses its round-trip time."""
     with (
         patch(f"{_MODULE}.socket_mode", return_value=None),
+        patch(f"{_MODULE}.shutil.which", return_value="/usr/bin/ping"),
         patch(f"{_MODULE}.icmplib.ping") as mock_ping,
         patch(f"{_MODULE}.subprocess.run") as mock_run,
     ):

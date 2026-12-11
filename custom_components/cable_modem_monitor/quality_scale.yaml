@@ -158,7 +158,7 @@ rules:
     comment: Deliberate. No async_step_reconfigure; host and credentials change in the options flow (custom_components/cable_modem_monitor/docs/CONFIG_FLOW_SPEC.md).
   repair-issues:
     status: done
-    comment: Fixable repair issue when a custom config's catalog file changes (repairs.py).
+    comment: Fixable repair issue when a custom config's catalog file changes (repairs.py); a warning issue when the install can send no ping (ping_issue.py).
   stale-devices:
     status: exempt
     comment: One static device per config entry, tied to the entry's lifecycle.

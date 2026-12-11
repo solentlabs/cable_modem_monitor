@@ -170,6 +170,13 @@ async_setup_entry(hass, entry)
  │     adopt the catalog file, raise a repair, or keep the user's text
  │     (CONFIG_FLOW_SPEC.md § Custom Config Setup)
  │
+ ├─ 0a. Ping check (ping_issue.py)
+ │      Core's icmp.available() is False → raise the ping_unavailable
+ │      repair issue: no ICMP socket and no ping command, so ping
+ │      checks are off. True → delete it. Availability is decided once
+ │      per process, so the issue clears after a restart that finds ping,
+ │      or when the last entry is removed (async_remove_entry).
+ │
  ├─ 1. Load configs from catalog
  │     catalog_path / manufacturer / model / modem[-variant].yaml
  │     (a custom entry's custom_modem_yaml replaces the variant file)
@@ -1667,6 +1674,7 @@ The HA adapter layer consists of these modules:
 | `sensor.py` | Entity classes for all sensor types |
 | `button.py` | Restart, Update, Reset Entities buttons |
 | `config_flow.py` | Setup wizard and options flow |
+| `ping_issue.py` | `ping_unavailable` repair issue when the install can send no ICMP at all |
 | `config_flow_helpers.py` | Validation pipeline, probe detection, auth setup-param detection — async wrappers around Core I/O |
 | `diagnostics.py` | Diagnostics download combining Core + HA-side data |
 | `const.py` | Domain constants, config keys, defaults |
