@@ -25,7 +25,9 @@ The Marketplace is built into Home Assistant 2026.11 and later. On earlier versi
 
 ### NixOS
 
-The integration is packaged in nixpkgs as `home-assistant-custom-components.cable_modem_monitor`. Add it to `services.home-assistant.customComponents`, and add `"ping"` to `services.home-assistant.extraComponents` so the ICMP health check can find the `ping` command. If the integration was set up before that, press the modem's **Reset Entities** button to re-detect ping.
+The integration is packaged in nixpkgs as `home-assistant-custom-components.cable_modem_monitor`. Add it to `services.home-assistant.customComponents`.
+
+The ping check sends its echo through an ICMP socket and falls back to the `ping` command only when no socket is allowed. If the modem answers ping but no Ping Latency sensor appears, add `"ping"` to `services.home-assistant.extraComponents`, which puts the `ping` command on Home Assistant's `PATH`, then press the modem's **Reset Entities** button.
 
 ### Testing a Beta Release
 

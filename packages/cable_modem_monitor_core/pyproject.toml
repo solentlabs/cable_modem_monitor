@@ -12,6 +12,7 @@ dependencies = [
     "beautifulsoup4>=4.12",
     "pyyaml>=6.0.2",
     "defusedxml>=0.7.1",
+    "icmplib>=3.0,<4",
     "pydantic>=2.0",
     "requests>=2.32.3",
 ]

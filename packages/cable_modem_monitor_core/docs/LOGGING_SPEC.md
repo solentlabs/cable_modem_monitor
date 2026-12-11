@@ -188,7 +188,7 @@ Fields — `StuckSessionCleared`: `model`, `failures: int`
 | `HealthStatusReport` | internally-determined¹ | Health status derived from probes |
 | `HealthRecoveryDetected` | INFO | Modem recovered from degraded state |
 
-Individual probe failures (ICMP subprocess timeout, OS error, HTTP HEAD
+Individual probe failures (ICMP timeout, socket or OS error, HTTP HEAD
 failure) are direct `_logger.debug` calls — implementation detail
 below the aggregate status signal. When probes fail consistently, the
 status transitions to DEGRADED or UNRESPONSIVE and `HealthStatusReport`

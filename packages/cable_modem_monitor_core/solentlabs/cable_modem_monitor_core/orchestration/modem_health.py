@@ -30,25 +30,19 @@ UC-50 through UC-59a.
 from __future__ import annotations
 
 import logging
-import platform
-import re
 import socket
-import subprocess
 import time
 
 import requests
 
 from ..connectivity import create_session
+from ..icmp import echo as icmp_echo
 from .events import HealthStatusReport
 from .logging import log_event
 from .models import HealthInfo
 from .signals import HealthStatus
 
 _logger = logging.getLogger(__name__)
-
-# Pattern to extract round-trip time from ping output.
-# Matches "time=4.12 ms", "time=0.5ms", "time<1ms" (Windows).
-_PING_TIME_RE = re.compile(r"time[=<](\d+(?:\.\d+)?)\s*ms", re.IGNORECASE)
 
 
 class HealthMonitor:
@@ -300,35 +294,8 @@ class HealthMonitor:
     # ------------------------------------------------------------------
 
     def _probe_icmp(self) -> tuple[bool, float | None]:
-        """Run an ICMP ping probe.
-
-        Returns:
-            Tuple of (success, latency_ms). latency_ms is None on
-            failure or if output parsing fails.
-        """
-        cmd = self._build_ping_command()
-        try:
-            result = subprocess.run(
-                cmd,
-                capture_output=True,
-                text=True,
-                timeout=self._timeout + 2,
-                check=False,
-            )
-            success = result.returncode == 0
-            latency_ms: float | None = None
-
-            if success:
-                latency_ms = self._parse_ping_latency(result.stdout)
-
-            return success, latency_ms
-
-        except subprocess.TimeoutExpired:
-            _logger.debug("ICMP probe [%s]: subprocess timeout (%ds)", self._model, self._timeout)
-            return False, None
-        except OSError as exc:
-            _logger.debug("ICMP probe [%s]: OS error — %s", self._model, exc)
-            return False, None
+        """Send one ICMP echo; return (replied, latency_ms or None)."""
+        return icmp_echo(self._host, timeout=self._timeout)
 
     def _measure_tcp_connect(self) -> float | None:
         """Measure TCP connection setup time to the modem.
@@ -428,27 +395,6 @@ class HealthMonitor:
     # ------------------------------------------------------------------
     # Internal — helpers
     # ------------------------------------------------------------------
-
-    def _build_ping_command(self) -> list[str]:
-        """Build platform-specific ping command."""
-        system = platform.system().lower()
-        if system == "windows":
-            return ["ping", "-n", "1", "-w", str(self._timeout * 1000), self._host]
-        if system == "darwin":
-            return ["ping", "-c", "1", "-t", str(self._timeout), self._host]
-        # Linux and other POSIX
-        return ["ping", "-c", "1", "-W", str(self._timeout), self._host]
-
-    def _parse_ping_latency(self, stdout: str) -> float | None:
-        """Extract round-trip time from ping output.
-
-        Returns None if the pattern is not found (unexpected format).
-        """
-        match = _PING_TIME_RE.search(stdout)
-        if match:
-            return float(match.group(1))
-        _logger.debug("ICMP probe [%s]: could not parse latency from output", self._model)
-        return None
 
     @staticmethod
     def _extract_host(base_url: str) -> str:

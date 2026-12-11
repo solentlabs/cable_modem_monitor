@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The ping check no longer needs the `ping` command.** It sends its
+  echo through an ICMP socket, in the order Home Assistant's Ping
+  integration uses, and runs the `ping` command only when no socket is
+  allowed, so an install without the command can still measure ping
+  latency where it permits an unprivileged ICMP socket. Setup and the
+  health check now share one ping, so setup also uses the right flags
+  on Windows.
+
 ## [3.14.15-beta.12] - 2026-12-07
 
 ### Added
