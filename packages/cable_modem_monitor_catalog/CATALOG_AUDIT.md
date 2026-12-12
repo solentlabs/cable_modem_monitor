@@ -2,7 +2,7 @@
 
 > Auto-generated. Run `scripts/generate_catalog_index.py` to refresh.
 
-**54 configurations supported** — 41 confirmed on real hardware, 13 awaiting verification.
+**54 configurations supported** — 42 confirmed on real hardware, 12 awaiting verification.
 
 ---
 
@@ -90,7 +90,6 @@ May have open repair work — review individually.
 | SB6190 | HTML | Comcast, Cox, Spectrum, TWC | — | n/a | not captured |
 | SB8200 (cookie) | HTML | Spectrum | — | n/a | captured |
 | SB8200 (url-token) | HTML | Comcast, Cox, Spectrum, Xfinity | synthetic | n/a | captured |
-| SB8200 (No Authentication) | HTML | Service Electric Cablevision | synthetic | n/a | not captured |
 | CM1200 | HTML | Comcast, Spectrum, Cox | — | n/a | captured |
 
 ## Confirmed
@@ -110,6 +109,7 @@ Entries with an open capability gap are listed above, not here.
 | SB6183 | HTML | Comcast, Cox, Spectrum, Xfinity, Mediacom | synthetic | n/a | captured |
 | SB6190 (form-nonce) | HTML | Comcast, Spectrum | — | n/a | not captured |
 | SB8200 (body-token) | HTML | Spectrum | — | n/a | captured |
+| SB8200 (No Authentication) | HTML | Service Electric Cablevision, Spectrum | synthetic | n/a | not captured |
 | SB8200 (Form Login CBN) | CBN | Comcast, Cox, Spectrum, Xfinity | — | not captured | captured |
 | SB8200 (HNAP) | HNAP | Cox | — | n/a | captured |
 | SB8200 (php) | HTML | RCN | — | n/a | captured |

@@ -1,0 +1,120 @@
+{
+  "verified_at": "2026-12-12",
+  "version": "3.14.15",
+  "config_entry": {
+    "title": "ARRIS SB8200 (192.168.100.1)",
+    "host": "192.168.100.1",
+    "manufacturer": "ARRIS",
+    "model": "SB8200",
+    "variant": null,
+    "protocol": "http",
+    "legacy_ssl": false,
+    "has_credentials": false,
+    "supports_icmp": true,
+    "supports_head": false,
+    "channel_identity": "id"
+  },
+  "core_diagnostics": {
+    "poll_duration": 6.73565514800066,
+    "auth_failure_streak": 0,
+    "circuit_breaker_open": false,
+    "circuit_trip_signal": null,
+    "session_is_valid": true,
+    "auth_strategy": "none",
+    "connectivity_streak": 0,
+    "connectivity_backoff_remaining": 0,
+    "stale_session_recovery_streak": 0,
+    "session_reuse_disabled": false,
+    "resource_fetches": [
+      {
+        "path": "/cmconnectionstatus.html",
+        "duration_ms": 6564.7,
+        "size_bytes": 13022,
+        "status_code": 200,
+        "content_type": "text/html"
+      },
+      {
+        "path": "/cmswinfo.html",
+        "duration_ms": 63.7,
+        "size_bytes": 3908,
+        "status_code": 200,
+        "content_type": "text/html"
+      }
+    ],
+    "last_poll_at": "2026-12-12T19:54:27.976782+00:00",
+    "last_stub_body": {},
+    "system_info_fields_missing": [],
+    "system_info_fields_failed": {},
+    "login_page_drift": []
+  },
+  "data_coordinator": {
+    "last_update_success": true,
+    "update_interval": "0:01:00"
+  },
+  "health_coordinator": {
+    "last_update_success": true,
+    "update_interval": "0:00:30"
+  },
+  "modem_data": {
+    "connection_status": "online",
+    "collector_signal": "ok",
+    "health_status": "responsive",
+    "icmp_latency_ms": 3.756,
+    "tcp_latency_ms": 8.282535998660023,
+    "http_latency_ms": null,
+    "error": ""
+  },
+  "system_info": {
+    "docsis_status": "Operational",
+    "model_name": "SB8200",
+    "hardware_version": "6",
+    "software_version": "AB01.01.009.36.02_022720_183.0A.NSH",
+    "system_uptime": "15 days 18h:52m:38s",
+    "downstream_channel_count": 33,
+    "upstream_channel_count": 3,
+    "total_corrected": 19965260,
+    "total_uncorrected": 36188231,
+    "rate_corrected": 0.0,
+    "rate_uncorrected": 0.0
+  },
+  "downstream_channels": [
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 32, "channel_number": 1, "modulation": "QAM256", "frequency": 561000000, "power": 3.6, "snr": 41.3, "corrected": 2415, "uncorrected": 2473},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 1, "channel_number": 2, "modulation": "QAM256", "frequency": 321000000, "power": 5.7, "snr": 42.5, "corrected": 6838, "uncorrected": 4029},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 2, "channel_number": 3, "modulation": "QAM256", "frequency": 327000000, "power": 5.7, "snr": 42.4, "corrected": 8301, "uncorrected": 5129},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 3, "channel_number": 4, "modulation": "QAM256", "frequency": 333000000, "power": 5.8, "snr": 42.6, "corrected": 15949, "uncorrected": 6420},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 4, "channel_number": 5, "modulation": "QAM256", "frequency": 339000000, "power": 5.5, "snr": 41.6, "corrected": 8511096, "uncorrected": 9376269},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 5, "channel_number": 6, "modulation": "QAM256", "frequency": 345000000, "power": 5.4, "snr": 41.2, "corrected": 5680911, "uncorrected": 13078731},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 6, "channel_number": 7, "modulation": "QAM256", "frequency": 351000000, "power": 5.6, "snr": 42.6, "corrected": 5343322, "uncorrected": 13582778},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 7, "channel_number": 8, "modulation": "QAM256", "frequency": 357000000, "power": 5.5, "snr": 42.6, "corrected": 3993, "uncorrected": 6766},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 8, "channel_number": 9, "modulation": "QAM256", "frequency": 363000000, "power": 5.3, "snr": 42.5, "corrected": 4185, "uncorrected": 6001},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 9, "channel_number": 10, "modulation": "QAM256", "frequency": 369000000, "power": 5.0, "snr": 42.4, "corrected": 5546, "uncorrected": 6340},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 10, "channel_number": 11, "modulation": "QAM256", "frequency": 375000000, "power": 5.1, "snr": 42.5, "corrected": 6702, "uncorrected": 5710},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 11, "channel_number": 12, "modulation": "QAM256", "frequency": 381000000, "power": 4.9, "snr": 42.5, "corrected": 8661, "uncorrected": 6511},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 12, "channel_number": 13, "modulation": "QAM256", "frequency": 387000000, "power": 4.7, "snr": 42.2, "corrected": 9641, "uncorrected": 6604},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 13, "channel_number": 14, "modulation": "QAM256", "frequency": 393000000, "power": 4.6, "snr": 42.3, "corrected": 8781, "uncorrected": 5599},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 14, "channel_number": 15, "modulation": "QAM256", "frequency": 399000000, "power": 4.8, "snr": 42.5, "corrected": 5430, "uncorrected": 3861},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 15, "channel_number": 16, "modulation": "QAM256", "frequency": 405000000, "power": 4.8, "snr": 42.4, "corrected": 4151, "uncorrected": 4030},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 16, "channel_number": 17, "modulation": "QAM256", "frequency": 411000000, "power": 4.9, "snr": 42.6, "corrected": 3523, "uncorrected": 4628},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 17, "channel_number": 18, "modulation": "QAM256", "frequency": 417000000, "power": 4.9, "snr": 42.5, "corrected": 3988, "uncorrected": 6243},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 18, "channel_number": 19, "modulation": "QAM256", "frequency": 423000000, "power": 4.9, "snr": 42.4, "corrected": 5384, "uncorrected": 7181},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 19, "channel_number": 20, "modulation": "QAM256", "frequency": 429000000, "power": 4.9, "snr": 42.4, "corrected": 13208, "uncorrected": 16182},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 20, "channel_number": 21, "modulation": "QAM256", "frequency": 435000000, "power": 4.9, "snr": 42.4, "corrected": 7426, "uncorrected": 13465},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 21, "channel_number": 22, "modulation": "QAM256", "frequency": 453000000, "power": 4.7, "snr": 42.2, "corrected": 5553, "uncorrected": 3678},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 22, "channel_number": 23, "modulation": "QAM256", "frequency": 459000000, "power": 4.8, "snr": 42.4, "corrected": 7162, "uncorrected": 3380},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 23, "channel_number": 24, "modulation": "QAM256", "frequency": 465000000, "power": 4.6, "snr": 42.1, "corrected": 8773, "uncorrected": 3910},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 24, "channel_number": 25, "modulation": "QAM256", "frequency": 471000000, "power": 4.6, "snr": 40.3, "corrected": 8114, "uncorrected": 3602},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 25, "channel_number": 26, "modulation": "QAM256", "frequency": 513000000, "power": 4.4, "snr": 41.9, "corrected": 3264, "uncorrected": 2938},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 26, "channel_number": 27, "modulation": "QAM256", "frequency": 519000000, "power": 4.3, "snr": 31.5, "corrected": 254660, "uncorrected": 3229},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 27, "channel_number": 28, "modulation": "QAM256", "frequency": 525000000, "power": 3.9, "snr": 33.8, "corrected": 4482, "uncorrected": 2991},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 28, "channel_number": 29, "modulation": "QAM256", "frequency": 531000000, "power": 3.8, "snr": 41.0, "corrected": 3875, "uncorrected": 2920},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 29, "channel_number": 30, "modulation": "QAM256", "frequency": 537000000, "power": 3.8, "snr": 40.8, "corrected": 3928, "uncorrected": 2689},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 30, "channel_number": 31, "modulation": "QAM256", "frequency": 549000000, "power": 3.6, "snr": 41.3, "corrected": 3198, "uncorrected": 1822},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 31, "channel_number": 32, "modulation": "QAM256", "frequency": 555000000, "power": 3.5, "snr": 41.3, "corrected": 2800, "uncorrected": 2122},
+    {"lock_status": "locked", "channel_type": "ofdm", "channel_id": 33, "channel_number": 33, "frequency": 573000000, "power": 3.6, "snr": 37.8, "corrected": 735192975, "uncorrected": 1105371}
+  ],
+  "upstream_channels": [
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 4, "channel_number": 1, "frequency": 19600000, "power": 40.0, "channel_width": 6400000},
+    {"lock_status": "locked", "channel_type": "qam", "channel_id": 3, "channel_number": 2, "frequency": 13200000, "power": 40.0, "channel_width": 6400000},
+    {"lock_status": "locked", "channel_type": "ofdma", "channel_id": 9, "channel_number": 3, "frequency": 22350000, "power": 37.0, "channel_width": 13950000}
+  ]
+}
