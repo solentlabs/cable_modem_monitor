@@ -431,14 +431,17 @@ has failed its reader.
 `Highlights` and `Upgrade Notes` carry a higher bar: those are read
 mid-update. A change can be real, logged, and still not belong there.
 
-## Critical Fixes
+### How an entry reads
 
-A critical fix ships as the next beta, like any other change: there is
-no hotfix release off a stable tag. Stable users get it at the next
-stable release, or sooner by turning on pre-releases in HACS. A stable
-patch would hide every beta in HACS until the next beta, since HACS
-lists only pre-releases published after the latest stable, and betas
-are the main release path.
+- `Highlights` and `Upgrade Notes` say what a user sees or must do.
+  Implementation (a library, a protocol name) stays in the detailed
+  sections.
+- Link everything an entry names, with full URLs, since the release
+  body is also read in HACS, which resolves no repo-relative paths: a
+  modem to its `modem.yaml` on `main`, an issue to `/issues/N`, a pull
+  request to `/pull/N`, a person to their GitHub profile.
+- Modem and configuration counts use the catalog README's basis, the
+  numbers a reader can check.
 
 ## Release Checklist
 
