@@ -90,6 +90,7 @@ from .custom_config import parse_modem_yaml
 from .lib.utils import get_device_name
 from .mapping_manager import ChannelMap, build_channel_map
 from .migrations import async_run_migrations, v2_2_frequency_statistics
+from .ping_issue import async_check_ping, async_remove_ping_issue_if_last
 from .recovery_adapter import attach_recovery_cadence_listener
 from .repairs import async_sync_with_catalog
 from .services import async_register_services
@@ -299,6 +300,9 @@ async def async_setup_entry(
     # Step 0: a custom config entry may return to the catalog file first.
     await async_sync_with_catalog(hass, entry)
 
+    # Step 0a: tell the user when this install cannot send ping at all.
+    await async_check_ping(hass)
+
     # Steps 1-5: Load config and create Core components (sync I/O)
     try:
         orchestrator, health_monitor, modem_identity, setup_keys = await hass.async_add_executor_job(
@@ -466,6 +470,7 @@ async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     managed by HA; Store payloads (e.g. the channel-bond baseline) are not.
     """
     await async_remove_bond_state(hass, entry.entry_id)
+    async_remove_ping_issue_if_last(hass, entry.entry_id)
 
 
 async def _async_update_listener(

@@ -8,7 +8,7 @@ files; this document explains the choices that shaped them.
 
 | Section | What it covers |
 |---------|----------------|
-| [Package Boundaries](#package-boundaries) | Runtime package split, dependency direction, where each piece lives, pruning Core's exported surface, specs citing the catalog rather than restating its coverage |
+| [Package Boundaries](#package-boundaries) | Runtime package split, dependency direction, where each piece lives, pruning Core's exported surface, ICMP through `icmplib`, specs citing the catalog rather than restating its coverage |
 | [Core Schema Model](#core-schema-model) | What enters Core's schema vs what stays user-side; catalog stores source-faithful strings and maps only observed values, display normalizes; derived and dynamic fields, health as its own structure |
 | [Transport and Constraint Model](#transport-and-constraint-model) | Transport as protocol identifier, JSON-RPC as a transport, generated constraint tables, implicit capabilities, shared protocol primitives, config as parameters |
 | [Auth Architecture](#auth-architecture) | Strategy discreteness, session lifecycle, CSRF token source, failure logging, credential reconfiguration as reconstruction |
@@ -244,6 +244,30 @@ declaration.
 receives pydantic as a transitive install. The `[mcp]` optional
 extra is removed; intake-pipeline heavy deps live in
 `cable_modem_monitor_catalog_tools`.
+
+---
+
+### ICMP goes through `icmplib`, not the `ping` command
+
+**Decision:** Core sends ICMP echo with `icmplib>=3.0,<4`: raw socket,
+then unprivileged datagram socket, then the `ping` command as the last
+resort ([ORCHESTRATION_SPEC.md § Probe Strategy](ORCHESTRATION_SPEC.md#probe-strategy)).
+
+**Rationale:** A required command on `PATH` is an install requirement
+Core cannot see. NixOS puts `ping` on Home Assistant's `PATH` only when
+the `ping` or `wake_on_lan` component is enabled, so the ICMP probe was
+silently off there. Home Assistant's own `ping` integration uses
+`icmplib` in this order and runs the command only as a fallback.
+`icmplib` is pure Python with no dependencies and handles the
+platform differences (Linux rewrites the echo identifier on datagram
+sockets; Windows has no unprivileged mode).
+
+**Constrains:** The range must admit Home Assistant's `ping`
+integration pin (`icmplib==3.0`), or the two would fight over the
+installed version. `icmplib` is LGPL-3.0, Core's one copyleft runtime
+dependency; Core imports it unmodified. Probes call
+the synchronous `icmplib.ping` from worker threads, never the event
+loop.
 
 ---
 

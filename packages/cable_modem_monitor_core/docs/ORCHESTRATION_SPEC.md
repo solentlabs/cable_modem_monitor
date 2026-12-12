@@ -1657,6 +1657,18 @@ same SSL knowledge that the setup flow discovered.
 **ICMP availability:** Some networks block ICMP. When
 `supports_icmp=False`, the ICMP probe is skipped entirely.
 
+**How ICMP is sent:** one echo request through `icmplib`, in the order
+Home Assistant's `ping` integration uses: a raw socket (needs root or
+`CAP_NET_RAW`), then an unprivileged ICMP datagram socket (Linux
+`net.ipv4.ping_group_range`, macOS), then the system `ping` command.
+The mode is chosen once per process by opening a socket that sends
+nothing. Setup discovery and the health probe share this one function
+(`icmp.echo`), so they cannot disagree about what works. When neither
+a socket nor the command is available, `icmp.available()` is False:
+`echo` reports no reply without trying, a warning is logged once, and
+the health check skips ICMP even for an entry stored with ICMP support,
+so status comes from TCP instead of blaming the network.
+
 ### Probe Discovery
 
 `supports_icmp`, `supports_head`, and `legacy_ssl` are **discovered

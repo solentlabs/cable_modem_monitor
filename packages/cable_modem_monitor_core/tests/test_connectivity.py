@@ -397,25 +397,18 @@ class TestTlsHandshake:
 
 
 class TestIcmp:
-    """ICMP ping probe."""
+    """Setup's ICMP check reports whether icmp.echo got a reply (mechanics in test_icmp.py)."""
 
-    @patch("solentlabs.cable_modem_monitor_core.connectivity.subprocess.run")
-    def test_ping_success(self, mock_run: MagicMock) -> None:
-        """Successful ping returns True."""
-        mock_run.return_value = MagicMock(returncode=0)
-        assert probe_icmp("192.168.100.1") is True
-
-    @patch("solentlabs.cable_modem_monitor_core.connectivity.subprocess.run")
-    def test_ping_blocked(self, mock_run: MagicMock) -> None:
-        """Blocked/timeout ping returns False."""
-        mock_run.return_value = MagicMock(returncode=1)
-        assert probe_icmp("192.168.100.1") is False
-
-    @patch("solentlabs.cable_modem_monitor_core.connectivity.subprocess.run")
-    def test_ping_exception(self, mock_run: MagicMock) -> None:
-        """Exception during ping returns False."""
-        mock_run.side_effect = FileNotFoundError("ping not found")
-        assert probe_icmp("192.168.100.1") is False
+    @pytest.mark.parametrize(
+        "echo_result, expected",
+        [((True, 4.12), True), ((True, None), True), ((False, None), False)],
+        ids=["reply", "reply-no-latency", "no-reply"],
+    )
+    def test_reply_maps_to_support(self, echo_result: tuple[bool, float | None], expected: bool) -> None:
+        """A reply means ICMP is supported, latency or not."""
+        with patch("solentlabs.cable_modem_monitor_core.connectivity.icmp_echo", return_value=echo_result) as mock_echo:
+            assert probe_icmp("192.168.100.1", timeout=3) is expected
+        mock_echo.assert_called_once_with("192.168.100.1", timeout=3)
 
 
 # =====================================================================

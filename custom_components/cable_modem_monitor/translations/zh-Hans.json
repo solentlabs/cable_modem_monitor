@@ -284,6 +284,10 @@
           "catalog_test_failed": "项目配置在您的调制解调器上测试失败。将继续使用您的自定义配置；报告位于 Home Assistant 日志中。"
         }
       }
+    },
+    "ping_unavailable": {
+      "title": "Ping 不可用",
+      "description": "Home Assistant 无法发送 ping：不允许任何 ICMP 套接字，且其 `PATH` 中没有 `ping` 命令。Cable Modem Monitor 仅通过 TCP 检查你的调制解调器，无法测量 ping 延迟。\n\n要启用 ping，请安装 `ping` 命令（在 NixOS 上，将 `\"ping\"` 添加到 `services.home-assistant.extraComponents`），或通过 `net.ipv4.ping_group_range` 允许非特权 ICMP 套接字。然后重启 Home Assistant，并按下每个调制解调器的 **Reset Entities** 按钮。"
     }
   },
   "selector": {

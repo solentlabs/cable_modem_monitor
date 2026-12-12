@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "solentlabs-cable-modem-monitor-core"
-version = "3.14.15-beta.12"
+version = "3.14.15"
 description = "Cable Modem Monitor Core — platform-agnostic DOCSIS monitoring engine"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -12,6 +12,7 @@ dependencies = [
     "beautifulsoup4>=4.12",
     "pyyaml>=6.0.2",
     "defusedxml>=0.7.1",
+    "icmplib>=3.0,<4",
     "pydantic>=2.0",
     "requests>=2.32.3",
 ]

@@ -22,7 +22,6 @@ from __future__ import annotations
 import logging
 import socket
 import ssl
-import subprocess
 from dataclasses import dataclass
 from typing import Any, Final
 
@@ -31,6 +30,8 @@ import urllib3
 from requests.adapters import HTTPAdapter
 from urllib3.exceptions import InsecureRequestWarning
 from urllib3.util.ssl_ import create_urllib3_context
+
+from .icmp import echo as icmp_echo
 
 # Suppress InsecureRequestWarning globally.
 # Cable modems use self-signed certs on private LANs; we always use
@@ -313,20 +314,10 @@ def detect_protocol(
 
 
 def test_icmp(host: str, *, timeout: int = 2) -> bool:
-    """Return True if ``host`` responds to ICMP echo; False if blocked, unreachable, or ping missing."""
-    try:
-        result = subprocess.run(
-            ["ping", "-c", "1", "-W", str(timeout), host],
-            capture_output=True,
-            timeout=timeout + 2,
-            check=False,
-        )
-        ok = result.returncode == 0
-        _logger.info("ICMP probe %s: %s", host, "ok" if ok else "blocked/timeout")
-        return ok
-    except Exception as exc:
-        _logger.debug("ICMP probe %s: %s", host, exc)
-        return False
+    """Return True if ``host`` answers an ICMP echo; False if blocked, unreachable, or ICMP is unavailable."""
+    ok, _ = icmp_echo(host, timeout=timeout)
+    _logger.info("ICMP probe %s: %s", host, "ok" if ok else "blocked/timeout")
+    return ok
 
 
 def test_http_get(

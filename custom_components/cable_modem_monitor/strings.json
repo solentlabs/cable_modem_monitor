@@ -284,6 +284,10 @@
           "catalog_test_failed": "The project's config failed against your modem. Your custom config stays in use; the report is in the Home Assistant log."
         }
       }
+    },
+    "ping_unavailable": {
+      "title": "Ping is unavailable",
+      "description": "Home Assistant can't send ping: no ICMP socket is permitted and no `ping` command is on its `PATH`. Cable Modem Monitor checks your modems over TCP only and can't measure ping latency.\n\nTo turn ping on, install the `ping` command (on NixOS, add `\"ping\"` to `services.home-assistant.extraComponents`) or allow unprivileged ICMP sockets with `net.ipv4.ping_group_range`. Then restart Home Assistant and press each modem's **Reset Entities** button."
     }
   },
   "selector": {

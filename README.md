@@ -52,7 +52,7 @@ The integration reads from the modem's local web interface; the only write actio
 
 ## Using the integration
 
-- [Sensor reference](https://github.com/solentlabs/cable_modem_monitor#available-sensors) — full list of entities, naming patterns, and what each value means
+- [User Guide](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/USER_GUIDE.md) — beta releases, NixOS, setup parameters, every sensor and what its values mean, removal
 - [Dashboard and automation examples](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/EXAMPLES.md) — ready-to-use Lovelace YAML and automation templates
 - [Troubleshooting guide](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/TROUBLESHOOTING.md) — connection problems, missing sensors, duplicate entities
 - [Changelog](https://github.com/solentlabs/cable_modem_monitor/blob/main/CHANGELOG.md) — what changed in each release

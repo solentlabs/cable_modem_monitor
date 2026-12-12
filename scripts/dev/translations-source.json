@@ -143,6 +143,8 @@
   "issues.custom_config_catalog_changed.fix_flow.step.confirm.description": "{title} uses a custom modem config, and the project's config for this modem has changed since you set it up.\n\nSubmit to test the project's config against your modem once. If the test passes, the modem switches to it and gets future fixes. If it fails, your custom config stays in use and the report is in the Home Assistant log.",
   "issues.custom_config_catalog_changed.fix_flow.step.confirm.title": "Switch to the project's config",
   "issues.custom_config_catalog_changed.title": "Project config changed for {title}",
+  "issues.ping_unavailable.description": "Home Assistant can't send ping: no ICMP socket is permitted and no `ping` command is on its `PATH`. Cable Modem Monitor checks your modems over TCP only and can't measure ping latency.\n\nTo turn ping on, install the `ping` command (on NixOS, add `\"ping\"` to `services.home-assistant.extraComponents`) or allow unprivileged ICMP sockets with `net.ipv4.ping_group_range`. Then restart Home Assistant and press each modem's **Reset Entities** button.",
+  "issues.ping_unavailable.title": "Ping is unavailable",
   "options.abort.unknown_model": "Configured modem not found in catalog.",
   "options.error.cannot_connect": "Modem not responding. Check IP address and protocol.",
   "options.error.custom_attempt_failed": "The test failed. Open the Home Assistant log and search for \"custom config report\": it shows each step and what the modem answered. A login failure here can come from your edited config, not only the username or password.",

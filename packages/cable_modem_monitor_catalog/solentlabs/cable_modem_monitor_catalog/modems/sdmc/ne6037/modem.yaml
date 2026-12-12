@@ -64,8 +64,6 @@ notes: |
   one-minute block. The capture's only `bandwidth` key is in the Wi-Fi
   access-point list (STATUS.getApList), so the DOCSIS channel arrays
   carry no channel width to map.
-  Restart is not yet confirmed on hardware: the #215 confirmation
-  covers polling only; the reboot check still needs validation.
 
 references:
   issues:

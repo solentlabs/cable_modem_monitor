@@ -284,6 +284,10 @@
           "catalog_test_failed": "La configuración del proyecto falló con tu módem. Tu configuración personalizada sigue en uso; el informe está en el registro de Home Assistant."
         }
       }
+    },
+    "ping_unavailable": {
+      "title": "Ping no está disponible",
+      "description": "Home Assistant no puede enviar ping: no se permite ningún socket ICMP y no hay ningún comando `ping` en su `PATH`. Cable Modem Monitor comprueba tus módems solo por TCP y no puede medir la latencia de ping.\n\nPara activar ping, instala el comando `ping` (en NixOS, añade `\"ping\"` a `services.home-assistant.extraComponents`) o permite sockets ICMP sin privilegios con `net.ipv4.ping_group_range`. Después reinicia Home Assistant y pulsa el botón **Reset Entities** de cada módem."
     }
   },
   "selector": {
