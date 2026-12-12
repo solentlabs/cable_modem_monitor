@@ -7,9 +7,102 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Overview
+
+The release after v3.14.1, built up over twelve betas. More modems, a
+setup that can find your modem for you, translations throughout, and
+fewer cases where a working modem stopped updating. Fixes that can't
+wait ship as patch releases to the current stable.
+
+Questions or ideas are welcome in
+[Discussions](https://github.com/solentlabs/cable_modem_monitor/discussions),
+and problems as an
+[issue](https://github.com/solentlabs/cable_modem_monitor/issues/new/choose).
+
+### Highlights since v3.14.1
+
+- **[49 modems](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md)
+  and 54 configurations, up from 40 and 45, with 41 confirmed on
+  hardware (up from 28).** New in the catalog and confirmed: Arris
+  [SBG7400AC2](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/sbg7400ac2/modem.yaml),
+  [SBG8300](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/sbg8300/modem.yaml),
+  [TG1682G](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/tg1682g/modem.yaml) and
+  [TG3442S](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/tg3442s/modem.yaml), Netgear
+  [C6250](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/netgear/c6250/modem.yaml), SDMC
+  [NE6037](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/sdmc/ne6037/modem.yaml), Technicolor
+  [CGA437ATCH4](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/technicolor/cga437atch4/modem.yaml) and Ubee
+  [EVW32C-0N](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/ubee/evw32c-0n/modem.yaml). The Arris SB8200 also works
+  on its [PHP firmware](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/sb8200-php/modem-php.yaml), and the Arris
+  [S34](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/s34/modem.yaml),
+  [SB6141](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/sb6141/modem.yaml),
+  [SB8200 on its Form Login CBN firmware](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/sb8200-cbn/modem.yaml)
+  and Netgear [C3700](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/netgear/c3700/modem.yaml) are now confirmed.
+  ([#108](https://github.com/solentlabs/cable_modem_monitor/issues/108), [#215](https://github.com/solentlabs/cable_modem_monitor/issues/215), [#221](https://github.com/solentlabs/cable_modem_monitor/issues/221), [#227](https://github.com/solentlabs/cable_modem_monitor/issues/227), [#231](https://github.com/solentlabs/cable_modem_monitor/issues/231), [#241](https://github.com/solentlabs/cable_modem_monitor/issues/241))
+- **Setup can find your modem.** Choose Auto-detect and setup looks for the
+  modem on your network, listing each likely modem once. A modem that is
+  close to a catalog entry but not quite the same can be added with custom
+  config, tested during setup, and edited later from Configure.
+- **Translated throughout, in all 12 supported languages:** setup screens
+  and dropdowns, error messages, notifications, actions and the Cable
+  Modem card. Chinese (Simplified) loads again; since v3.9.0 it had shown
+  English. ([#239](https://github.com/solentlabs/cable_modem_monitor/pull/239), [#240](https://github.com/solentlabs/cable_modem_monitor/pull/240))
+- **A Cable Modem card in the dashboard's Add card list ([#229](https://github.com/solentlabs/cable_modem_monitor/issues/229)),** set up in
+  a form with no YAML.
+- **Restart buttons for the Arris [TG3442DE](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/tg3442de/modem.yaml)
+  ([#234](https://github.com/solentlabs/cable_modem_monitor/pull/234), contributed by [@hajekj](https://github.com/hajekj)) and the
+  SDMC [NE6037](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/sdmc/ne6037/modem.yaml) ([#215](https://github.com/solentlabs/cable_modem_monitor/issues/215)).**
+- **Fewer modems stop updating when nothing is wrong.** An Arris [S33](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/s33/modem.yaml)
+  that sends one empty login answer keeps polling ([#230](https://github.com/solentlabs/cable_modem_monitor/issues/230)), a modem that answers
+  a login as busy is retried instead of being treated as a wrong
+  password, and a Motorola
+  [MB8611](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/motorola/mb8611/modem.yaml) that locks out logins says so instead of
+  asking for your password again.
+- **Ping Latency works on more installs,** including ones without the
+  `ping` command. If Home Assistant can't send ping at all, a Repairs
+  issue says how to turn it on.
+- **Install from the Home Assistant Marketplace** on Home Assistant 2026.11
+  and later.
+- **A User Guide.** Installation, including NixOS, plus setup, sensors
+  and services now live in the
+  [User Guide](https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/USER_GUIDE.md).
+
+### Upgrade Notes
+
+**Upgrading from v3.14.1.**
+
+- **`generate_dashboard` is now `generate_dashboard_card` ([#229](https://github.com/solentlabs/cable_modem_monitor/issues/229)).** An
+  automation or script that calls the old name must use the new one.
+- **Home Assistant 2025.1.0 is the minimum.**
+- **Channel Frequency, provisioned speed and burst sensors no longer keep
+  long-term statistics.** Their history graphs still work.
+- **Removed:** the per-interface LAN statistics sensors, which never had
+  data in v3.14, and the [SB6141](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/sb6141/modem.yaml) Restart button, which had nothing to press
+  on a working modem.
+- **Upstream `symbol_rate` is now in symbols per second on every modem.** A
+  template or automation that reads it on an affected modem must divide by
+  1000 to get the old value.
+- **[CGA437ATCH4](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/technicolor/cga437atch4/modem.yaml) OFDM and OFDMA
+  `channel_width` is now in Hz ([#227](https://github.com/solentlabs/cable_modem_monitor/issues/227)),** like
+  every other modem. A template that read the old MHz value must divide by
+  1000000.
+- **Poll and health check intervals have limits ([#117](https://github.com/solentlabs/cable_modem_monitor/issues/117)):** 30 seconds to 24
+  hours for polling, 10 seconds to 24 hours for health checks, or 00:00:00
+  for off. A saved value outside the range keeps working until you next
+  save Configure.
+- **A modem can be added only once** per address.
+- **Custom configs:** the `jsonrpc` transport is now `json_rpc`, and an
+  uptime field must declare a valid `format`.
+
+**Upgrading from v3.13.1 or earlier.** Read the
+[v3.14.0 notes](https://github.com/solentlabs/cable_modem_monitor/releases/tag/v3.14.0)
+first. v3.14 dropped the generic modem option, so your modem must be in
+the
+[supported list](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/README.md).
+
 ### Added
 
-- **SDMC NE6037 Restart confirmed on hardware (#215)**, on
+- **SDMC [NE6037](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/sdmc/ne6037/modem.yaml) Restart confirmed on
+  hardware ([#215](https://github.com/solentlabs/cable_modem_monitor/issues/215))**, on
   3.14.15-beta.12.
 - **Home Assistant now says when it can't send ping at all.** With no
   ICMP socket permitted and no `ping` command, a Repairs issue explains
