@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Arris SB8200 (no login) confirmed on hardware (#246).** Hardware 6,
+  software AB01.01.009.36.02_022720_183.0A.NSH, 33 downstream and 3
+  upstream channels locked, confirmed on 3.14.15. The cookie and URL
+  token login variants still await an owner's diagnostics.
+
 ### Fixed
 
 - **An empty HTTP Latency sensor after upgrading from 3.13 goes away
