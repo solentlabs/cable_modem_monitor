@@ -47,8 +47,7 @@ isps:
 notes: |
   DOCSIS 3.0 cable modem (modem-only, no router). 24x8 channel bonding.
   Firmware limitation: System Uptime field is in HH:MM:SS format.
-  EOL year: 2023. HTTP Basic Auth (browser popup).
-  RouterStatus.asp system info is in JS tagValueList (needs parser.py).
+  HTTP Basic Auth (browser popup).
 
 references:
   issues:
