@@ -939,12 +939,12 @@ class TestTCPConnectProbe:
         assert "TCP " in caplog.text
 
     @patch(f"{_MODULE}.icmp_echo")
-    def test_tcp_failure_logs_timeout(
+    def test_tcp_failure_logs_failed(
         self,
         mock_echo: MagicMock,
         caplog: pytest.LogCaptureFixture,
     ) -> None:
-        """Log shows 'TCP timeout' when TCP probe fails (status: DEGRADED).
+        """Log shows 'TCP failed' when TCP probe fails (status: DEGRADED).
 
         TCP is now the primary L4 signal, so its failure is logged
         explicitly rather than silently omitted.
@@ -963,7 +963,7 @@ class TestTCPConnectProbe:
         ):
             info = monitor.ping()
 
-        assert "TCP timeout" in caplog.text
+        assert "TCP failed" in caplog.text
         assert info.health_status == HealthStatus.DEGRADED
         assert info.tcp_latency_ms is None
         # http_latency_ms uses full elapsed when TCP is unavailable
@@ -1004,7 +1004,7 @@ class TestTCPConnectProbe:
     def test_tcp_logged_http_failed(self, mock_echo: MagicMock) -> None:
         """TCP runs even when HEAD fails — HEAD failure no longer affects status.
 
-        ICMP + TCP both succeed → RESPONSIVE. HEAD timeout means
+        ICMP + TCP both succeed → RESPONSIVE. A failed HEAD means
         http_latency_ms is None, but the modem is still considered
         reachable at L3 and L4. Application-layer issues surface via
         slow-poll instead.

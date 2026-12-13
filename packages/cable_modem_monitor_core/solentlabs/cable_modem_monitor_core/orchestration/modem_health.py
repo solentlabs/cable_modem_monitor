@@ -20,8 +20,9 @@ start and end. TCP and HEAD probes are skipped while a collection is
 active, to avoid contention; every other health reading is live. A
 failing ICMP probe overrides the skip for TCP (UC-59a).
 
-Probe capabilities (ICMP, HEAD) are declared in modem.yaml and
-confirmed by auto-detection during setup.
+Probe capabilities (ICMP, HEAD) are detected by the consumer, with
+modem.yaml ``health.supports_head`` as a ceiling (ORCHESTRATION_SPEC
+§ Probe Discovery).
 
 See ORCHESTRATION_SPEC.md § HealthMonitor and ORCHESTRATION_USE_CASES.md
 UC-50 through UC-59a.
@@ -61,9 +62,9 @@ class HealthMonitor:
         base_url: Modem URL for TCP/HTTP probes
             (e.g., "http://192.168.100.1").
         supports_icmp: Whether ICMP ping works on this network.
-            Discovered during setup.
+            Detected by the consumer (see Probe Discovery).
         supports_head: Whether modem handles HTTP HEAD correctly.
-            Discovered during setup. When False, the HEAD probe is
+            Detected by the consumer. When False, the HEAD probe is
             skipped entirely — the GET fallback is intentionally
             avoided because GET timing is bimodal on most embedded
             modems (cold vs warm cache paths) and would corrupt the
@@ -516,4 +517,4 @@ def _format_probe(
     if latency_ms is not None:
         size = f", {response_bytes} bytes" if response_bytes else ""
         return f"{label} {latency_ms:.1f}ms{size}"
-    return f"{label} OK" if ok else f"{label} timeout"
+    return f"{label} OK" if ok else f"{label} failed"

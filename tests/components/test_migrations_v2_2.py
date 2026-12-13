@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 
-from custom_components.cable_modem_monitor import async_migrate_entry
 from custom_components.cable_modem_monitor.const import DOMAIN
 from custom_components.cable_modem_monitor.migrations import v2_2_frequency_statistics as v2_2
 from tests.ha_harness import MockConfigEntry
@@ -107,39 +106,3 @@ async def test_without_recorder_still_records_minor_version(hass: HomeAssistant)
 
     get_instance.assert_not_called()
     assert entry.minor_version == 2
-
-
-# fmt: off
-# ┌───────┬───────┬─────────┬───────────────────────────────────────────┐
-# │ major │ minor │ clears  │ description                               │
-# ├───────┼───────┼─────────┼───────────────────────────────────────────┤
-# │ 2     │ 1     │ yes     │ existing 3.14 entry runs the migration    │
-# │ 2     │ 2     │ no      │ already migrated: nothing to do           │
-# │ 2     │ 3     │ no      │ newer minor than this build: left alone   │
-# └───────┴───────┴─────────┴───────────────────────────────────────────┘
-ENTRY_POINT_CASES = [(1, True), (2, False), (3, False)]
-# fmt: on
-
-
-@pytest.mark.parametrize("minor,clears", ENTRY_POINT_CASES, ids=[f"minor_{c[0]}" for c in ENTRY_POINT_CASES])
-async def test_async_migrate_entry_runs_minor_step_once(hass: HomeAssistant, minor: int, clears: bool) -> None:
-    """The component hook runs the v2.2 step only for entries below minor 2."""
-    entry = _entry(minor)
-    entry.add_to_hass(hass)
-    migrate = MagicMock()
-
-    async def _migrate(h: HomeAssistant, e: MockConfigEntry) -> bool:
-        migrate()
-        return True
-
-    with patch.object(v2_2, "async_migrate", _migrate):
-        assert await async_migrate_entry(hass, entry) is True
-
-    assert migrate.called is clears
-
-
-def test_config_flow_declares_minor_version() -> None:
-    """New entries are created at the minor version, so they skip the migration."""
-    from custom_components.cable_modem_monitor.config_flow import CableModemMonitorConfigFlow
-
-    assert CableModemMonitorConfigFlow.MINOR_VERSION == v2_2.MINOR_VERSION

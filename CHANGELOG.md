@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **An empty HTTP Latency sensor after upgrading from 3.13 goes away
+  (#247).** The upgrade to 3.14 marked every modem as answering HTTP
+  HEAD without checking, so a modem that doesn't answer HEAD kept an
+  HTTP Latency sensor that never showed a value. On upgrade, the
+  integration now checks HEAD once, when the modem answers a normal
+  page request, and removes the sensor if HEAD isn't supported. Ping
+  and TCP Latency are unchanged. If the modem wasn't answering at that
+  moment, Reset Entities runs the same check.
+- **Reset Entities follows a custom config's health settings.** With a
+  custom config, Reset re-checked ping and HEAD against the catalog's
+  modem.yaml, so a `health.supports_head: false` in your own config
+  could be overridden. It now uses your config, as polling does.
+
+### Changed
+
+- **The health log says "failed" instead of "timeout".** A line such as
+  `Health check [MB7621]: degraded — ICMP 2.0ms, TCP failed` used to
+  say "timeout" for any failed probe, including a refused or dropped
+  connection, which sent troubleshooting the wrong way on #247.
+
 ## [3.14.15] - 2026-12-12
 
 ### Overview

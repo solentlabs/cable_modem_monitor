@@ -1676,7 +1676,7 @@ during setup**, not user-configured. The consumer's setup flow (HA
 config flow, CLI init) runs a connectivity check against the modem
 and passes the results to the HealthMonitor constructor.
 
-Discovery sequence (run once during setup):
+Discovery sequence (run during setup):
 
 1. **Protocol** — `detect_protocol()` TCP-probes ports 80 and 443
    and, when 443 is open, performs a TLS handshake using a
@@ -1686,10 +1686,10 @@ Discovery sequence (run once during setup):
    `legacy_ssl` without sending any HTTP requests.
 2. **ICMP** — ping the modem IP. Success → `supports_icmp=True`.
    Timeout or error → `supports_icmp=False` (network blocks ICMP).
-3. **HTTP HEAD** — HEAD request to `base_url`. Normal response
-   (2xx, 3xx) → `supports_head=True`. 405 Method Not Allowed or
-   unexpected behavior → `supports_head=False` (modem rejects HEAD,
-   so the HEAD probe is skipped at runtime — no GET fallback).
+3. **HTTP HEAD** — HEAD request to `base_url`, no redirect followed.
+   Any status below 500 → `supports_head=True`. A 5xx, timeout or
+   connection error → `supports_head=False`, so the HEAD probe is
+   skipped at runtime (no GET fallback).
 
 The user never sees or configures these flags. The setup flow
 tests what works and passes the results through. The HealthMonitor
@@ -1699,8 +1699,11 @@ configuration that worked during setup.
 **Rediscovery:** Capabilities are stable — ICMP blocking is a
 network characteristic, HEAD support is a firmware characteristic.
 Neither changes between polls. Rediscovery only happens on
-integration reconfiguration (HA options flow), re-setup, or the
-consumer's explicit reset action (HA Reset Entities). A rediscovery
+integration reconfiguration (HA options flow), reauthentication,
+re-setup, or the consumer's explicit reset action (HA Reset
+Entities), plus one
+upgrade step that re-probes HEAD support stored without probing
+(HA config-entry migration 2.3). A rediscovery
 result is saved only when the modem answers an HTTP GET to `base_url`
 (any status, no redirect followed) at that moment; otherwise the
 stored values stand, because a probe that failed against a modem
@@ -1810,8 +1813,8 @@ class HealthMonitor:
                 Discovered during setup — False if the network blocks
                 ICMP.
             supports_head: Whether the modem handles HTTP HEAD correctly.
-                Discovered during setup — False if the modem returns
-                405 or unexpected responses to HEAD. When False, the
+                Discovered during setup — False if HEAD gets a 5xx,
+                times out or loses the connection. When False, the
                 HEAD probe is skipped entirely (no GET fallback —
                 GET timing is bimodal and would corrupt the metric).
             http_probe: Whether to run HTTP health probes at all. When
@@ -2023,7 +2026,7 @@ When the ICMP contradiction override forces the TCP probe, the log
 shows the real TCP result alongside the skip reason:
 
 ```text
-Health check [MODEL]: unresponsive — ICMP timeout, TCP timeout, HEAD skipped (collection active; TCP forced by ICMP failure)
+Health check [MODEL]: unresponsive — ICMP failed, TCP failed, HEAD skipped (collection active; TCP forced by ICMP failure)
 ```
 
 ### State Ownership
@@ -2072,8 +2075,8 @@ based — the same status at the same level would flood logs every 30s:
 | Event | Level | Example |
 |-------|-------|---------|
 | Transition to responsive (recovery) | INFO | `"Health check [MODEL]: responsive — ICMP 3.0ms, TCP 2.0ms"` |
-| Transition to degraded | WARNING | `"Health check [MODEL]: degraded — ICMP 2.0ms, TCP timeout"` |
-| Transition to unresponsive | WARNING | `"Health check [MODEL]: unresponsive — ICMP timeout, TCP timeout"` |
+| Transition to degraded | WARNING | `"Health check [MODEL]: degraded — ICMP 2.0ms, TCP failed"` |
+| Transition to unresponsive | WARNING | `"Health check [MODEL]: unresponsive — ICMP failed, TCP failed"` |
 | TCP/HEAD skipped (collection evidence) | DEBUG | `"Health check [MODEL]: responsive — ICMP 1.5ms, TCP/HEAD skipped (collection active)"` |
 | First check (UNKNOWN → any) | INFO or WARNING | Depending on the target status |
 | Steady-state (no change) | DEBUG | Same format, but only visible with debug logging enabled |

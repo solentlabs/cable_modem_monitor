@@ -168,7 +168,7 @@ Core's engine. Depends on both Core and Catalog.
 | Status sensor | Priority cascade over `connection_status`, `health_status`, `docsis_status`. `diagnosis` attribute derived by adapter from `health_status` enum |
 | Restart button | Maps platform button press → `orchestrator.restart()` in executor thread with `cancel_event` for clean shutdown |
 | Update button | Triggers immediate poll via `coordinator.async_request_refresh()` |
-| Reset entities button | Removes all entities from HA registry and reloads the integration |
+| Reset entities button | Re-detects the ICMP and HEAD probe flags, removes all entities from HA registry and reloads the integration |
 | Reauth flow | Circuit breaker triggers HA native `async_step_reauth` via `entry.async_start_reauth()`. On success: entry updated + reloaded — a fresh orchestrator starts with clean auth state |
 | Diagnostics | Combines Core's `OrchestratorDiagnostics` with HA-side sanitized logs, channel dump, PII checklist |
 | Dashboard card generator | Service that generates the YAML for one Lovelace card for the modem, based on current channels |
@@ -677,7 +677,8 @@ Two collection models with independent lifecycles:
   - `docsis_lock_state` — derived from channel lock status during parsing
 - **`HealthInfo`** — operational health, updated on the health check cadence
   - `icmp_latency_ms` — ICMP round-trip time
-  - `http_latency_ms` — HTTP probe response time (None while an active collection suppresses the probe)
+  - `tcp_latency_ms` — TCP handshake time to the modem's web port
+  - `http_latency_ms` — HEAD server response time (HEAD elapsed minus the TCP handshake); None when `supports_head` is false, the HEAD fails, or an active collection suppresses the probe
   - `health_status` — derived composite state (see below)
 
 **Why two models?** Ping is lightweight. Parsing is heavy. A flaky modem

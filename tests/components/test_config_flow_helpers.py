@@ -41,6 +41,7 @@ from custom_components.cable_modem_monitor.config_flow_helpers import (
     _raise_validation_failure,
     _run_validation,
     async_auth_strategy_labels,
+    async_redetect_probes,
     build_model_display_name,
     build_model_options,
     classify_error,
@@ -580,6 +581,113 @@ class TestDetectProbes:
         config.health.supports_head = True
         detect_probes("192.168.100.1", "https://192.168.100.1", config, legacy_ssl=True)
         mock_head.assert_called_once_with("https://192.168.100.1", legacy_ssl=True)
+
+
+# =====================================================================
+# async_redetect_probes — which modem.yaml sets the HEAD ceiling
+# =====================================================================
+
+_CUSTOM_NO_HEAD = "health:\n  supports_head: false\n"
+
+# fmt: off
+# ┌──────────────┬──────────────┬───────────────────────────────────────────────┐
+# │ custom yaml  │ head tested  │ description                                   │
+# ├──────────────┼──────────────┼───────────────────────────────────────────────┤
+# │ absent       │ yes          │ catalog modem.yaml, no ceiling                │
+# │ ceiling set  │ no           │ the entry's own modem.yaml, as runtime uses   │
+# └──────────────┴──────────────┴───────────────────────────────────────────────┘
+REDETECT_CEILING_CASES = [
+    ("catalog", None,            True),
+    ("custom",  _CUSTOM_NO_HEAD, False),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize("name,custom,head_tested", REDETECT_CEILING_CASES, ids=[c[0] for c in REDETECT_CEILING_CASES])
+async def test_redetect_uses_the_entrys_own_modem_yaml(name: str, custom: str | None, head_tested: bool) -> None:
+    """A custom config entry's modem.yaml sets the HEAD ceiling, as it does at runtime."""
+    data: dict[str, Any] = {"host": "192.168.100.1", "modem_dir": "solent/tps-2000"}
+    if custom is not None:
+        data["custom_modem_yaml"] = custom
+    catalog_config = MagicMock()
+    catalog_config.health.supports_head = True
+    hass = MagicMock()
+
+    async def _run(func: Any, *args: Any) -> Any:
+        return func(*args)
+
+    hass.async_add_executor_job = _run
+
+    with (
+        patch(f"{_MODULE}.load_modem_config", return_value=catalog_config),
+        patch(f"{_MODULE}.parse_modem_yaml", side_effect=_parsed),
+        patch(f"{_MODULE}.test_http_get", return_value=True),
+        patch(f"{_MODULE}.test_icmp", return_value=True),
+        patch(f"{_MODULE}.test_http_head", return_value=True) as head,
+    ):
+        result = await async_redetect_probes(hass, data)
+
+    assert head.called is head_tested
+    assert result == {"supports_icmp": True, "supports_head": head_tested}
+
+
+def _parsed(text: str) -> MagicMock:
+    """Stand-in for a parsed custom modem.yaml carrying a HEAD ceiling."""
+    config = MagicMock()
+    config.health.supports_head = "supports_head: false" not in text
+    return config
+
+
+# fmt: off
+# ┌─────────────────┬──────────────┬──────────────┬───────────┬─────────────────────────────────┐
+# │ case            │ config load  │ GET answered │ probes    │ description                     │
+# ├─────────────────┼──────────────┼──────────────┼───────────┼─────────────────────────────────┤
+# │ answered        │ ok           │ yes          │ ok        │ both flags returned             │
+# │ no_answer       │ ok           │ no           │ not run   │ None, nothing saved             │
+# │ load_failure    │ raises       │ not sent     │ not run   │ None                            │
+# │ probe_failure   │ ok           │ yes          │ raises    │ None                            │
+# └─────────────────┴──────────────┴──────────────┴───────────┴─────────────────────────────────┘
+_BOTH = {"supports_icmp": True, "supports_head": True}
+REDETECT_OUTCOME_CASES = [
+    ("answered",      None,                         True,  None,                           _BOTH),
+    ("no_answer",     None,                         False, None,                           None),
+    ("load_failure",  FileNotFoundError("missing"), True,  None,                           None),
+    ("probe_failure", None,                         True,  ConnectionError("unreachable"), None),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(
+    "name,load_error,answered,probe_error,expected", REDETECT_OUTCOME_CASES, ids=[c[0] for c in REDETECT_OUTCOME_CASES]
+)
+async def test_redetect_outcomes(
+    name: str,
+    load_error: Exception | None,
+    answered: bool,
+    probe_error: Exception | None,
+    expected: dict[str, bool] | None,
+) -> None:
+    """Re-detection returns both flags only when the config loads, the modem answers and the probes run."""
+    catalog_config = MagicMock()
+    catalog_config.health.supports_head = True
+    hass = MagicMock()
+
+    async def _run(func: Any, *args: Any) -> Any:
+        return func(*args)
+
+    hass.async_add_executor_job = _run
+
+    with (
+        patch(f"{_MODULE}.load_modem_config", return_value=catalog_config, side_effect=load_error),
+        patch(f"{_MODULE}.test_http_get", return_value=answered) as get,
+        patch(f"{_MODULE}.test_icmp", return_value=True, side_effect=probe_error) as icmp,
+        patch(f"{_MODULE}.test_http_head", return_value=True),
+    ):
+        result = await async_redetect_probes(hass, {"host": "192.168.100.1", "modem_dir": "solent/tps-2000"})
+
+    assert result == expected
+    assert get.called is (load_error is None)
+    assert icmp.called is (load_error is None and answered)
 
 
 # =====================================================================

@@ -209,8 +209,8 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
     """
 
     VERSION = 2
-    # Must match MINOR_VERSION in migrations/v2_2_frequency_statistics.py
-    MINOR_VERSION = 2
+    # Must match MINOR_VERSION in the latest minor step (migrations/v2_3_probe_rediscovery.py)
+    MINOR_VERSION = 3
 
     def __init__(self) -> None:
         """Initialize config flow state."""

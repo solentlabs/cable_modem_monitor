@@ -73,6 +73,8 @@ The integration uses health probes to diagnose connectivity independently of dat
 | Fail | Pass | `icmp_blocked` | Network blocks ICMP |
 | Fail | Fail | `unresponsive` | Modem is down |
 
+Modems that don't answer HTTP HEAD have no HTTP Latency sensor; TCP and Ping Latency still report. GET isn't used instead, because GET timing on embedded modems swings between a cached and a computed page. If an HTTP Latency sensor exists but never shows a value, press **Reset Entities** to re-check HEAD support.
+
 Probes are lightweight and run on their own cadence. Transitions log at INFO (recovery) or WARNING (degradation); steady state logs nothing at default levels.
 
 See [ORCHESTRATION_SPEC.md § HealthMonitor](../packages/cable_modem_monitor_core/docs/ORCHESTRATION_SPEC.md#healthmonitor) for probe strategy and configuration details.
@@ -100,7 +102,7 @@ Common causes:
 **What You'll See in Logs:**
 
 ```text
-WARNING: Health check [MB7621]: degraded — ICMP 2.0ms, TCP timeout, HTTP HEAD timeout
+WARNING: Health check [MB7621]: degraded — ICMP 2.0ms, TCP failed, HTTP HEAD failed
 ```
 
 **Recovery Options:**
@@ -303,7 +305,7 @@ counter resets (modem reboot), recovery events.
 
 ```text
 WARNING: Connection failure [MB7621] — unreachable (streak: 1, backoff: 1 polls)
-WARNING: Health check [MB7621]: degraded — ICMP 2.0ms, TCP timeout, HTTP HEAD timeout
+WARNING: Health check [MB7621]: degraded — ICMP 2.0ms, TCP failed, HTTP HEAD failed
 ERROR: Circuit breaker OPEN [MB7621] — polling stopped. Reconfigure credentials to resume.
 ```
 

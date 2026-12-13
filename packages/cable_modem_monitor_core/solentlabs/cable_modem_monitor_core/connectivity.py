@@ -5,9 +5,10 @@ requires legacy SSL ciphers, and which health-monitoring probes it
 supports.  All functions are synchronous — the HA adapter wraps them
 in ``hass.async_add_executor_job()``.
 
-These probes run **once** during config-flow validation.  The results
-are persisted in the HA config entry and reused at every poll — the
-runtime path never re-discovers protocol or probe support.
+These probes run during setup validation, and again only at the points
+ORCHESTRATION_SPEC § Probe Discovery lists. The results are persisted
+by the consumer and reused at every poll; polling itself never
+re-discovers protocol or probe support.
 
 ``is_connectivity_error`` is the one rule auth strategies, loaders,
 the collector and the HTTP, HNAP and JSON-RPC actions share to tell an
@@ -350,8 +351,8 @@ def test_http_head(
         if ok:
             _logger.info("HEAD probe %s: supported (%d)", url, resp.status_code)
         else:
-            _logger.info("HEAD probe %s: not supported (%d), health checks will use GET", url, resp.status_code)
+            _logger.info("HEAD probe %s: not supported (%d), no HTTP latency probe", url, resp.status_code)
         return ok
     except (requests.RequestException, OSError):
-        _logger.info("HEAD probe %s: not supported, health checks will use GET", url)
+        _logger.info("HEAD probe %s: not supported, no HTTP latency probe", url)
         return False

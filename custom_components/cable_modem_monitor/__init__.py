@@ -89,7 +89,7 @@ from .core.log_buffer import setup_log_buffer
 from .custom_config import parse_modem_yaml
 from .lib.utils import get_device_name
 from .mapping_manager import ChannelMap, build_channel_map
-from .migrations import async_run_migrations, v2_2_frequency_statistics
+from .migrations import async_run_migrations, v2_2_frequency_statistics, v2_3_probe_rediscovery
 from .ping_issue import async_check_ping, async_remove_ping_issue_if_last
 from .recovery_adapter import attach_recovery_cadence_listener
 from .repairs import async_sync_with_catalog
@@ -143,12 +143,16 @@ async def async_migrate_entry(
         entry.version,
         entry.minor_version,
         _CURRENT_VERSION,
-        v2_2_frequency_statistics.MINOR_VERSION,
+        v2_3_probe_rediscovery.MINOR_VERSION,
     )
     if not await async_run_migrations(hass, entry, _CURRENT_VERSION):
         return False
-    if entry.minor_version < v2_2_frequency_statistics.MINOR_VERSION:
-        return await v2_2_frequency_statistics.async_migrate(hass, entry)
+    if entry.minor_version < v2_2_frequency_statistics.MINOR_VERSION and not (
+        await v2_2_frequency_statistics.async_migrate(hass, entry)
+    ):
+        return False
+    if entry.minor_version < v2_3_probe_rediscovery.MINOR_VERSION:
+        return await v2_3_probe_rediscovery.async_migrate(hass, entry)
     return True
 
 

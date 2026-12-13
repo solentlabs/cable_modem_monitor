@@ -444,7 +444,9 @@ auth-shaped exception means bad credentials.
 
 **On success:** Create the config entry and proceed to dashboard.
 Protocol, legacy_ssl, supports_icmp, and supports_head are persisted
-once and reused at every runtime poll — no re-discovery.
+and reused at every runtime poll. Options-flow and reauth validation
+re-detect all four; Reset Entities and config-entry migration 2.3
+re-detect only the probe flags (ORCHESTRATION_SPEC § Probe Discovery).
 
 **On failure:** Classify the error and return to Step 3 with a message:
 

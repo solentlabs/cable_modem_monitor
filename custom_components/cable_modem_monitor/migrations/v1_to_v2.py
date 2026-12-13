@@ -119,7 +119,8 @@ async def async_migrate(
         "password": old_data.get("password", ""),
         "protocol": protocol,
         "legacy_ssl": old_data.get("legacy_ssl", False),
-        # Optimistic defaults — runtime health probing corrects false positives.
+        # Unprobed. The v2.3 minor step (v2_3_probe_rediscovery) re-probes HEAD;
+        # ICMP is re-probed only by Reset Entities.
         # sensor.py gates sensor creation on these keys (default False when absent),
         # so omitting them suppresses Ping/HTTP Latency sensors post-migration.
         "supports_icmp": True,

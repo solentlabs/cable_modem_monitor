@@ -1751,9 +1751,9 @@ probe entirely** — there is no GET fallback. The TCP probe still
 runs as the L4 reachability signal; HEAD is purely a latency-only
 metric and skipping it on incompatible modems leaves the
 `http_latency_ms` field None rather than corrupting it with bimodal
-GET timing. Some modems return 405 or unexpected responses to HEAD
-requests; this is a modem characteristic — set per-model in
-modem.yaml.
+GET timing. Setup probes HEAD on every install (ORCHESTRATION_SPEC
+§ Probe Discovery). `supports_head: false` here is a ceiling that
+skips that probe, for a modem known not to handle HEAD.
 
 `supports_icmp` is a network-dependent hint. Auto-detection during
 setup overrides this default. User options override both. Useful for

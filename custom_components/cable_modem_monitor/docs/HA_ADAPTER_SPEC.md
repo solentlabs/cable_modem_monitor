@@ -1551,7 +1551,7 @@ When HA loads an entry whose stored version is lower than the current
 data and returns `True` (success) or `False` (failure — entry won't
 load, user must reconfigure).
 
-**Current version:** 2.2 (`VERSION = 2`, `MINOR_VERSION = 2`)
+**Current version:** 2.3 (`VERSION = 2`, `MINOR_VERSION = 3`)
 
 **Design: auto-discovered migration registry.**
 
@@ -1585,6 +1585,7 @@ targets 2 and its module is named for the version it sets
 | Minor | Module | Effect |
 |-------|--------|--------|
 | 2 | `v2_2_frequency_statistics` | Clears long-term statistics of the entry's channel Frequency sensors (registry sensors whose `unique_id` ends `_frequency`) through the recorder; skipped when no recorder is loaded |
+| 3 | `v2_3_probe_rediscovery` | Re-runs Reset Entities' probe re-detection once (ORCHESTRATION_SPEC § Probe Discovery) and saves only `supports_head`, which the v1 → v2 step writes as `True` without probing. Saved only when the modem answers an HTTP GET; when HEAD is unsupported, removes the HTTP Latency registry row. A modem that does not answer keeps its stored value, and Reset Entities remains the remedy. Runs on every entry below 2.3, since migrated entries carry no marker; a HEAD false negative costs a working sensor until Reset, accepted because a wrong `True` leaves a sensor that never reports (#247). `supports_icmp` is not re-probed: the ICMP check is one echo whose false negative already removed a working Ping sensor (#57), while a wrong `True` only leaves the sensor empty |
 
 **v1 → v2 key mapping:**
 
@@ -1598,8 +1599,8 @@ targets 2 and its module is named for the version it sets
 | `username` | `username` | Unchanged |
 | `password` | `password` | Unchanged |
 | `legacy_ssl` | `legacy_ssl` | Unchanged |
-| `supports_icmp` | `supports_icmp` | Unchanged |
-| `supports_head` | `supports_head` | Unchanged (default `false` if missing) |
+| — | `supports_icmp` | `True`, unprobed; Reset Entities re-probes it |
+| — | `supports_head` | `True`, unprobed; minor step 3 re-probes it |
 | `entity_prefix` | `entity_prefix` | Unchanged (default `"none"` if missing) |
 | `scan_interval` | `scan_interval` | Unchanged |
 | — | `modem_dir` | Catalog lookup: manufacturer + model → relative directory path |

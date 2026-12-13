@@ -1398,7 +1398,7 @@ responds at L3.
 - `health_status == DEGRADED`
 - Modem is network-reachable but TCP listen path is unhappy
 - WARNING log (on the transition into degraded): "Health check [MODEL]:
-  degraded — ICMP OK, TCP timeout"
+  degraded — ICMP 2.0ms, TCP failed"
 - HEAD failure alone (when TCP succeeds) does **not** produce DEGRADED
   — application-layer issues surface via the next slow-poll instead
 
@@ -1513,12 +1513,12 @@ is active). The modem then drops off the network mid-poll.
 | Step | Action | State change | Observable |
 |------|--------|-------------|------------|
 | 1 | Health timer fires → `ping()` | | |
-| 2 | ICMP probe runs → **fails** | | ICMP timeout |
+| 2 | ICMP probe runs → **fails** | | ICMP failed |
 | 3 | `_should_skip_probes()` → skip reason present | | |
 | 4 | ICMP failure contradicts the assumed L4 reachability → TCP probe forced | `socket.create_connection` called | |
 | 5 | TCP fails → status derived from real probe results | | UNRESPONSIVE, not a false ICMP_BLOCKED |
 | 6 | HEAD stays skipped (latency-only) | `session.head` not called | |
-| 7 | Log: `"unresponsive (ICMP timeout, TCP timeout, HEAD skipped (collection active; TCP forced by ICMP failure))"` | | |
+| 7 | Log: `"Health check [MODEL]: unresponsive — ICMP failed, TCP failed, HEAD skipped (collection active; TCP forced by ICMP failure)"` | | |
 
 **Assertions:**
 
@@ -1864,7 +1864,7 @@ sequenceDiagram
 - First poll always runs during setup regardless of polling mode
 - UI has real data from the start (no transient "Unreachable" state)
 - "Disabled" means "no scheduled polls after setup", not "never poll"
-- Health probe also runs once during setup for probe discovery
+- Probe discovery also runs during setup (ORCHESTRATION_SPEC § Probe Discovery)
 
 ---
 
