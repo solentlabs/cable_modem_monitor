@@ -239,6 +239,11 @@ class HealthMonitor:
         return self._latest
 
     @property
+    def http_probe(self) -> bool:
+        """Whether the TCP and HEAD probes run at all (modem.yaml ``health.http_probe``)."""
+        return self._http_probe
+
+    @property
     def latest_probe_at(self) -> float | None:
         """Monotonic timestamp (``time.monotonic()``) of the last probe,
         or None if ``ping()`` has never been called.

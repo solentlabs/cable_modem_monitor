@@ -358,10 +358,10 @@ def detect_probes(
     *,
     legacy_ssl: bool = False,
 ) -> dict[str, bool]:
-    """Test ICMP and HTTP HEAD, using modem.yaml ``health.supports_head`` as a ceiling."""
+    """Test ICMP and HTTP HEAD; modem.yaml ``health.supports_head`` or ``http_probe`` off skips HEAD."""
     health_cfg = modem_config.health
     supports_icmp = test_icmp(host)
-    if health_cfg and not health_cfg.supports_head:
+    if health_cfg and not (health_cfg.supports_head and health_cfg.http_probe):
         supports_head = False
     else:
         supports_head = test_http_head(base_url, legacy_ssl=legacy_ssl)

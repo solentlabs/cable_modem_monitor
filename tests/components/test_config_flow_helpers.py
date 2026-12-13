@@ -564,6 +564,17 @@ class TestDetectProbes:
         assert result == {"supports_icmp": True, "supports_head": False}
         mock_head.assert_not_called()
 
+    @patch(f"{_MODULE}.test_http_head")
+    @patch(f"{_MODULE}.test_icmp", return_value=True)
+    def test_head_skipped_when_http_probe_off(self, mock_icmp, mock_head):
+        """No HEAD request to a modem whose modem.yaml turns HTTP probes off."""
+        config = MagicMock()
+        config.health.supports_head = True
+        config.health.http_probe = False
+        result = detect_probes("192.168.100.1", "http://192.168.100.1", config)
+        assert result == {"supports_icmp": True, "supports_head": False}
+        mock_head.assert_not_called()
+
     @patch(f"{_MODULE}.test_http_head", return_value=False)
     @patch(f"{_MODULE}.test_icmp", return_value=True)
     def test_no_health_config(self, mock_icmp, mock_head):

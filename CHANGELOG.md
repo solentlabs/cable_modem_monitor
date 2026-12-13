@@ -21,6 +21,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   custom config, Reset re-checked ping and HEAD against the catalog's
   modem.yaml, so a `health.supports_head: false` in your own config
   could be overridden. It now uses your config, as polling does.
+- **A custom config with `health.http_probe: false` no longer gets
+  latency sensors that never report.** TCP Latency, and HTTP Latency
+  when HEAD was detected, were created although those probes never
+  run. They are no longer created, and setup no longer sends such a
+  modem a HEAD request. If they still show as no longer provided,
+  press Reset Entities or delete them.
 
 ### Changed
 

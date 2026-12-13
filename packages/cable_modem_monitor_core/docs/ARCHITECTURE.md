@@ -163,7 +163,7 @@ Core's engine. Depends on both Core and Catalog.
 | Config flow | Manufacturer dropdown (union of `manufacturer` and `brands` values) → model filter → variant → connection → validate. Uses Core's `list_modems()` with Catalog's `CATALOG_PATH` |
 | Runtime storage | `CableModemRuntimeData` on `entry.runtime_data` (HA 2025.1+) |
 | Data coordinator | Wraps Core's `Orchestrator.get_modem_data()` in HA's `DataUpdateCoordinator` |
-| Health coordinator | Second `DataUpdateCoordinator` wrapping `HealthMonitor.ping()`. Conditional — only created if probes work. Independent cadence (default 30s) |
+| Health coordinator | Second `DataUpdateCoordinator` wrapping `HealthMonitor.ping()`. Conditional — only created when ICMP or the HTTP probe is enabled. Independent cadence (default 30s) |
 | Entities | Maps Core's `ModemSnapshot` → platform entities. Channel entities unavailable when `modem_data` is None |
 | Status sensor | Priority cascade over `connection_status`, `health_status`, `docsis_status`. `diagnosis` attribute derived by adapter from `health_status` enum |
 | Restart button | Maps platform button press → `orchestrator.restart()` in executor thread with `cancel_event` for clean shutdown |
@@ -1153,7 +1153,7 @@ transitions. Does not own scheduling or threads. Consumers call
 (auth failure, parse error, connectivity error) on failure. Stateless
 per invocation — the auth manager handles session reuse across calls.
 
-**HealthMonitor** — runs health probes (ICMP → HEAD → data poll fallback)
+**HealthMonitor** — runs health probes (ICMP → HEAD → TCP)
 on its own cadence, independent of data polling. Returns `HealthInfo`.
 Lightweight — never triggers full auth or parsing.
 

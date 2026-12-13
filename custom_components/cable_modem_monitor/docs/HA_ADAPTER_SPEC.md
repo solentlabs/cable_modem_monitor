@@ -474,9 +474,10 @@ class CableModemHealthCoordinator(DataUpdateCoordinator[HealthInfo]):
         return await self.hass.async_add_executor_job(self._health_monitor.ping)
 ```
 
-**Conditional creation:** Only created if at least one probe works
-(discovered during config flow Step 4). When no probes work,
-`health_monitor` and `health_coordinator` are None on RuntimeData.
+**Conditional creation:** Created when ICMP is supported (discovered
+during config flow Step 4) or modem.yaml leaves `health.http_probe`
+on. Otherwise `health_monitor` and `health_coordinator` are None on
+RuntimeData.
 
 **Independence:** Health probes run on their own timer (default 30s).
 The orchestrator reads `health_monitor.latest` during

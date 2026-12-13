@@ -455,6 +455,12 @@ class TestTCPOnlyMode:
 class TestICMPOnlyMode:
     """Only ICMP runs when HTTP probe is disabled."""
 
+    @pytest.mark.parametrize("http_probe", [True, False])
+    def test_http_probe_exposed(self, http_probe: bool) -> None:
+        """Consumers read http_probe to skip TCP and HTTP latency entities."""
+        monitor, _ = _make_monitor(http_probe=http_probe)
+        assert monitor.http_probe is http_probe
+
     @patch(f"{_MODULE}.icmp_echo")
     def test_icmp_pass(self, mock_echo: MagicMock) -> None:
         """ICMP only, passes → RESPONSIVE."""

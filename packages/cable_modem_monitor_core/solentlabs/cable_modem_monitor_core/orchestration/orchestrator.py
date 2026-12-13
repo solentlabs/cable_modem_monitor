@@ -79,8 +79,8 @@ class Orchestrator:
 
     Args:
         collector: ModemDataCollector instance (reused across polls).
-        health_monitor: Optional health probe monitor. None if the
-            modem doesn't support ICMP or HTTP HEAD probes.
+        health_monitor: Optional health probe monitor. None when
+            neither ICMP nor the HTTP probe is enabled.
         modem_config: Parsed modem.yaml config. Used for identity
             (model) and actions (restart, logout).
     """
