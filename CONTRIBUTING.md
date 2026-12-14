@@ -465,8 +465,11 @@ or merged); all `release:vX.Y` descriptions read "Tagged for vX.Y." The
 v3.14 line labels each patch release: `release:v3.14` is v3.14.0, then
 `release:v3.14.1`, `release:v3.14.15` and so on, described "Tagged for
 v3.14.1." The v2027 line follows the same pattern: `release:v2027.1` is
-v2027.1.0, then `release:v2027.1.1` and so on. An issue carries the
-latest release that contains its fix.
+v2027.1.0, then `release:v2027.1.1` and so on. A line whose stable
+ships in a later month than its betas has its label renamed to the
+stable's number at stable time (`release:v2027.1` → `release:v2027.3`),
+which updates every issue carrying it. An issue carries the latest
+release that contains its fix.
 
 When a user confirms a modem parser works on real hardware, the modem
 is promoted per the
