@@ -36,6 +36,7 @@ from custom_components.cable_modem_monitor.const import (
     CONF_CUSTOM_BASE_YAML,
     CONF_CUSTOM_MODEM_YAML,
     DOMAIN,
+    VERSION,
 )
 from custom_components.cable_modem_monitor.custom_config import (
     CustomYamlError,
@@ -257,18 +258,20 @@ def test_run_custom_attempt_reports_the_failure_and_its_records():
 
 
 async def _reach_custom_config_step(hass: HomeAssistant) -> Any:
-    """Menu → custom config → manufacturer → model → connection → the custom_config form."""
+    """Manufacturer → model → connection with the toggle on, twice for the no-login TPS-2000 → custom_config."""
     result: Any = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], user_input={"next_step_id": "custom_config_start"}
-    )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], user_input={"manufacturer": "all_manufacturers"}
     )
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], user_input={"model": "Solent Labs/TPS-2000", "entity_prefix": "none"}
     )
-    return await hass.config_entries.flow.async_configure(result["flow_id"], user_input={"host": "192.168.100.1"})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input={"host": "192.168.100.1", "edit_modem_config": True}
+    )
+    return await hass.config_entries.flow.async_configure(
+        result["flow_id"], user_input={"host": "192.168.100.1", "edit_modem_config": True}
+    )
 
 
 def _flow_patches(attempt: CustomAttempt) -> Any:
@@ -283,12 +286,39 @@ def _flow_patches(attempt: CustomAttempt) -> Any:
     )
 
 
-async def test_first_screen_offers_both_setup_paths(hass: HomeAssistant):
-    """The first screen is a menu: Add modem, or Add modem with custom config."""
-    result: Any = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+async def test_setup_opens_on_the_manufacturer_step(hass: HomeAssistant):
+    """No menu: the flow opens on Step 1a, which carries the icon placeholder."""
+    with patch(f"{_CF}.load_modem_catalog", return_value=MOCK_SUMMARIES):
+        result: Any = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
 
-    assert result["type"] is FlowResultType.MENU
-    assert result["menu_options"] == ["manufacturer", "custom_config_start"]
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "manufacturer"
+    assert set(result["description_placeholders"]) == {"icon"}
+
+
+async def test_toggle_on_a_no_login_modem_rerenders_step_3_with_credentials(hass: HomeAssistant):
+    """The first toggle-on submit re-shows Step 3 with credential fields and the toggle still on."""
+    failed = CustomAttempt(validation=None, error=None, records=[], scrub=lambda t: t)
+    p = _flow_patches(failed)
+    with p[0], p[1], p[2], p[3], p[4] as attempt_mock, p[5]:
+        result: Any = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], user_input={"manufacturer": "all_manufacturers"}
+        )
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], user_input={"model": "Solent Labs/TPS-2000", "entity_prefix": "none"}
+        )
+        before = {str(k) for k in result["data_schema"].schema}
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], user_input={"host": "192.168.100.1", "edit_modem_config": True}
+        )
+
+    assert "username" not in before
+    assert result["step_id"] == "connection"
+    defaults = {str(k): k.default() for k in result["data_schema"].schema}
+    assert {"username", "password"} <= set(defaults)
+    assert defaults["edit_modem_config"] is True
+    attempt_mock.assert_not_called()
 
 
 async def test_custom_path_opens_the_editor_with_the_catalog_text(hass: HomeAssistant):
@@ -447,6 +477,137 @@ async def test_configure_pass_saves_the_text_and_keeps_the_base(hass: HomeAssist
     assert entry.data[CONF_CUSTOM_BASE_YAML] == "a: 0\n"
     assert entry.data[CONF_CUSTOM_BASE_VERSION] == "1"
     assert entry.data["password"] == MOCK_ENTRY_DATA["password"]
+
+
+# =============================================================================
+# Options flow — switching an ordinary entry to a custom config
+# =============================================================================
+
+# ┌──────────────────┬───────────────┬──────────────────────────────┐
+# │ submitted text   │ custom fields │ description                  │
+# ├──────────────────┼───────────────┼──────────────────────────────┤
+# │ "edited: true"   │ stored        │ edited text makes it custom  │
+# │ catalog text     │ absent        │ unchanged text stays catalog │
+# └──────────────────┴───────────────┴──────────────────────────────┘
+#
+# fmt: off
+SWITCH_PASS_CASES = [
+    ("edited: true\n", True,  "edited text makes it custom"),
+    (_CATALOG_YAML,    False, "unchanged text stays catalog"),
+]
+# fmt: on
+
+
+async def _switch_ordinary_entry(
+    hass: HomeAssistant, attempt: CustomAttempt, *, first: dict[str, Any], modem_config: str | None
+) -> tuple[Any, Any, AsyncMock]:
+    """Configure an ordinary entry with the toggle on, then submit ``modem_config`` unless None."""
+    entry = MockConfigEntry(domain=DOMAIN, data=dict(MOCK_ENTRY_DATA))
+    entry.add_to_hass(hass)
+    attempt_mock = AsyncMock(return_value=attempt)
+    with (
+        patch(f"{_CF}.CATALOG_PATH", FAKE_CATALOG),
+        patch(f"{_CF}.read_variant_yaml", return_value=_CATALOG_YAML),
+        patch(f"{_CF}.run_custom_attempt", attempt_mock),
+        patch("custom_components.cable_modem_monitor.async_setup_entry", return_value=True),
+    ):
+        result: Any = await hass.config_entries.options.async_init(entry.entry_id)
+        form = {str(k): k.default() for k in result["data_schema"].schema}
+        form.update({"password": "", "edit_modem_config": True, **first})
+        result = await hass.config_entries.options.async_configure(result["flow_id"], user_input=form)
+        if modem_config is not None:
+            result = await hass.config_entries.options.async_configure(
+                result["flow_id"], user_input={"modem_config": modem_config}
+            )
+    return entry, result, attempt_mock
+
+
+async def test_switch_toggle_is_off_by_default_on_ordinary_entries(hass: HomeAssistant):
+    """An ordinary entry's Configure offers the toggle, off."""
+    entry = MockConfigEntry(domain=DOMAIN, data=dict(MOCK_ENTRY_DATA))
+    entry.add_to_hass(hass)
+
+    result: Any = await hass.config_entries.options.async_init(entry.entry_id)
+
+    assert {str(k): k.default() for k in result["data_schema"].schema}["edit_modem_config"] is False
+
+
+async def test_switch_opens_a_yaml_only_editor_with_the_catalog_text(hass: HomeAssistant):
+    """The toggle skips validation and opens custom_config with only the modem config field, from the catalog."""
+    failed = CustomAttempt(validation=None, error=None, records=[], scrub=lambda t: t)
+    with patch(f"{_CF}.OptionsFlowHandler._async_validate") as validate:
+        _, result, attempt = await _switch_ordinary_entry(hass, failed, first={"host": "10.0.0.1"}, modem_config=None)
+
+    assert result["step_id"] == "custom_config"
+    defaults = {str(k): k.default() for k in result["data_schema"].schema}
+    assert defaults == {"modem_config": _CATALOG_YAML}
+    assert set(result["description_placeholders"]) == {"guide_url", "logs_url"}
+    validate.assert_not_called()
+    attempt.assert_not_called()
+
+
+@pytest.mark.parametrize(("text", "custom", "desc"), SWITCH_PASS_CASES, ids=[c[-1] for c in SWITCH_PASS_CASES])
+async def test_switch_pass_keeps_the_entry_and_stores_custom_fields_only_for_edited_text(
+    hass: HomeAssistant, text: str, custom: bool, desc: str
+):
+    """A pass updates the same entry; edited text adds the custom fields with the catalog text as base."""
+    passed = CustomAttempt(validation=dict(MOCK_VALIDATION_RESULT), error=None, records=[], scrub=lambda t: t)
+
+    entry, result, _ = await _switch_ordinary_entry(hass, passed, first={}, modem_config=text)
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert [e.entry_id for e in hass.config_entries.async_entries(DOMAIN)] == [entry.entry_id]
+    assert (CONF_CUSTOM_MODEM_YAML in entry.data) is custom
+    if custom:
+        assert entry.data[CONF_CUSTOM_MODEM_YAML] == text
+        assert entry.data[CONF_CUSTOM_BASE_YAML] == _CATALOG_YAML
+        assert entry.data[CONF_CUSTOM_BASE_VERSION] == VERSION
+
+
+async def test_switch_failure_saves_nothing(hass: HomeAssistant):
+    """A failed attempt re-shows the editor and leaves the entry on its catalog file."""
+    failed = CustomAttempt(
+        validation=None, error=PermissionError("auth_error:invalid_auth:rejected"), records=[], scrub=lambda t: t
+    )
+
+    entry, result, _ = await _switch_ordinary_entry(hass, failed, first={}, modem_config="edited: true\n")
+
+    assert result["step_id"] == "custom_config"
+    assert result["errors"] == {"base": "custom_attempt_failed"}
+    assert {str(k): k.default() for k in result["data_schema"].schema} == {"modem_config": "edited: true\n"}
+    assert entry.data == MOCK_ENTRY_DATA
+
+
+async def test_switch_aborts_when_the_catalog_file_is_gone(hass: HomeAssistant):
+    """No catalog file to start from aborts as Configure's validation does, leaving the entry as it was."""
+    entry = MockConfigEntry(domain=DOMAIN, data=dict(MOCK_ENTRY_DATA))
+    entry.add_to_hass(hass)
+    with (
+        patch(f"{_CF}.CATALOG_PATH", FAKE_CATALOG),
+        patch(f"{_CF}.read_variant_yaml", side_effect=FileNotFoundError),
+    ):
+        result: Any = await hass.config_entries.options.async_init(entry.entry_id)
+        form = {str(k): k.default() for k in result["data_schema"].schema}
+        form.update({"password": "", "edit_modem_config": True})
+        result = await hass.config_entries.options.async_configure(result["flow_id"], user_input=form)
+
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "unknown_model"
+    assert entry.data == MOCK_ENTRY_DATA
+
+
+async def test_switch_tests_with_the_first_forms_connection_fields(hass: HomeAssistant):
+    """The attempt uses the host and password submitted with the toggle, and a pass saves them."""
+    passed = CustomAttempt(validation=dict(MOCK_VALIDATION_RESULT), error=None, records=[], scrub=lambda t: t)
+
+    entry, _, attempt = await _switch_ordinary_entry(
+        hass, passed, first={"host": "10.0.0.1", "password": "new-pass"}, modem_config="a: 1\n"
+    )
+
+    assert attempt.call_args.kwargs["host"] == "10.0.0.1"
+    assert attempt.call_args.kwargs["password"] == "new-pass"
+    assert entry.data["host"] == "10.0.0.1"
+    assert entry.data["password"] == "new-pass"
 
 
 # =============================================================================

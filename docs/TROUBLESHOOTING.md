@@ -232,7 +232,7 @@ The modem stays operational: the DOCSIS data plane is independent of the managem
 
 **Solution:**
 
-- Use [Add modem with custom config](CUSTOM_CONFIG.md) to edit the modem's config and test it against your modem during setup. An AI assistant can help you read the results.
+- Use [custom config](CUSTOM_CONFIG.md) to edit the modem's config and test it against your modem during setup. An AI assistant can help you read the results.
 
 ---
 

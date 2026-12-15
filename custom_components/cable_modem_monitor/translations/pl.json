@@ -1,17 +1,9 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Cable Modem Monitor",
-        "description": "{icon}Jak chcesz dodać modem?",
-        "menu_options": {
-          "manufacturer": "Dodaj modem",
-          "custom_config_start": "Dodaj modem z własną konfiguracją"
-        }
-      },
       "manufacturer": {
         "title": "Cable Modem Monitor",
-        "description": "Wybierz producenta lub opcję „Wszyscy producenci”. Aby wyszukać modem w sieci, użyj opcji „Wykryj automatycznie”.",
+        "description": "{icon}Wybierz producenta lub opcję „Wszyscy producenci”. Aby wyszukać modem w sieci, użyj opcji „Wykryj automatycznie”.",
         "data": {
           "manufacturer": "Producent"
         }
@@ -47,13 +39,15 @@
           "variant": "Wariant",
           "host": "Adres IP modemu",
           "username": "Nazwa użytkownika",
-          "password": "Hasło"
+          "password": "Hasło",
+          "edit_modem_config": "Edytuj konfigurację modemu"
         },
         "data_description": {
           "variant": "Zmień tylko, jeśli uważasz, że inny wariant pasuje do Twojego modemu.",
           "host": "Zwykle 192.168.100.1. Dodaj http:// lub https://, aby pominąć wykrywanie protokołu.",
           "username": "Pozostaw puste, jeśli nie jest wymagane.",
-          "password": "Pozostaw puste, jeśli nie jest wymagane."
+          "password": "Pozostaw puste, jeśli nie jest wymagane.",
+          "edit_modem_config": "Zaawansowane. Otwiera konfigurację tego modemu do edycji i przetestowania na Twoim modemie. W modemie bez logowania najpierw pojawi się prośba o nazwę użytkownika i hasło, na wypadek gdyby Twoja konfiguracja je dodawała."
         }
       },
       "custom_config": {
@@ -135,14 +129,16 @@
           "username": "Nazwa użytkownika",
           "password": "Hasło",
           "scan_interval": "Interwał odpytywania danych",
-          "health_check_interval": "Interwał sprawdzania dostępności"
+          "health_check_interval": "Interwał sprawdzania dostępności",
+          "edit_modem_config": "Edytuj konfigurację modemu"
         },
         "data_description": {
           "host": "Zwykle 192.168.100.1",
           "username": "Pozostaw puste, jeśli nie jest wymagane.",
           "password": "Puste pole zachowuje obecne hasło.",
           "scan_interval": "Jak często pobierać dane z modemu. Domyślnie 10 minut. Ustaw 00:00:00, aby wyłączyć automatyczne odpytywanie (tylko ręcznie przyciskiem Aktualizuj).",
-          "health_check_interval": "Jak często sprawdzać dostępność modemu. Domyślnie 30 sekund. Ustaw 00:00:00, aby wyłączyć sprawdzanie dostępności."
+          "health_check_interval": "Jak często sprawdzać dostępność modemu. Domyślnie 30 sekund. Ustaw 00:00:00, aby wyłączyć sprawdzanie dostępności.",
+          "edit_modem_config": "Zaawansowane. Następny ekran pokazuje konfigurację tego modemu do edycji i przetestowania na Twoim modemie. Encje i historia zostają zachowane."
         }
       },
       "custom_config": {

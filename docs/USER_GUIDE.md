@@ -49,11 +49,10 @@ On Home Assistant before 2026.11, in HACS open **Cable Modem Monitor**, click th
 
 1. Go to **Settings → Devices & Services → Add Integration**
 2. Search for **Cable Modem Monitor**
-3. Choose **Add modem**. For a modem that is not in the catalog, choose **Add modem with custom config** instead (see [Custom Config](CUSTOM_CONFIG.md))
-4. Pick a manufacturer, **All** to see every catalog entry, or **Auto-detect** to look for your modem on the network
-5. Select your modem model, the entity ID prefix, and Channel Number mode (recommended — stable entity IDs across reboots) or Channel ID mode
-6. If your model has more than one firmware variant, pick the one that matches your modem
-7. Enter your modem's IP address (typically `192.168.100.1`) and credentials if required
+3. Pick a manufacturer, **All** to see every catalog entry, or **Auto-detect** to look for your modem on the network
+4. Select your modem model, the entity ID prefix, and Channel Number mode (recommended — stable entity IDs across reboots) or Channel ID mode
+5. If your model has more than one firmware variant, pick the one that matches your modem
+6. Enter your modem's IP address (typically `192.168.100.1`) and credentials if required. For a modem that is not in the catalog, or one that fails setup, turn on **Edit modem config** (see [Custom Config](CUSTOM_CONFIG.md))
 
 ### Setup parameters
 
@@ -69,20 +68,10 @@ On Home Assistant before 2026.11, in HACS open **Cable Modem Monitor**, click th
 <!-- markdownlint-disable MD033 -->
 <p>
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step0-add-dark.png">
-  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step0-add.png" alt="Setup step 3: add modem, or add modem with custom config" width="420">
-</picture><br>
-<em>Step 3 — Add modem, or add modem with custom config</em>
-</p>
-<!-- markdownlint-enable MD033 -->
-
-<!-- markdownlint-disable MD033 -->
-<p>
-<picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step1-manufacturer-dark.png">
-  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step1-manufacturer.png" alt="Setup step 4: pick a manufacturer" width="420">
+  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step1-manufacturer.png" alt="Setup step 3: pick a manufacturer" width="420">
 </picture><br>
-<em>Step 4 — Pick a manufacturer, All, or Auto-detect</em>
+<em>Step 3 — Pick a manufacturer, All, or Auto-detect</em>
 </p>
 <!-- markdownlint-enable MD033 -->
 
@@ -90,9 +79,9 @@ On Home Assistant before 2026.11, in HACS open **Cable Modem Monitor**, click th
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step2-modem-dark.png">
-  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step2-modem.png" alt="Setup step 5: select modem and channel naming" width="420">
+  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step2-modem.png" alt="Setup step 4: select modem and channel naming" width="420">
 </picture><br>
-<em>Step 5 — Select your modem and channel naming</em>
+<em>Step 4 — Select your modem and channel naming</em>
 </p>
 <!-- markdownlint-enable MD033 -->
 
@@ -100,9 +89,9 @@ On Home Assistant before 2026.11, in HACS open **Cable Modem Monitor**, click th
 <p>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step3-connection-dark.png">
-  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step3-connection.png" alt="Setup step 7: connection details" width="420">
+  <img src="https://raw.githubusercontent.com/solentlabs/cable_modem_monitor/main/images/setup-step3-connection.png" alt="Setup step 6: connection details" width="420">
 </picture><br>
-<em>Step 7 — Enter connection details</em>
+<em>Step 6 — Enter connection details</em>
 </p>
 <!-- markdownlint-enable MD033 -->
 

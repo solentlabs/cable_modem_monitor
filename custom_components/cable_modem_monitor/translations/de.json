@@ -1,17 +1,9 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Cable Modem Monitor",
-        "description": "{icon}Wie möchtest du dein Modem hinzufügen?",
-        "menu_options": {
-          "manufacturer": "Modem hinzufügen",
-          "custom_config_start": "Modem mit eigener Konfiguration hinzufügen"
-        }
-      },
       "manufacturer": {
         "title": "Cable Modem Monitor",
-        "description": "Wähle einen Hersteller oder 'Alle'. Mit 'Automatisch erkennen' suchst du dein Modem im Netzwerk.",
+        "description": "{icon}Wähle einen Hersteller oder 'Alle'. Mit 'Automatisch erkennen' suchst du dein Modem im Netzwerk.",
         "data": {
           "manufacturer": "Hersteller"
         }
@@ -47,13 +39,15 @@
           "variant": "Variante",
           "host": "Modem-IP-Adresse",
           "username": "Benutzername",
-          "password": "Passwort"
+          "password": "Passwort",
+          "edit_modem_config": "Modemkonfiguration bearbeiten"
         },
         "data_description": {
           "variant": "Nur wechseln, wenn du glaubst, dass eine andere Variante zu deinem Modem passt.",
           "host": "Normalerweise 192.168.100.1. Mit http:// oder https:// die Protokollerkennung überspringen.",
           "username": "Leer lassen, wenn nicht erforderlich.",
-          "password": "Leer lassen, wenn nicht erforderlich."
+          "password": "Leer lassen, wenn nicht erforderlich.",
+          "edit_modem_config": "Erweitert. Öffnet die Konfiguration dieses Modems zum Bearbeiten und Testen an deinem Modem. Bei einem Modem ohne Anmeldung wirst du zuerst nach Benutzername und Passwort gefragt, falls deine Konfiguration eine Anmeldung hinzufügt."
         }
       },
       "custom_config": {
@@ -135,14 +129,16 @@
           "username": "Benutzername",
           "password": "Passwort",
           "scan_interval": "Daten-Abfrageintervall",
-          "health_check_interval": "Erreichbarkeitsprüfung"
+          "health_check_interval": "Erreichbarkeitsprüfung",
+          "edit_modem_config": "Modemkonfiguration bearbeiten"
         },
         "data_description": {
           "host": "Normalerweise 192.168.100.1",
           "username": "Leer lassen, wenn nicht erforderlich.",
           "password": "Leer = aktuelles Passwort behalten.",
           "scan_interval": "Wie oft Modemdaten abgefragt werden. Standard 10 Minuten. Auf 00:00:00 setzen, um automatische Abfragen zu deaktivieren (nur manuell über den Aktualisieren-Button).",
-          "health_check_interval": "Wie oft die Erreichbarkeit des Modems geprüft wird. Standard 30 Sekunden. Auf 00:00:00 setzen, um Erreichbarkeitsprüfungen zu deaktivieren."
+          "health_check_interval": "Wie oft die Erreichbarkeit des Modems geprüft wird. Standard 30 Sekunden. Auf 00:00:00 setzen, um Erreichbarkeitsprüfungen zu deaktivieren.",
+          "edit_modem_config": "Erweitert. Der nächste Bildschirm zeigt die Konfiguration dieses Modems zum Bearbeiten und Testen an deinem Modem. Entitäten und Verlauf bleiben erhalten."
         }
       },
       "custom_config": {

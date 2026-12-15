@@ -55,7 +55,7 @@ PR titles and bodies are not edited by the maintainer — any feedback comes in 
 There are three paths, depending on what you want to do:
 
 - **Your modem is close to a catalog entry but doesn't work with it** —
-  add it with **Add modem with custom config** and adjust its
+  turn on **Edit modem config** during setup and adjust its
   `modem.yaml` in Home Assistant until it does. See
   [docs/CUSTOM_CONFIG.md](./docs/CUSTOM_CONFIG.md).
 - **Requesting support for your modem** — see

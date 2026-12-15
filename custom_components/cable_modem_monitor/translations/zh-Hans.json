@@ -1,17 +1,9 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Cable Modem Monitor",
-        "description": "{icon}您想如何添加调制解调器？",
-        "menu_options": {
-          "manufacturer": "添加调制解调器",
-          "custom_config_start": "使用自定义配置添加调制解调器"
-        }
-      },
       "manufacturer": {
         "title": "Cable Modem Monitor",
-        "description": "请选择制造商或选择「全部」。要在网络中查找您的调制解调器，请选择「自动检测」。",
+        "description": "{icon}请选择制造商或选择「全部」。要在网络中查找您的调制解调器，请选择「自动检测」。",
         "data": {
           "manufacturer": "制造商"
         }
@@ -47,13 +39,15 @@
           "variant": "变体",
           "host": "调制解调器 IP 地址",
           "username": "用户名",
-          "password": "密码"
+          "password": "密码",
+          "edit_modem_config": "编辑调制解调器配置"
         },
         "data_description": {
           "variant": "仅当你认为其他变体更适合你的调制解调器时才切换。",
           "host": "通常是 192.168.100.1。添加 http:// 或 https:// 可跳过协议检测。",
           "username": "如果不需要请留空。",
-          "password": "如果不需要请留空。"
+          "password": "如果不需要请留空。",
+          "edit_modem_config": "高级。打开此调制解调器的配置，可编辑并在您的调制解调器上测试。对于无需登录的调制解调器，会先要求输入用户名和密码，以防您的配置添加了登录。"
         }
       },
       "custom_config": {
@@ -135,14 +129,16 @@
           "username": "用户名",
           "password": "密码",
           "scan_interval": "数据轮询间隔",
-          "health_check_interval": "健康检查间隔"
+          "health_check_interval": "健康检查间隔",
+          "edit_modem_config": "编辑调制解调器配置"
         },
         "data_description": {
           "host": "通常是 192.168.100.1",
           "username": "如果不需要请留空。",
           "password": "留空则保留当前密码。",
           "scan_interval": "调制解调器数据的轮询频率。默认 10 分钟。设为 00:00:00 可禁用自动轮询（仅通过「更新」按钮手动获取）。",
-          "health_check_interval": "检查调制解调器是否可达的频率。默认 30 秒。设为 00:00:00 可禁用健康检查。"
+          "health_check_interval": "检查调制解调器是否可达的频率。默认 30 秒。设为 00:00:00 可禁用健康检查。",
+          "edit_modem_config": "高级。下一屏显示此调制解调器的配置，可编辑并在您的调制解调器上测试。实体和历史记录会保留。"
         }
       },
       "custom_config": {

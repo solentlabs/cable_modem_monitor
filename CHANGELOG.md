@@ -13,6 +13,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   software AB01.01.009.36.02_022720_183.0A.NSH, 33 downstream and 3
   upstream channels locked, confirmed on 3.14.15. The cookie and URL
   token login variants still await an owner's diagnostics.
+- **An Edit modem config toggle replaces "Add modem with custom
+  config" (#247).** Setup now opens on the manufacturer list, and the
+  toggle sits on the connection screen, including the retry screen
+  after a failed setup. The Configure screen of a modem you already
+  added has it too, so you can try a custom config in place: until now
+  that meant deleting the modem and adding it again, which recreated
+  its entities. Entities, names and history are kept, and nothing is
+  saved until a test passes.
 
 ### Fixed
 

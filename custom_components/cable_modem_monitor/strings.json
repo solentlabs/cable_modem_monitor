@@ -1,17 +1,9 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Cable Modem Monitor",
-        "description": "{icon}How do you want to add your modem?",
-        "menu_options": {
-          "manufacturer": "Add modem",
-          "custom_config_start": "Add modem with custom config"
-        }
-      },
       "manufacturer": {
         "title": "Cable Modem Monitor",
-        "description": "Select a manufacturer, choose 'All', or choose 'Auto-detect' to look for your modem on the network.",
+        "description": "{icon}Select a manufacturer, choose 'All', or choose 'Auto-detect' to look for your modem on the network.",
         "data": {
           "manufacturer": "Manufacturer"
         }
@@ -47,13 +39,15 @@
           "variant": "Variant",
           "host": "Modem IP Address",
           "username": "Username",
-          "password": "Password"
+          "password": "Password",
+          "edit_modem_config": "Edit modem config"
         },
         "data_description": {
           "variant": "Switch only if you think a different variant matches your modem.",
           "host": "Usually 192.168.100.1. Include http:// or https:// to skip protocol detection.",
           "username": "Leave blank if not required.",
-          "password": "Leave blank if not required."
+          "password": "Leave blank if not required.",
+          "edit_modem_config": "Advanced. Opens this modem's config to edit and test against your modem. A modem without a login first asks for a username and password, in case your config adds one."
         }
       },
       "custom_config": {
@@ -135,14 +129,16 @@
           "username": "Username",
           "password": "Password",
           "scan_interval": "Data Poll Interval",
-          "health_check_interval": "Health Check Interval"
+          "health_check_interval": "Health Check Interval",
+          "edit_modem_config": "Edit modem config"
         },
         "data_description": {
           "host": "Usually 192.168.100.1",
           "username": "Leave blank if not required.",
           "password": "Blank keeps current password.",
           "scan_interval": "How often to poll modem data. Default 10 minutes. Set to 00:00:00 to disable automatic polling (manual only via Update button).",
-          "health_check_interval": "How often to check modem reachability. Default 30 seconds. Set to 00:00:00 to disable health checks."
+          "health_check_interval": "How often to check modem reachability. Default 30 seconds. Set to 00:00:00 to disable health checks.",
+          "edit_modem_config": "Advanced. The next screen shows this modem's config to edit and test against your modem. Entities and history are kept."
         }
       },
       "custom_config": {
