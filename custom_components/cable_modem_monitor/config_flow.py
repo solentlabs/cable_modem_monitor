@@ -3,14 +3,13 @@
 Four-step setup wizard that guides the user from "I want to monitor
 my modem" to a working integration entry:
 
-    Step 0   — Choose "Add modem" or "Add modem with custom config"
     Step 1a  — Select manufacturer ("Auto-detect", "All", or a name)
     Step 1b  — Select model + entity prefix
     Step 2   — Select variant  (skipped for single-variant modems)
-    Step 3   — Enter connection details (host, credentials)
+    Step 3   — Enter connection details (host, credentials, Edit modem config toggle)
     Step 4   — Validate  (inside the Step 3 submit)
 
-The custom config path runs Steps 1a-3, then loops on the variant's
+With the toggle on, Steps 1a-3 are followed by a loop on the variant's
 modem.yaml until an attempt passes (CONFIG_FLOW_SPEC § Custom Config Setup).
 
 Plus:
@@ -124,6 +123,8 @@ _MODEM_REQUEST_URL = "https://github.com/solentlabs/cable_modem_monitor/blob/mai
 _CUSTOM_CONFIG_GUIDE_URL = "https://github.com/solentlabs/cable_modem_monitor/blob/main/docs/CUSTOM_CONFIG.md"
 _HA_LOGS_PATH = "/config/logs"
 _FIELD_MODEM_CONFIG = "modem_config"
+# Configure toggle that switches an ordinary entry to a custom config (CONFIG_FLOW_SPEC § Custom Config Setup).
+_FIELD_EDIT_MODEM_CONFIG = "edit_modem_config"
 
 # Cooloff window before options-flow validation re-auths the modem.
 # Some modems (e.g. MB7621) only allow one logged-in session and
@@ -209,8 +210,8 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
     """
 
     VERSION = 2
-    # Must match MINOR_VERSION in migrations/v2_2_frequency_statistics.py
-    MINOR_VERSION = 2
+    # Must match MINOR_VERSION in the latest minor step (migrations/v2_3_probe_rediscovery.py)
+    MINOR_VERSION = 3
 
     def __init__(self) -> None:
         """Initialize config flow state."""
@@ -267,22 +268,8 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
         self,
         user_input: dict[str, Any] | None = None,
     ) -> config_entries.ConfigFlowResult:
-        """Step 0 — Add modem, or add modem with custom config."""
-        icon_url = await async_brand_icon_url(self.hass)
-        icon = f"![Cable Modem Monitor]({icon_url})\n\n" if icon_url else ""
-        return self.async_show_menu(
-            step_id="user",
-            menu_options=["manufacturer", "custom_config_start"],
-            description_placeholders={"icon": icon},
-        )
-
-    async def async_step_custom_config_start(
-        self,
-        user_input: dict[str, Any] | None = None,
-    ) -> config_entries.ConfigFlowResult:
-        """Enter the custom config path: the normal steps, then the modem.yaml loop."""
-        self._custom_config = True
-        return await self.async_step_manufacturer()
+        """Open on Step 1a; Step 3's toggle leads to the custom config path."""
+        return await self.async_step_manufacturer(user_input)
 
     # -----------------------------------------------------------------
     # Step 1a: Select manufacturer
@@ -309,8 +296,10 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
         if not self._detect_attempted:
             options.insert(1, selector.SelectOptionDict(value=_AUTO_DETECT, label=_AUTO_DETECT))
 
+        icon_url = await async_brand_icon_url(self.hass)
         return self.async_show_form(
             step_id="manufacturer",
+            description_placeholders={"icon": f"![Cable Modem Monitor]({icon_url})\n\n" if icon_url else ""},
             data_schema=vol.Schema(
                 {
                     vol.Required("manufacturer"): selector.SelectSelector(
@@ -704,6 +693,9 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
             # switch (#176). Apply it before validating; it is recorded as the
             # selected variant, not stored in the connection input.
             rerender = False
+            # What the submitted form showed, before the toggle can change it.
+            had_credentials = self._shows_credentials()
+            self._custom_config = bool(user_input.pop(_FIELD_EDIT_MODEM_CONFIG, False))
             raw_variant = user_input.pop("variant", None)
             if raw_variant is not None:
                 switched = self._find_variant(raw_variant)
@@ -728,6 +720,9 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
             self._connection_input = user_input
             if rerender:
                 return self._show_connection_form(include_variant=True)
+            if self._custom_config and not had_credentials:
+                # An edited config may change the login strategy (CONFIG_FLOW_SPEC § Custom Config Setup).
+                return self._show_connection_form(include_variant=raw_variant is not None)
             if self._custom_config:
                 return await self.async_step_custom_config()
             return await self._async_validate()
@@ -799,6 +794,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
             fields[vol.Optional(CONF_USERNAME, default=d.get(CONF_USERNAME, ""))] = str
             fields[vol.Optional(CONF_PASSWORD, default=d.get(CONF_PASSWORD, ""))] = str
 
+        fields[vol.Optional(_FIELD_EDIT_MODEM_CONFIG, default=self._custom_config)] = selector.BooleanSelector()
         return vol.Schema(fields)
 
     async def _resolve_restart_credentials(self) -> None:
@@ -1148,6 +1144,14 @@ def _duration_to_seconds(duration: dict[str, int] | int) -> int:
 class OptionsFlowHandler(config_entries.OptionsFlow):
     """Handle reconfiguration of connection params and intervals."""
 
+    def __init__(self) -> None:
+        """Start with no switch to a custom config in progress."""
+        super().__init__()
+        # Set when the Edit modem config toggle opens the editor on an ordinary entry.
+        self._switch_base_yaml: str | None = None
+        # The first form's fields, which the switch's YAML-only editor reuses.
+        self._switch_input: dict[str, Any] | None = None
+
     async def async_step_init(
         self,
         user_input: dict[str, Any] | None = None,
@@ -1160,18 +1164,38 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
         self._keep_blank_password(user_input)
         if errors := _interval_errors(user_input):
             return self._show_options_form("init", user_input, errors=errors)
+        if user_input.pop(_FIELD_EDIT_MODEM_CONFIG, False):
+            return await self._async_start_switch(user_input)
         return await self._async_validate(user_input)
+
+    async def _async_start_switch(self, user_input: dict[str, Any]) -> config_entries.ConfigFlowResult:
+        """Open the custom_config step on an ordinary entry, filled with its catalog file's text."""
+        entry = self.config_entry
+        try:
+            base = await self.hass.async_add_executor_job(
+                read_variant_yaml, CATALOG_PATH / entry.data[CONF_MODEM_DIR], entry.data.get(CONF_VARIANT)
+            )
+        except FileNotFoundError:
+            # As Configure's own validation does when the catalog no longer has the modem.
+            return self.async_abort(reason="unknown_model")
+        self._switch_base_yaml = base
+        self._switch_input = user_input
+        return self._show_switch_form(base)
 
     async def async_step_custom_config(
         self,
         user_input: dict[str, Any] | None = None,
     ) -> config_entries.ConfigFlowResult:
-        """Edit a custom config entry's settings and modem config; save only when a test passes."""
+        """Edit a custom config entry's settings and modem config, or switch an ordinary entry; save only on a pass."""
         if user_input is None:
             return self._show_options_form("custom_config", self._current_values())
-        self._keep_blank_password(user_input)
-        if errors := _interval_errors(user_input):
-            return self._show_options_form("custom_config", user_input, errors=errors)
+        if self._switch_input is not None:
+            # The switch's editor holds the modem config alone; the rest came from the first form.
+            user_input = {**self._switch_input, **user_input}
+        else:
+            self._keep_blank_password(user_input)
+            if errors := _interval_errors(user_input):
+                return self._show_options_form("custom_config", user_input, errors=errors)
 
         entry = self.config_entry
         await self._wait_for_quiet_modem(entry)
@@ -1190,11 +1214,24 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
                 catalog_file=_catalog_file_label(entry.data[CONF_MODEM_DIR], entry.data.get(CONF_VARIANT)),
                 host=user_input[CONF_HOST],
             )
+            if self._switch_input is not None:
+                return self._show_switch_form(user_input[_FIELD_MODEM_CONFIG], errors={"base": form_key})
             return self._show_options_form("custom_config", user_input, errors={"base": form_key})
-        # The base text and version stay: they record where the config started.
-        return self._apply_validated_options(
-            user_input, attempt.validation, extra={CONF_CUSTOM_MODEM_YAML: user_input[_FIELD_MODEM_CONFIG]}
-        )
+        text = user_input[_FIELD_MODEM_CONFIG]
+        extra: dict[str, Any] | None
+        if self._switch_base_yaml is None:
+            # The base text and version stay: they record where the config started.
+            extra = {CONF_CUSTOM_MODEM_YAML: text}
+        elif same_config(text, self._switch_base_yaml):
+            # The catalog text unchanged keeps an ordinary entry, as setup does.
+            extra = None
+        else:
+            extra = {
+                CONF_CUSTOM_MODEM_YAML: text,
+                CONF_CUSTOM_BASE_YAML: self._switch_base_yaml,
+                CONF_CUSTOM_BASE_VERSION: VERSION,
+            }
+        return self._apply_validated_options(user_input, attempt.validation, extra=extra)
 
     def _keep_blank_password(self, user_input: dict[str, Any]) -> None:
         """A blank password field keeps the stored password."""
@@ -1242,6 +1279,10 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             ): selector.DurationSelector(selector.DurationSelectorConfig(enable_day=False)),
         }
         placeholders = None
+        if step_id == "init":
+            fields[
+                vol.Optional(_FIELD_EDIT_MODEM_CONFIG, default=bool(values.get(_FIELD_EDIT_MODEM_CONFIG, False)))
+            ] = selector.BooleanSelector()
         if step_id == "custom_config":
             fields[vol.Required(_FIELD_MODEM_CONFIG, default=values.get(_FIELD_MODEM_CONFIG, ""))] = (
                 selector.TextSelector(selector.TextSelectorConfig(multiline=True))
@@ -1252,6 +1293,21 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             data_schema=vol.Schema(fields),
             errors=errors,
             description_placeholders=placeholders,
+        )
+
+    def _show_switch_form(self, text: str, *, errors: dict[str, str] | None = None) -> config_entries.ConfigFlowResult:
+        """Render the switch's custom_config step: the modem config field alone."""
+        return self.async_show_form(
+            step_id="custom_config",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(_FIELD_MODEM_CONFIG, default=text): selector.TextSelector(
+                        selector.TextSelectorConfig(multiline=True)
+                    )
+                }
+            ),
+            errors=errors,
+            description_placeholders={"guide_url": _CUSTOM_CONFIG_GUIDE_URL, "logs_url": _HA_LOGS_PATH},
         )
 
     async def _async_validate(self, user_input: dict[str, Any]) -> config_entries.ConfigFlowResult:

@@ -397,7 +397,5 @@ def mock_runtime_data(
 
 
 async def start_add_modem(hass: HomeAssistant) -> Any:
-    """Open the setup flow and choose "Add modem": returns the manufacturer step (CONFIG_FLOW_SPEC § Steps)."""
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-    flow_id = result["flow_id"]
-    return await hass.config_entries.flow.async_configure(flow_id, user_input={"next_step_id": "manufacturer"})
+    """Open the setup flow: returns the manufacturer step it opens on (CONFIG_FLOW_SPEC § Steps)."""
+    return await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})

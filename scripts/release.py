@@ -58,9 +58,11 @@ def print_warning(msg: str) -> None:
 
 
 def validate_version(version: str) -> bool:
-    """Validate that version follows semantic versioning (X.Y.Z or X.Y.Z-beta.N)."""
-    pattern = r"^\d+\.\d+\.\d+(-beta\.\d+)?$"
-    return bool(re.match(pattern, version))
+    """Validate the X.Y.Z or X.Y.Z-beta.N format, with no zero-padded part."""
+    # PEP 440 drops a leading zero, so 2027.01.0 would publish to PyPI as 2027.1.0.
+    part = r"(0|[1-9]\d*)"
+    pattern = rf"{part}\.{part}\.{part}(-beta\.{part})?"
+    return re.fullmatch(pattern, version) is not None
 
 
 def get_repo_root() -> Path:
@@ -581,7 +583,9 @@ def validate_release_preconditions(version: str, repo_root: Path) -> None:
     # Validate version format
     if not validate_version(version):
         print_error(
-            f"Invalid version format: {version}. " "Must be X.Y.Z or X.Y.Z-beta.N " "(e.g., 3.5.1, 3.5.1-beta.1)"
+            f"Invalid version format: {version}. "
+            "Must be X.Y.Z or X.Y.Z-beta.N with no zero-padding "
+            "(e.g., 2027.1.0, 2027.1.0-beta.1)"
         )
         sys.exit(1)
 

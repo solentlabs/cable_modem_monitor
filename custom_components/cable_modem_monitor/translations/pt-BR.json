@@ -1,17 +1,9 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Cable Modem Monitor",
-        "description": "{icon}Como você quer adicionar seu modem?",
-        "menu_options": {
-          "manufacturer": "Adicionar modem",
-          "custom_config_start": "Adicionar modem com configuração personalizada"
-        }
-      },
       "manufacturer": {
         "title": "Cable Modem Monitor",
-        "description": "Selecione um fabricante ou escolha 'Todos'. Para procurar seu modem na rede, escolha 'Detectar automaticamente'.",
+        "description": "{icon}Selecione um fabricante ou escolha 'Todos'. Para procurar seu modem na rede, escolha 'Detectar automaticamente'.",
         "data": {
           "manufacturer": "Fabricante"
         }
@@ -47,13 +39,15 @@
           "variant": "Variante",
           "host": "Endereço IP do Modem",
           "username": "Usuário",
-          "password": "Senha"
+          "password": "Senha",
+          "edit_modem_config": "Editar configuração do modem"
         },
         "data_description": {
           "variant": "Troque apenas se achar que outra variante corresponde ao seu modem.",
           "host": "Geralmente 192.168.100.1. Inclua http:// ou https:// para ignorar a detecção de protocolo.",
           "username": "Deixe em branco se não for necessário.",
-          "password": "Deixe em branco se não for necessário."
+          "password": "Deixe em branco se não for necessário.",
+          "edit_modem_config": "Avançado. Abre a configuração deste modem para editar e testar no seu modem. Em um modem sem login, primeiro são pedidos usuário e senha, caso sua configuração adicione um."
         }
       },
       "custom_config": {
@@ -135,14 +129,16 @@
           "username": "Usuário",
           "password": "Senha",
           "scan_interval": "Intervalo de Consulta de Dados",
-          "health_check_interval": "Intervalo de Verificação de Saúde"
+          "health_check_interval": "Intervalo de Verificação de Saúde",
+          "edit_modem_config": "Editar configuração do modem"
         },
         "data_description": {
           "host": "Geralmente 192.168.100.1",
           "username": "Deixe em branco se não for necessário.",
           "password": "Em branco mantém a senha atual.",
           "scan_interval": "Com que frequência consultar os dados do modem. Padrão 10 minutos. Defina como 00:00:00 para desativar a consulta automática (apenas manual pelo botão Atualizar).",
-          "health_check_interval": "Com que frequência verificar a acessibilidade do modem. Padrão 30 segundos. Defina como 00:00:00 para desativar as verificações de saúde."
+          "health_check_interval": "Com que frequência verificar a acessibilidade do modem. Padrão 30 segundos. Defina como 00:00:00 para desativar as verificações de saúde.",
+          "edit_modem_config": "Avançado. A próxima tela mostra a configuração deste modem para editar e testar no seu modem. Entidades e histórico são mantidos."
         }
       },
       "custom_config": {

@@ -14,9 +14,9 @@ with authenticated polling.
 
 ## Steps
 
-The first screen (`user`, a menu) chooses **Add modem**, which runs the
-steps below, or **Add modem with custom config** (§ Custom Config Setup).
-It shows `static/setup-icon.svg`, a 64 px copy of `brand/icon.svg`
+The flow opens on Step 1a. Step 3's **Edit modem config** toggle leads
+to the custom config path (§ Custom Config Setup). Step 1a shows
+`static/setup-icon.svg`, a 64 px copy of `brand/icon.svg`
 served unauthenticated at `/cable_modem_monitor/static`. HA's
 `/api/brands` endpoint needs a token an image in a dialog cannot send,
 HA strips size attributes from dialog markup, and the release zip
@@ -62,6 +62,7 @@ leaves out `brand/`.
 │   Host: [192.168.100.1]                         │
 │   Username: [admin]          (if auth requires) │
 │   Password: [••••••••]       (if auth requires) │
+│   [ ] Edit modem config      (advanced)         │
 │                                                 │
 │   Host default from modem.yaml default_host.    │
 │   Credential fields shown/hidden based on       │
@@ -305,6 +306,10 @@ a protocol prefix (e.g., `https://192.168.100.1`), only that port is
 probed — no fallback to the other transport. This gives users an
 escape hatch when automatic detection picks the wrong protocol.
 
+**Edit modem config toggle.** Off by default, and kept on the retry
+form after a failed validation. Submitting with it on opens the custom
+config path instead of validating (§ Custom Config Setup).
+
 **Entity prefix is selected in Step 1.** Options: `none`, `model`, `ip`.
 `none` is only available if no other instance is already using it.
 See ENTITY_MODEL_SPEC.md Entity Prefix section for naming behavior.
@@ -444,7 +449,9 @@ auth-shaped exception means bad credentials.
 
 **On success:** Create the config entry and proceed to dashboard.
 Protocol, legacy_ssl, supports_icmp, and supports_head are persisted
-once and reused at every runtime poll — no re-discovery.
+and reused at every runtime poll. Options-flow and reauth validation
+re-detect all four; Reset Entities and config-entry migration 2.3
+re-detect only the probe flags (ORCHESTRATION_SPEC § Probe Discovery).
 
 **On failure:** Classify the error and return to Step 3 with a message:
 
@@ -459,16 +466,16 @@ once and reused at every runtime poll — no re-discovery.
 
 ## Custom Config Setup
 
-The first screen offers two choices: **Add modem** (the steps above) and
-**Add modem with custom config**. The custom path is the same Steps 1–3
-followed by a loop on the variant's modem.yaml, so a user can adjust
+Step 3's **Edit modem config** toggle opens the custom path: the same
+Steps 1–3 followed by a loop on the variant's modem.yaml, so a user can adjust
 the config without waiting for a release. It also serves a modem or
 variant the catalog lacks when a nearby entry needs only small changes.
 The user guide is [docs/CUSTOM_CONFIG.md](../../../docs/CUSTOM_CONFIG.md).
 
 **Separation.** The two paths share the Step 1–3 methods and the
-validation pipeline. The custom path's only branch in them is that its
-Step 3 submit opens the `custom_config` step instead of validating.
+validation pipeline. The custom path's only branch in them is that a
+Step 3 submit with the toggle on opens the `custom_config` step instead
+of validating.
 
 **`custom_config` step fields:**
 
@@ -479,8 +486,9 @@ Step 3 submit opens the `custom_config` step instead of validating.
 Host and credentials come from Step 3, where a scheme prefix on the
 host picks the transport (§ Step 3). Changing them means starting the
 setup again: HA flows have no back step, and a field for it costs the
-editor a full form row. On this path Step 3 always shows the credential
-fields, since the edited config may change the login strategy. Only modem.yaml is editable; parser.yaml and parser.py load
+editor a full form row. The edited config may change the login strategy,
+so a toggle-on submit from a Step 3 without credential fields re-renders
+it with them before the editor opens. Only modem.yaml is editable; parser.yaml and parser.py load
 from the catalog.
 
 **Each submit** runs one attempt:
@@ -527,6 +535,19 @@ saves the text and the other fields; `custom_base_yaml` and
 `custom_base_version` keep their values. A failure logs the attempt
 report and saves nothing. Text that matches the catalog file returns
 the entry to it at the reload that follows (below).
+
+**Switching an existing entry.** Configure on an entry that loads its
+catalog file has an **Edit modem config** toggle, off by default.
+Submitting with it on skips that form's validation and opens the
+`custom_config` options step with the modem config field alone, filled
+with the catalog file's text. Each submit runs one attempt as above,
+with the connection and interval fields just submitted. A pass adds
+the custom fields to the same entry: `custom_base_yaml` is that catalog
+text and `custom_base_version` the running integration version. The
+entry ID does not change, so entity IDs, names and history carry over.
+Text that parses the same as the catalog file saves only the other
+fields, as setup does. A failure, or closing the step, saves nothing and
+leaves the entry on its catalog file.
 
 **Returning to the catalog.** At each startup a custom entry compares
 the installed catalog file with its own YAML and with
@@ -580,7 +601,7 @@ supports_head: true
 scan_interval: 600                 # seconds (10 min default), or 0 for disabled
 health_check_interval: 30          # seconds (30s default), or 0 for disabled
 
-# Custom config setup only (absent otherwise)
+# Custom config entries only (absent otherwise)
 custom_modem_yaml: "..."           # the user's modem.yaml text, used instead of the catalog file
 custom_base_yaml: "..."            # the catalog text it started from
 custom_base_version: "3.14.15"     # integration version that supplied the base text
@@ -637,7 +658,8 @@ Configure.
 - Host, username, password (without re-selecting modem)
 - Data poll interval (30s–86400s, or disabled for manual-only)
 - Health check interval (10s–86400s, or disabled)
-- The modem config, on a custom config entry (§ Custom Config Setup)
+- The modem config: on a custom config entry, or on any entry through
+  the **Edit modem config** toggle (§ Custom Config Setup)
 
 **What cannot change:**
 

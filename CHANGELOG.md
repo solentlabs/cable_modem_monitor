@@ -7,6 +7,57 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2027.1.0-beta.1] - 2026-12-18
+
+### Added
+
+- **Arris [SB8200](https://github.com/solentlabs/cable_modem_monitor/blob/main/packages/cable_modem_monitor_catalog/solentlabs/cable_modem_monitor_catalog/modems/arris/sb8200/modem.yaml) (no login) confirmed on hardware
+  ([#246](https://github.com/solentlabs/cable_modem_monitor/issues/246)).** Hardware 6,
+  software AB01.01.009.36.02_022720_183.0A.NSH, 33 downstream and 3
+  upstream channels locked, confirmed on 3.14.15. The cookie and URL
+  token login variants still await an owner's diagnostics.
+- **An Edit modem config toggle replaces "Add modem with custom
+  config" ([#247](https://github.com/solentlabs/cable_modem_monitor/issues/247)).** Setup now opens on the manufacturer list, and the
+  toggle sits on the connection screen, including the retry screen
+  after a failed setup. The Configure screen of a modem you already
+  added has it too, so you can try a custom config in place: until now
+  that meant deleting the modem and adding it again, which recreated
+  its entities. Entities, names and history are kept, and nothing is
+  saved until a test passes.
+
+### Fixed
+
+- **An empty HTTP Latency sensor after upgrading from 3.13 goes away
+  ([#247](https://github.com/solentlabs/cable_modem_monitor/issues/247)).** The upgrade to 3.14 marked every modem as answering HTTP
+  HEAD without checking, so a modem that doesn't answer HEAD kept an
+  HTTP Latency sensor that never showed a value. On upgrade, the
+  integration now checks HEAD once, when the modem answers a normal
+  page request, and removes the sensor if HEAD isn't supported. Ping
+  and TCP Latency are unchanged. If the modem wasn't answering at that
+  moment, Reset Entities runs the same check.
+- **Reset Entities follows a custom config's health settings.** With a
+  custom config, Reset re-checked ping and HEAD against the catalog's
+  modem.yaml, so a `health.supports_head: false` in your own config
+  could be overridden. It now uses your config, as polling does.
+- **A custom config with `health.http_probe: false` no longer gets
+  latency sensors that never report.** TCP Latency, and HTTP Latency
+  when HEAD was detected, were created although those probes never
+  run. They are no longer created, and setup no longer sends such a
+  modem a HEAD request. If they still show as no longer provided,
+  press Reset Entities or delete them.
+
+### Changed
+
+- **Version numbers follow the calendar from here on.** After 3.14.15,
+  versions read year.month.number, the way Home Assistant numbers its
+  own; this beta line targets January 2027. Nothing to do: updates
+  arrive as before.
+- **The health log says "failed" instead of "timeout".** A line such as
+  `Health check [MB7621]: degraded — ICMP 2.0ms, TCP failed` used to
+  say "timeout" for any failed probe, including a refused or dropped
+  connection, which sent troubleshooting the wrong way on
+  [#247](https://github.com/solentlabs/cable_modem_monitor/issues/247).
+
 ## [3.14.15] - 2026-12-12
 
 ### Overview

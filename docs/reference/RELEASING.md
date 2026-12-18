@@ -278,11 +278,29 @@ asset-not-found error. Forward-only updates work fine.
 
 ## Version Numbering
 
-We follow [Semantic Versioning](https://semver.org/):
+Releases use calendar versions, **YYYY.M.N**, the shape Home Assistant
+uses:
 
-- **MAJOR** (X.0.0): Breaking changes
-- **MINOR** (0.X.0): New features, backward compatible
-- **PATCH** (0.0.X): Bug fixes, backward compatible
+- **No zero-padding:** `2027.1.0`, not `2027.01.0`. PEP 440 drops the
+  zero, so PyPI would disagree with the tag and manifest.
+- **Betas carry the target month** for the whole line and are never
+  renamed: `2027.1.0-beta.1` … `beta.N`, on branches
+  `release/v2027.1.0-beta.N`.
+- **The stable takes the month it ships.** A line whose betas are
+  `2027.1.0-beta.N` and which ships in March is `2027.3.0`, which still
+  sorts after its betas.
+- **Name a line's betas for a month after the last stable's month**, so
+  shipping early can never number a stable below its own betas.
+- **N is the patch slot:** an emergency patch, or a second stable in
+  the same month, is `2027.3.1`. Emergency patches ship when needed.
+
+Plan each line to a quarterly stable target. A low-risk change, such as
+a config-only new modem, can ship as a stable sooner; check Auto-detect
+first, since a new catalog entry can change what it offers for other
+modems.
+
+The number carries no compatibility signal, so a deprecation, removal
+or breaking change is announced in CHANGELOG.md.
 
 ### Version pinning in manifest.json
 
@@ -422,7 +440,8 @@ rule. Internal and process changes pass that test too, which is why the
 commit-lint and catalog-gate work is logged.
 
 Always write one for a **deprecation, a removal, or a security fix**, even
-when nothing else in the release is notable. Semver promises those.
+when nothing else in the release is notable: the version number doesn't
+signal them ([Version Numbering](#version-numbering)).
 
 Skip behaviour-identical refactors, test-only changes and comment edits.
 Describe the change, not the commit — a section that reads like `git log`
@@ -452,6 +471,7 @@ mid-update. A change can be real, logged, and still not belong there.
 - [ ] PR reviewed and merged to main
 - [ ] Tag created on main (not the release branch)
 - [ ] GitHub Release created automatically
+- [ ] Stable only: the line's `release:` label matches the stable's number ([CONTRIBUTING.md § Issue Labels](../../CONTRIBUTING.md#issue-labels))
 - [ ] Verify the Marketplace picks up the new version
 
 ## Troubleshooting
@@ -494,4 +514,4 @@ Ensure the tag follows the pattern `v*` (e.g., `v3.14.0`). Check `.github/workfl
 
 ---
 
-Last updated: 2026-10-02
+Last updated: 2026-12-14

@@ -22,7 +22,6 @@ from homeassistant.helpers.recorder import get_instance
 
 _LOGGER = logging.getLogger(__name__)
 
-# Must match ConfigFlow.MINOR_VERSION in config_flow.py
 MINOR_VERSION = 2
 
 # Every channel Frequency sensor's unique_id ends with this, in position

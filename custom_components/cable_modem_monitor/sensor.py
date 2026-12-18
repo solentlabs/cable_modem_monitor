@@ -1205,11 +1205,15 @@ async def async_setup_entry(
     entities.append(ModemInfoSensor(data_coord, entry))
 
     # -- Health sensors (from health coordinator) --
-    if health_coord is not None:
-        entities.append(TcpLatencySensor(health_coord, entry))
+    # Only for probes that run: with http_probe off, neither TCP nor HEAD
+    # ever reports (ORCHESTRATION_SPEC § Consumer Entity Guidance).
+    if health_coord is not None and runtime.health_monitor is not None:
+        http_probe = runtime.health_monitor.http_probe
+        if http_probe:
+            entities.append(TcpLatencySensor(health_coord, entry))
         if entry.data.get(CONF_SUPPORTS_ICMP, False):
             entities.append(PingLatencySensor(health_coord, entry))
-        if entry.data.get(CONF_SUPPORTS_HEAD, False):
+        if http_probe and entry.data.get(CONF_SUPPORTS_HEAD, False):
             entities.append(HttpLatencySensor(health_coord, entry))
 
     # -- Data-dependent sensors (require modem_data from first poll) --

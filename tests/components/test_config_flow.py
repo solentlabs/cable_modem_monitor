@@ -910,7 +910,7 @@ async def test_multi_variant_failure_shows_error_form_with_variant_switch(hass: 
 
 
 async def test_single_variant_failure_has_no_variant_switch(hass: HomeAssistant):
-    """A single-variant failure shows the error form without a variant field (nothing to switch to)."""
+    """A single-variant failure shows the error form with the toggle but no variant field (nothing to switch to)."""
     with (
         patch(
             "custom_components.cable_modem_monitor.config_flow.load_modem_catalog",
@@ -938,6 +938,8 @@ async def test_single_variant_failure_has_no_variant_switch(hass: HomeAssistant)
     assert result["step_id"] == "connection"
     assert result["errors"]["base"] == "network_unreachable"
     assert "variant" not in _schema_fields(result)
+    # The retry form keeps the Edit modem config toggle (CONFIG_FLOW_SPEC § Step 3).
+    assert "edit_modem_config" in _schema_fields(result)
 
 
 async def test_failure_form_preserves_entered_connection(hass: HomeAssistant):

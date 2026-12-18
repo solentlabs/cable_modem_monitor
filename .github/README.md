@@ -89,7 +89,7 @@ Modems from ARRIS, CommScope, Compal, Hitron, Motorola, Netgear, Sagemcom, SDMC,
 
 > **[View the Supported Modems List](../packages/cable_modem_monitor_catalog/README.md#supported-modems)** - Complete list with DOCSIS versions, ISP compatibility, verification status, and model timelines.
 
-**Modem not listed?** Use [har-capture](https://github.com/solentlabs/har-capture) to record your modem's web interface, then [file a request](../docs/MODEM_REQUEST.md). **Close but not working?** [Add modem with custom config](../docs/CUSTOM_CONFIG.md) lets you edit its config and test it during setup. **Listed as ⏳ Awaiting?** [Report it working](https://github.com/solentlabs/cable_modem_monitor/issues/new?template=modem_verification.yml) to help verify support.
+**Modem not listed?** Use [har-capture](https://github.com/solentlabs/har-capture) to record your modem's web interface, then [file a request](../docs/MODEM_REQUEST.md). **Close but not working?** [Custom config](../docs/CUSTOM_CONFIG.md) lets you edit its config and test it, during setup or later from Configure. **Listed as ⏳ Awaiting?** [Report it working](https://github.com/solentlabs/cable_modem_monitor/issues/new?template=modem_verification.yml) to help verify support.
 
 ## Installation
 

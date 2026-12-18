@@ -1,17 +1,9 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Cable Modem Monitor",
-        "description": "{icon}Hur vill du lägga till ditt modem?",
-        "menu_options": {
-          "manufacturer": "Lägg till modem",
-          "custom_config_start": "Lägg till modem med egen konfiguration"
-        }
-      },
       "manufacturer": {
         "title": "Cable Modem Monitor",
-        "description": "Välj en tillverkare eller alternativet ”Alla”. Välj ”Identifiera automatiskt” om du vill söka efter modemet i nätverket.",
+        "description": "{icon}Välj en tillverkare eller alternativet ”Alla”. Välj ”Identifiera automatiskt” om du vill söka efter modemet i nätverket.",
         "data": {
           "manufacturer": "Tillverkare"
         }
@@ -47,13 +39,15 @@
           "variant": "Variant",
           "host": "Modemets IP-adress",
           "username": "Användarnamn",
-          "password": "Lösenord"
+          "password": "Lösenord",
+          "edit_modem_config": "Redigera modemkonfiguration"
         },
         "data_description": {
           "variant": "Byt bara om du tror att en annan variant passar ditt modem.",
           "host": "Vanligtvis 192.168.100.1. Inkludera http:// eller https:// för att hoppa över protokolldetektering.",
           "username": "Lämna tomt om det inte krävs.",
-          "password": "Lämna tomt om det inte krävs."
+          "password": "Lämna tomt om det inte krävs.",
+          "edit_modem_config": "Avancerat. Öppnar modemets konfiguration så att du kan redigera och testa den mot ditt modem. För ett modem utan inloggning frågas först efter användarnamn och lösenord, ifall din konfiguration lägger till en."
         }
       },
       "custom_config": {
@@ -135,14 +129,16 @@
           "username": "Användarnamn",
           "password": "Lösenord",
           "scan_interval": "Datapollningsintervall",
-          "health_check_interval": "Hälsokontrollintervall"
+          "health_check_interval": "Hälsokontrollintervall",
+          "edit_modem_config": "Redigera modemkonfiguration"
         },
         "data_description": {
           "host": "Vanligtvis 192.168.100.1",
           "username": "Lämna tomt om det inte krävs.",
           "password": "Tomt behåller nuvarande lösenord.",
           "scan_interval": "Hur ofta modemdata hämtas. Standard 10 minuter. Ställ in 00:00:00 för att inaktivera automatisk pollning (manuellt via Uppdatera-knappen).",
-          "health_check_interval": "Hur ofta modemets tillgänglighet kontrolleras. Standard 30 sekunder. Ställ in 00:00:00 för att inaktivera hälsokontroller."
+          "health_check_interval": "Hur ofta modemets tillgänglighet kontrolleras. Standard 30 sekunder. Ställ in 00:00:00 för att inaktivera hälsokontroller.",
+          "edit_modem_config": "Avancerat. Nästa skärm visar modemets konfiguration så att du kan redigera och testa den mot ditt modem. Entiteter och historik behålls."
         }
       },
       "custom_config": {

@@ -126,7 +126,7 @@ hardware:
 health:
   http_probe: false      # disable TCP/HEAD probes for fragile modems
   supports_head: false   # modem rejects HTTP HEAD (HEAD probe skipped, no fallback)
-  supports_icmp: true    # hint; auto-detection overrides at setup
+  supports_icmp: true    # hint; setup's ping result replaces it
 
 # Detection (written by the intake pipeline)
 detection:
@@ -1741,8 +1741,9 @@ this modem.
 | `supports_head` | bool | `true` | Whether the modem handles HTTP HEAD correctly |
 | `supports_icmp` | bool | `true` | Whether ICMP ping is expected to work |
 
-When `http_probe` is `false`, the HealthMonitor skips both the TCP
-and HEAD probes entirely — only ICMP runs (if supported). Use this
+When `http_probe` is `false`, setup sends no HEAD probe, the
+HealthMonitor skips both the TCP and HEAD probes entirely — only ICMP
+runs (if supported) — and no TCP or HTTP latency entity is created. Use this
 for fragile modems where every HTTP-stack interaction carries crash
 risk (e.g., S33v2, #117).
 
@@ -1751,16 +1752,14 @@ probe entirely** — there is no GET fallback. The TCP probe still
 runs as the L4 reachability signal; HEAD is purely a latency-only
 metric and skipping it on incompatible modems leaves the
 `http_latency_ms` field None rather than corrupting it with bimodal
-GET timing. Some modems return 405 or unexpected responses to HEAD
-requests; this is a modem characteristic — set per-model in
-modem.yaml.
+GET timing. Setup probes HEAD on every install (ORCHESTRATION_SPEC
+§ Probe Discovery). `supports_head: false` here is a ceiling that
+skips that probe, for a modem known not to handle HEAD.
 
-`supports_icmp` is a network-dependent hint. Auto-detection during
-setup overrides this default. User options override both. Useful for
+`supports_icmp` is a network-dependent hint. Setup always pings the
+modem and saves the result, which replaces this value; it is used
+only by a consumer that has no detected result. Useful for
 ISP-managed modems known to block ICMP.
-
-**Precedence:** modem.yaml provides defaults → auto-detection
-overrides at setup → user options (highest priority).
 
 Most modems omit this section — defaults are correct. Only declare it
 when a modem is known to be fragile.

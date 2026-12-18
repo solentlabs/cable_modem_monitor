@@ -55,7 +55,7 @@ PR titles and bodies are not edited by the maintainer — any feedback comes in 
 There are three paths, depending on what you want to do:
 
 - **Your modem is close to a catalog entry but doesn't work with it** —
-  add it with **Add modem with custom config** and adjust its
+  turn on **Edit modem config** during setup and adjust its
   `modem.yaml` in Home Assistant until it does. See
   [docs/CUSTOM_CONFIG.md](./docs/CUSTOM_CONFIG.md).
 - **Requesting support for your modem** — see
@@ -464,7 +464,12 @@ an unreleased branch is `in-development` even when complete. Apply
 or merged); all `release:vX.Y` descriptions read "Tagged for vX.Y." The
 v3.14 line labels each patch release: `release:v3.14` is v3.14.0, then
 `release:v3.14.1`, `release:v3.14.15` and so on, described "Tagged for
-v3.14.1." An issue carries the latest release that contains its fix.
+v3.14.1." The v2027 line follows the same pattern: `release:v2027.1` is
+v2027.1.0, then `release:v2027.1.1` and so on. A line whose stable
+ships in a later month than its betas has its label renamed to the
+stable's number at stable time (`release:v2027.1` → `release:v2027.3`),
+which updates every issue carrying it. An issue carries the latest
+release that contains its fix.
 
 When a user confirms a modem parser works on real hardware, the modem
 is promoted per the

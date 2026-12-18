@@ -1842,6 +1842,58 @@ async def test_async_setup_entry_no_health_coord(mock_runtime_data) -> None:
     assert HttpLatencySensor not in types
 
 
+_LATENCY = ("tcp", "ping", "http")
+
+# fmt: off
+# ┌────────────┬───────┬───────┬────────────┬─────────────────┬──────────────────────────────────────┐
+# │ health     │ icmp  │ head  │ http_probe │ latency sensors │ description                          │
+# ├────────────┼───────┼───────┼────────────┼─────────────────┼──────────────────────────────────────┤
+# │ yes        │ yes   │ yes   │ on         │ tcp, ping, http │ every probe runs                     │
+# │ yes        │ no    │ no    │ on         │ tcp             │ TCP alone still reports              │
+# │ yes        │ yes   │ yes   │ off        │ ping            │ no TCP or HEAD probe ever runs       │
+# │ yes        │ yes   │ no    │ off        │ ping            │ ICMP-only fragile modem              │
+# │ no         │ —     │ —     │ —          │ none            │ no health monitor                    │
+# └────────────┴───────┴───────┴────────────┴─────────────────┴──────────────────────────────────────┘
+HEALTH_SENSOR_CASES = [
+    ("all_probes",      True,  True,  True,  True,  {"tcp", "ping", "http"}),
+    ("tcp_only",        True,  False, False, True,  {"tcp"}),
+    ("http_probe_off",  True,  True,  True,  False, {"ping"}),
+    ("icmp_only",       True,  True,  False, False, {"ping"}),
+    ("no_health",       False, True,  True,  True,  set()),
+]
+# fmt: on
+
+
+@pytest.mark.parametrize(
+    "name,has_health,icmp,head,http_probe,expected", HEALTH_SENSOR_CASES, ids=[c[0] for c in HEALTH_SENSOR_CASES]
+)
+async def test_async_setup_entry_creates_only_reporting_latency_sensors(
+    mock_runtime_data,
+    name: str,
+    has_health: bool,
+    icmp: bool,
+    head: bool,
+    http_probe: bool,
+    expected: set[str],
+) -> None:
+    """A latency sensor exists only when its probe runs (ORCHESTRATION_SPEC § Consumer Entity Guidance)."""
+    from custom_components.cable_modem_monitor.sensor import (
+        HttpLatencySensor,
+        PingLatencySensor,
+        TcpLatencySensor,
+        async_setup_entry,
+    )
+
+    hass, entry, add_entities = _setup_entry_inputs(mock_runtime_data, has_health=has_health, icmp=icmp, head=head)
+    mock_runtime_data.health_monitor.http_probe = http_probe
+
+    await async_setup_entry(hass, entry, add_entities)
+
+    types = {type(e) for e in add_entities.call_args[0][0]}
+    by_name = {"tcp": TcpLatencySensor, "ping": PingLatencySensor, "http": HttpLatencySensor}
+    assert {n for n in _LATENCY if by_name[n] in types} == expected
+
+
 async def test_async_setup_entry_defers_when_no_modem_data(
     mock_runtime_data,
 ) -> None:

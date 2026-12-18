@@ -10,6 +10,7 @@ blocks the HA event loop.
 
 from __future__ import annotations
 
+import functools
 import logging
 from collections import Counter
 from collections.abc import Callable, Mapping
@@ -18,6 +19,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.const import CONF_HOST
 from homeassistant.helpers.translation import async_get_translations
 from solentlabs.cable_modem_monitor_catalog import CATALOG_PATH
 from solentlabs.cable_modem_monitor_core.auth.base import AuthFailureMode
@@ -35,6 +37,7 @@ from solentlabs.cable_modem_monitor_core.config_loader import (
 from solentlabs.cable_modem_monitor_core.connectivity import (
     ConnectivityResult,
     detect_protocol,
+    test_http_get,
     test_http_head,
     test_icmp,
 )
@@ -58,6 +61,12 @@ from solentlabs.cable_modem_monitor_core.post_processor import (
 )
 
 from .const import (
+    CONF_CUSTOM_MODEM_YAML,
+    CONF_LEGACY_SSL,
+    CONF_MODEM_DIR,
+    CONF_SUPPORTS_HEAD,
+    CONF_SUPPORTS_ICMP,
+    CONF_VARIANT,
     DEFAULT_HEALTH_CHECK_INTERVAL,
     DOMAIN,
 )
@@ -331,7 +340,7 @@ def classify_error(
 
 
 # ---------------------------------------------------------------------------
-# Probe detection (shared by validation pipeline and Reset Entities)
+# Probe detection (shared by validation, Reset Entities and migration 2.3)
 # ---------------------------------------------------------------------------
 
 
@@ -349,14 +358,63 @@ def detect_probes(
     *,
     legacy_ssl: bool = False,
 ) -> dict[str, bool]:
-    """Test ICMP and HTTP HEAD, using modem.yaml ``health.supports_head`` as a ceiling."""
+    """Test ICMP and HTTP HEAD; modem.yaml ``health.supports_head`` or ``http_probe`` off skips HEAD."""
     health_cfg = modem_config.health
     supports_icmp = test_icmp(host)
-    if health_cfg and not health_cfg.supports_head:
+    if health_cfg and not (health_cfg.supports_head and health_cfg.http_probe):
         supports_head = False
     else:
         supports_head = test_http_head(base_url, legacy_ssl=legacy_ssl)
     return {"supports_icmp": supports_icmp, "supports_head": supports_head}
+
+
+async def async_redetect_probes(hass: HomeAssistant, data: Mapping[str, Any]) -> dict[str, bool] | None:
+    """Re-detect ICMP and HEAD support for a saved entry; None when the modem does not answer."""
+    host = data[CONF_HOST]
+    base_url = f"{data.get('protocol', 'http')}://{host}"
+    legacy_ssl = data.get(CONF_LEGACY_SSL, False)
+
+    modem_dir = CATALOG_PATH / data[CONF_MODEM_DIR]
+    variant = data.get(CONF_VARIANT)
+    modem_yaml = modem_dir / f"modem-{variant}.yaml" if variant else modem_dir / "modem.yaml"
+
+    # A custom config entry's own modem.yaml replaces the variant file,
+    # as at runtime (CONFIG_FLOW_SPEC § Custom Config Setup).
+    custom_text = data.get(CONF_CUSTOM_MODEM_YAML)
+    try:
+        if custom_text is not None:
+            modem_config = await hass.async_add_executor_job(parse_modem_yaml, custom_text)
+        else:
+            modem_config = await hass.async_add_executor_job(load_modem_config, modem_yaml)
+    except Exception:
+        _LOGGER.warning("Could not load modem config for probe re-detection")
+        return None
+
+    # A probe that fails against a modem that is not answering says
+    # nothing about the modem, so nothing is saved (ORCHESTRATION_SPEC
+    # § Probe Discovery).
+    answered = await hass.async_add_executor_job(functools.partial(test_http_get, base_url, legacy_ssl=legacy_ssl))
+    if not answered:
+        _LOGGER.warning("Probe re-detection skipped — modem did not answer an HTTP GET")
+        return None
+
+    try:
+        probes = await hass.async_add_executor_job(
+            functools.partial(detect_probes, host, base_url, modem_config, legacy_ssl=legacy_ssl)
+        )
+    except Exception:
+        _LOGGER.warning("Probe re-detection failed — modem may be unreachable")
+        return None
+
+    _LOGGER.info(
+        "Probe re-detection: supports_icmp=%s, supports_head=%s",
+        probes["supports_icmp"],
+        probes["supports_head"],
+    )
+    return {
+        CONF_SUPPORTS_ICMP: probes["supports_icmp"],
+        CONF_SUPPORTS_HEAD: probes["supports_head"],
+    }
 
 
 # ---------------------------------------------------------------------------

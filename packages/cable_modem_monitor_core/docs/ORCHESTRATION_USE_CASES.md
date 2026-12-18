@@ -1398,7 +1398,7 @@ responds at L3.
 - `health_status == DEGRADED`
 - Modem is network-reachable but TCP listen path is unhappy
 - WARNING log (on the transition into degraded): "Health check [MODEL]:
-  degraded — ICMP OK, TCP timeout"
+  degraded — ICMP 2.0ms, TCP failed"
 - HEAD failure alone (when TCP succeeds) does **not** produce DEGRADED
   — application-layer issues surface via the next slow-poll instead
 
@@ -1406,7 +1406,7 @@ responds at L3.
 
 ### UC-56: Both probes disabled
 
-**Preconditions:** `supports_icmp=False`, `supports_head=False`.
+**Preconditions:** `supports_icmp=False`, `http_probe=False`.
 
 | Step | Action | State change | Observable |
 |------|--------|-------------|------------|
@@ -1465,7 +1465,7 @@ reload both coordinators start from the same instant).
 | 4 | `_should_skip_probes()` → True (active) | TCP and HEAD not called | |
 | 5 | ICMP runs normally | | ICMP latency measured |
 | 6 | Status derived: ICMP pass + active collection → RESPONSIVE | | `tcp_latency_ms = None`, `http_latency_ms = None` |
-| 7 | Log: `"responsive (ICMP 1.5ms, TCP/HEAD skipped (collection active))"` | | |
+| 7 | Log: `"Health check [MODEL]: responsive — ICMP 1.5ms, TCP/HEAD skipped (collection active)"` | | |
 | 8 | Collection completes → `record_collection_end(True)` | `_collection_active = False`, `_last_collection_success` set | |
 
 **Assertions:**
@@ -1513,12 +1513,12 @@ is active). The modem then drops off the network mid-poll.
 | Step | Action | State change | Observable |
 |------|--------|-------------|------------|
 | 1 | Health timer fires → `ping()` | | |
-| 2 | ICMP probe runs → **fails** | | ICMP timeout |
+| 2 | ICMP probe runs → **fails** | | ICMP failed |
 | 3 | `_should_skip_probes()` → skip reason present | | |
 | 4 | ICMP failure contradicts the assumed L4 reachability → TCP probe forced | `socket.create_connection` called | |
 | 5 | TCP fails → status derived from real probe results | | UNRESPONSIVE, not a false ICMP_BLOCKED |
 | 6 | HEAD stays skipped (latency-only) | `session.head` not called | |
-| 7 | Log: `"unresponsive (ICMP timeout, TCP timeout, HEAD skipped (collection active; TCP forced by ICMP failure))"` | | |
+| 7 | Log: `"Health check [MODEL]: unresponsive — ICMP failed, TCP failed, HEAD skipped (collection active; TCP forced by ICMP failure)"` | | |
 
 **Assertions:**
 
@@ -1588,7 +1588,7 @@ sequenceDiagram
 
 - All Core components created before first poll
 - First poll runs before UI is ready (consumer gets initial data to display)
-- Health monitor only created if at least one probe works (see UC-76)
+- Health monitor created only when ICMP or the HTTP probe is enabled (see UC-76)
 - Core does not spawn threads — consumer manages all scheduling and threading
 
 ---
@@ -1744,21 +1744,22 @@ checks disabled. Initial poll completed during setup.
 
 ### UC-76: Conditional health monitor setup
 
-**Preconditions:** During setup, health probes are tested.
+**Preconditions:** During setup, ICMP and HEAD support are detected
+(ORCHESTRATION_SPEC § Probe Discovery); `http_probe` comes from
+modem.yaml.
 
 | Step | Action | State change | Observable |
 |------|--------|-------------|------------|
-| 1 | Setup: run first health_monitor.ping() | | |
-| 2a | If ICMP or HTTP succeeds | supports_icmp/supports_head recorded | |
-| 3a | Create health monitor, schedule polling | Health timer starts | Health indicators available |
-| 2b | If both ICMP and HTTP fail | Neither probe supported | |
-| 3b | Skip health monitor | No health timer | No health indicators |
+| 1 | Setup: detect ICMP and HEAD support | supports_icmp/supports_head recorded | |
+| 2a | If `supports_icmp` or `http_probe` | Create health monitor, schedule polling | Health indicators available |
+| 2b | If neither | Skip health monitor | No health timer, no health indicators |
 
 **Assertions:**
 
-- Health monitor only created when at least one probe works
+- Health monitor created when ICMP or the HTTP probe is enabled, even
+  if HEAD is unsupported: TCP still runs
 - Probe support flags stored for subsequent startups
-- When no probes work, health_monitor is None
+- With ICMP unsupported and `http_probe=False`, health_monitor is None
 - Orchestrator works correctly with health_monitor=None
 
 ---
@@ -1864,7 +1865,7 @@ sequenceDiagram
 - First poll always runs during setup regardless of polling mode
 - UI has real data from the start (no transient "Unreachable" state)
 - "Disabled" means "no scheduled polls after setup", not "never poll"
-- Health probe also runs once during setup for probe discovery
+- Probe discovery also runs during setup (ORCHESTRATION_SPEC § Probe Discovery)
 
 ---
 

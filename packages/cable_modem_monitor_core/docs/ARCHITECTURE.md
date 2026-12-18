@@ -163,12 +163,12 @@ Core's engine. Depends on both Core and Catalog.
 | Config flow | Manufacturer dropdown (union of `manufacturer` and `brands` values) → model filter → variant → connection → validate. Uses Core's `list_modems()` with Catalog's `CATALOG_PATH` |
 | Runtime storage | `CableModemRuntimeData` on `entry.runtime_data` (HA 2025.1+) |
 | Data coordinator | Wraps Core's `Orchestrator.get_modem_data()` in HA's `DataUpdateCoordinator` |
-| Health coordinator | Second `DataUpdateCoordinator` wrapping `HealthMonitor.ping()`. Conditional — only created if probes work. Independent cadence (default 30s) |
+| Health coordinator | Second `DataUpdateCoordinator` wrapping `HealthMonitor.ping()`. Conditional — only created when ICMP or the HTTP probe is enabled. Independent cadence (default 30s) |
 | Entities | Maps Core's `ModemSnapshot` → platform entities. Channel entities unavailable when `modem_data` is None |
 | Status sensor | Priority cascade over `connection_status`, `health_status`, `docsis_status`. `diagnosis` attribute derived by adapter from `health_status` enum |
 | Restart button | Maps platform button press → `orchestrator.restart()` in executor thread with `cancel_event` for clean shutdown |
 | Update button | Triggers immediate poll via `coordinator.async_request_refresh()` |
-| Reset entities button | Removes all entities from HA registry and reloads the integration |
+| Reset entities button | Re-detects the ICMP and HEAD probe flags, removes all entities from HA registry and reloads the integration |
 | Reauth flow | Circuit breaker triggers HA native `async_step_reauth` via `entry.async_start_reauth()`. On success: entry updated + reloaded — a fresh orchestrator starts with clean auth state |
 | Diagnostics | Combines Core's `OrchestratorDiagnostics` with HA-side sanitized logs, channel dump, PII checklist |
 | Dashboard card generator | Service that generates the YAML for one Lovelace card for the modem, based on current channels |
@@ -677,7 +677,8 @@ Two collection models with independent lifecycles:
   - `docsis_lock_state` — derived from channel lock status during parsing
 - **`HealthInfo`** — operational health, updated on the health check cadence
   - `icmp_latency_ms` — ICMP round-trip time
-  - `http_latency_ms` — HTTP probe response time (None while an active collection suppresses the probe)
+  - `tcp_latency_ms` — TCP handshake time to the modem's web port
+  - `http_latency_ms` — HEAD server response time (HEAD elapsed minus the TCP handshake); None when `supports_head` is false, the HEAD fails, or an active collection suppresses the probe
   - `health_status` — derived composite state (see below)
 
 **Why two models?** Ping is lightweight. Parsing is heavy. A flaky modem
@@ -1152,7 +1153,7 @@ transitions. Does not own scheduling or threads. Consumers call
 (auth failure, parse error, connectivity error) on failure. Stateless
 per invocation — the auth manager handles session reuse across calls.
 
-**HealthMonitor** — runs health probes (ICMP → HEAD → data poll fallback)
+**HealthMonitor** — runs health probes (ICMP → HEAD → TCP)
 on its own cadence, independent of data polling. Returns `HealthInfo`.
 Lightweight — never triggers full auth or parsing.
 

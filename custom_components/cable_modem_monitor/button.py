@@ -15,32 +15,25 @@ Lifecycle.
 
 from __future__ import annotations
 
-import functools
 import logging
 from collections import Counter
 from collections.abc import Iterator
 from contextlib import contextmanager
 
 from homeassistant.components.button import ButtonEntity
-from homeassistant.const import CONF_HOST, EntityCategory
+from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from solentlabs.cable_modem_monitor_catalog import CATALOG_PATH
-from solentlabs.cable_modem_monitor_core.config_loader import load_modem_config
-from solentlabs.cable_modem_monitor_core.connectivity import test_http_get
 from solentlabs.cable_modem_monitor_core.orchestration.models import (
     RestartResult,
 )
 
-from .config_flow_helpers import detect_probes
+from .config_flow_helpers import async_redetect_probes
 from .const import (
-    CONF_LEGACY_SSL,
-    CONF_MODEM_DIR,
     CONF_SUPPORTS_HEAD,
     CONF_SUPPORTS_ICMP,
-    CONF_VARIANT,
     DOMAIN,
 )
 from .coordinator import ActiveOperation, CableModemConfigEntry
@@ -362,53 +355,5 @@ class ResetEntitiesButton(_ButtonBase):
             await async_notify(self.hass, "reset_skipped", notification_id=_NOTIFY_RESET, placeholders={"count": count})
 
     async def _redetect_probes(self) -> dict[str, bool] | None:
-        """Re-detect ICMP and HTTP HEAD support.
-
-        Uses the shared ``detect_probes()`` helper (same logic as the
-        config flow validation pipeline). Returns updated config dict,
-        or None when the modem does not answer an HTTP GET.
-        """
-        data = self._entry.data
-        host = data[CONF_HOST]
-        protocol = data.get("protocol", "http")
-        base_url = f"{protocol}://{host}"
-        legacy_ssl = data.get(CONF_LEGACY_SSL, False)
-
-        # Load modem.yaml for health config defaults
-        modem_dir = CATALOG_PATH / data[CONF_MODEM_DIR]
-        variant = data.get(CONF_VARIANT)
-        modem_yaml = modem_dir / f"modem-{variant}.yaml" if variant else modem_dir / "modem.yaml"
-
-        try:
-            modem_config = await self.hass.async_add_executor_job(load_modem_config, modem_yaml)
-        except Exception:
-            _LOGGER.warning("Could not load modem config for probe re-detection")
-            return None
-
-        # A probe that fails against a modem that is not answering says
-        # nothing about the modem, so nothing is saved (ORCHESTRATION_SPEC
-        # § Probe Discovery).
-        answered = await self.hass.async_add_executor_job(
-            functools.partial(test_http_get, base_url, legacy_ssl=legacy_ssl)
-        )
-        if not answered:
-            _LOGGER.warning("Probe re-detection skipped — modem did not answer an HTTP GET")
-            return None
-
-        try:
-            probes = await self.hass.async_add_executor_job(
-                functools.partial(detect_probes, host, base_url, modem_config, legacy_ssl=legacy_ssl)
-            )
-        except Exception:
-            _LOGGER.warning("Probe re-detection failed — modem may be unreachable")
-            return None
-
-        _LOGGER.info(
-            "Probe re-detection: supports_icmp=%s, supports_head=%s",
-            probes["supports_icmp"],
-            probes["supports_head"],
-        )
-        return {
-            CONF_SUPPORTS_ICMP: probes["supports_icmp"],
-            CONF_SUPPORTS_HEAD: probes["supports_head"],
-        }
+        """Re-detect ICMP and HEAD support; None when the modem does not answer an HTTP GET."""
+        return await async_redetect_probes(self.hass, self._entry.data)

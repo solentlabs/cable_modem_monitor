@@ -1,17 +1,9 @@
 {
   "config": {
     "step": {
-      "user": {
-        "title": "Cable Modem Monitor",
-        "description": "{icon}Hoe wil je je modem toevoegen?",
-        "menu_options": {
-          "manufacturer": "Modem toevoegen",
-          "custom_config_start": "Modem toevoegen met eigen configuratie"
-        }
-      },
       "manufacturer": {
         "title": "Cable Modem Monitor",
-        "description": "Selecteer een fabrikant of kies 'Alle'. Met 'Automatisch detecteren' kun je je modem op het netwerk zoeken.",
+        "description": "{icon}Selecteer een fabrikant of kies 'Alle'. Met 'Automatisch detecteren' kun je je modem op het netwerk zoeken.",
         "data": {
           "manufacturer": "Fabrikant"
         }
@@ -47,13 +39,15 @@
           "variant": "Variant",
           "host": "Modem IP-adres",
           "username": "Gebruikersnaam",
-          "password": "Wachtwoord"
+          "password": "Wachtwoord",
+          "edit_modem_config": "Modemconfiguratie bewerken"
         },
         "data_description": {
           "variant": "Wissel alleen als je denkt dat een andere variant bij je modem past.",
           "host": "Meestal 192.168.100.1. Voeg http:// of https:// toe om protocoldetectie over te slaan.",
           "username": "Leeg laten indien niet vereist.",
-          "password": "Leeg laten indien niet vereist."
+          "password": "Leeg laten indien niet vereist.",
+          "edit_modem_config": "Geavanceerd. Opent de configuratie van deze modem om te bewerken en op je modem te testen. Bij een modem zonder aanmelding wordt eerst om een gebruikersnaam en wachtwoord gevraagd, voor het geval je configuratie er een toevoegt."
         }
       },
       "custom_config": {
@@ -135,14 +129,16 @@
           "username": "Gebruikersnaam",
           "password": "Wachtwoord",
           "scan_interval": "Data-poll-interval",
-          "health_check_interval": "Bereikbaarheidscontrole-interval"
+          "health_check_interval": "Bereikbaarheidscontrole-interval",
+          "edit_modem_config": "Modemconfiguratie bewerken"
         },
         "data_description": {
           "host": "Meestal 192.168.100.1",
           "username": "Leeg laten indien niet vereist.",
           "password": "Leeg laten behoudt het huidige wachtwoord.",
           "scan_interval": "Hoe vaak modemgegevens worden opgehaald. Standaard 10 minuten. Stel in op 00:00:00 om automatisch pollen uit te schakelen (alleen handmatig via de knop Bijwerken).",
-          "health_check_interval": "Hoe vaak de bereikbaarheid van de modem wordt gecontroleerd. Standaard 30 seconden. Stel in op 00:00:00 om bereikbaarheidscontroles uit te schakelen."
+          "health_check_interval": "Hoe vaak de bereikbaarheid van de modem wordt gecontroleerd. Standaard 30 seconden. Stel in op 00:00:00 om bereikbaarheidscontroles uit te schakelen.",
+          "edit_modem_config": "Geavanceerd. Het volgende scherm toont de configuratie van deze modem om te bewerken en op je modem te testen. Entiteiten en geschiedenis blijven behouden."
         }
       },
       "custom_config": {

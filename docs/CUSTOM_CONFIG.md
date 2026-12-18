@@ -1,4 +1,4 @@
-# Add Modem with Custom Config
+# Custom Config
 
 When setup fails for your modem, or your modem isn't in the catalog but
 a close one is, you can edit that modem's config yourself and test it
@@ -10,9 +10,13 @@ Setup contract: [CONFIG_FLOW_SPEC.md § Custom Config Setup](../custom_component
 ## Steps
 
 1. **Settings → Devices & services → Add integration → Cable Modem
-   Monitor**, then choose **Add modem with custom config**.
+   Monitor**.
 2. Pick your modem (or the closest one) and its variant, then enter
-   the host and credentials as in a normal setup.
+   the host and credentials as in a normal setup. Turn on **Edit modem
+   config** and select **Submit**. If a normal setup already failed,
+   the toggle is on the same screen. A modem without a login first
+   comes back to this screen with username and password fields, in
+   case your config adds a login; submit it again.
 3. The next screen shows that modem's `modem.yaml`. Edit it, or submit
    it unchanged to see what happens with the project's config. To
    change the host or login, start the setup again. To switch between
@@ -32,6 +36,12 @@ discards your edits.
 To change the config of a modem already added this way, open its
 **Configure** screen: it shows your saved config with the connection
 settings, and each submit tests it the same way.
+
+A modem that uses the project's config can switch to a custom one in place,
+keeping its entities, names and history. On its **Configure** screen,
+turn on **Edit modem config** and select **Submit**. The next screen
+shows the project's config for that modem and tests each submit the
+same way. Nothing changes unless an attempt passes.
 
 Only `modem.yaml` is editable. How the modem's pages are read
 (`parser.yaml`) comes from the catalog.
@@ -98,4 +108,4 @@ Assistant start it compares your config with the project's:
   against your modem once and switches only if the test passes.
 
 To go back to the project's config at any time, delete the modem and
-add it again with **Add modem**.
+add it again with **Edit modem config** off.
