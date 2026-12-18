@@ -103,6 +103,7 @@ After setup, configure via **Settings → Devices & Services → Cable Modem Mon
 - **Credentials**: Update username/password if your modem requires authentication
 - **Polling Interval**: How often to fetch full modem status: 30 seconds to 24 hours (default: 10 minutes), or 00:00:00 to turn automatic polling off and poll only with the Update Modem Data button
 - **Health Check Interval**: How often to run lightweight reachability probes: 10 seconds to 24 hours (default: 30 seconds), or 00:00:00 to turn health checks off. Status comes from ICMP ping and a TCP connect; an HTTP HEAD measures latency where the modem supports it
+- **Edit modem config**: Advanced. Edit this modem's config and test it against your modem; entities and history are kept (see [Custom Config](CUSTOM_CONFIG.md))
 
 Modem Model and Channel Identity are install-time choices, not editable here. See [Known Limitations](#known-limitations).
 
