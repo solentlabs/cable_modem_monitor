@@ -15,7 +15,7 @@ repos:
 
   # Linting with Ruff
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.7
+    rev: v0.17.8
     hooks:
       - id: ruff
         args: [--fix]
@@ -37,7 +37,7 @@ repos:
   # package for type resolution — too heavy for pre-commit's isolated env.
   # CI and `mypy . --config-file=mypy.ini` (project venv) check everything.
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v2.4.1
+    rev: v2.5.0
     hooks:
       - id: mypy
         additional_dependencies:
