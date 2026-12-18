@@ -1,9 +1,9 @@
 # Custom Config
 
-When setup fails for your modem, or your modem isn't in the catalog but
-a close one is, you can edit that modem's config yourself and test it
-against your modem in the setup dialog, without waiting for a new
-release. An AI assistant can help you read the results.
+When setup fails for your modem, a modem you added misbehaves, or your
+modem isn't in the catalog but a close one is, you can edit that
+modem's config yourself and test it against your modem, during setup
+or later from **Configure**, without waiting for a new release. An AI assistant can help you read the results.
 
 Setup contract: [CONFIG_FLOW_SPEC.md § Custom Config Setup](../custom_components/cable_modem_monitor/docs/CONFIG_FLOW_SPEC.md#custom-config-setup).
 
@@ -98,7 +98,7 @@ like everyone else.
 
 ## When the project's config changes
 
-A modem added with custom config keeps your config. At each Home
+A modem on a custom config keeps your config. At each Home
 Assistant start it compares your config with the project's:
 
 - **Same as yours** (comments and formatting aside): it switches to the
@@ -107,5 +107,6 @@ Assistant start it compares your config with the project's:
   **Settings → System → Repairs**. Its fix tests the project's config
   against your modem once and switches only if the test passes.
 
-To go back to the project's config at any time, delete the modem and
-add it again with **Edit modem config** off.
+To go back to the project's config at any time, open **Configure**,
+undo your changes and submit; once your config matches the project's
+again, the modem switches back and notifies you.
