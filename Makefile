@@ -131,10 +131,17 @@ validate:
 # hacs/action@main, which runs in a GitHub-hosted Docker context with
 # external network checks against home-assistant/brands and HACS APIs;
 # not reasonably reproducible locally — same exception class as hassfest).
-validate-ci: check test ha-latest-test intake-regression pii-check spell-check catalog-readme-check suppression-check import-check ha-compat-check autoclose-check commit-lint link-check changelog-check
+validate-ci: check test patch-coverage ha-latest-test intake-regression pii-check spell-check catalog-readme-check suppression-check import-check ha-compat-check autoclose-check commit-lint link-check changelog-check
 	@echo "✅ Full CI validation passed!"
 	@echo "🔍 Checking declared dependencies for available updates..."
 	@$(VENV_BIN)/python scripts/check_owned_deps.py
+
+# Patch coverage — mirrors the required codecov/patch check (codecov.yml):
+# every line this branch adds to custom_components/ must be covered.
+# Reads the coverage.xml that `make test` writes; the base is origin/main.
+patch-coverage:
+	@echo "🔍 Checking coverage of lines added since origin/main..."
+	@$(VENV_BIN)/diff-cover coverage.xml --compare-branch=origin/main --fail-under=100
 
 # Intake pipeline accuracy report — mirrors CI test-packages step.
 # Computes fleet onboarding accuracy fresh from the catalog every run

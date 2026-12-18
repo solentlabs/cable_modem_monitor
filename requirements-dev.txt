@@ -23,6 +23,7 @@ pytest-cov>=6.0.0                           # pinned by pytest-homeassistant-cus
 pytest-asyncio>=0.24.0                      # pinned by pytest-homeassistant-custom-component
 pytest-mock>=3.12.0                         # Mocking utilities
 pytest-socket>=0.7.0                        # Network access control for tests
+diff-cover>=12.0.0                          # Patch coverage vs origin/main; local mirror of codecov/patch
 
 # -------------------------------
 # 🧹 Code quality and formatting

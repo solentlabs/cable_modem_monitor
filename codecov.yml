@@ -1,0 +1,9 @@
+# Every line a PR adds to the uploaded coverage (custom_components/) must be
+# covered: docs/CODE_REVIEW.md § Coverage Requirements. `make patch-coverage`
+# is the local mirror.
+coverage:
+  status:
+    patch:
+      default:
+        target: 100%
+        threshold: 0%

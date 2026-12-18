@@ -26,6 +26,9 @@ from custom_components.cable_modem_monitor.coordinator import (
 
 from .conftest import MOCK_ENTRY_DATA
 
+# Patched where button.py imports it, so ResetEntitiesButton._redetect_probes runs.
+_PATCH_REDETECT = "custom_components.cable_modem_monitor.button.async_redetect_probes"
+
 # These tests drive notifications through a mock hass, which cannot load translations.
 pytestmark = pytest.mark.usefixtures("english_notification_text")
 
@@ -457,15 +460,19 @@ async def test_reset_button_press_with_probes(
 
     # Mock probe detection returning results
     probe_result = {"supports_icmp": True, "supports_head": False}
+    redetect = AsyncMock(return_value=probe_result)
 
     with (
         patch(
             "custom_components.cable_modem_monitor.button.er.async_get",
             return_value=mock_entity_reg,
         ),
-        patch.object(button, "_redetect_probes", new=AsyncMock(return_value=probe_result)),
+        patch(_PATCH_REDETECT, new=redetect),
     ):
         await button.async_press()
+
+    # Probes re-detected from this entry's data
+    redetect.assert_awaited_once_with(button.hass, entry.data)
 
     # Entities removed
     assert mock_entity_reg.async_remove.call_count == 2
@@ -501,7 +508,7 @@ async def test_reset_button_press_probes_failed(
             "custom_components.cable_modem_monitor.button.er.async_get",
             return_value=mock_entity_reg,
         ),
-        patch.object(button, "_redetect_probes", new=AsyncMock(return_value=None)),
+        patch(_PATCH_REDETECT, new=AsyncMock(return_value=None)),
     ):
         await button.async_press()
 
@@ -541,7 +548,7 @@ async def test_reset_button_sets_and_clears_active_operation(
             "custom_components.cable_modem_monitor.button.er.async_get",
             return_value=mock_entity_reg,
         ),
-        patch.object(button, "_redetect_probes", new=AsyncMock(return_value=None)),
+        patch(_PATCH_REDETECT, new=AsyncMock(return_value=None)),
     ):
         await button.async_press()
 
@@ -562,7 +569,7 @@ async def test_reset_button_refuses_when_operation_in_progress(
     button.hass.config_entries.async_reload = AsyncMock()
 
     redetect = AsyncMock()
-    with patch.object(button, "_redetect_probes", new=redetect):
+    with patch(_PATCH_REDETECT, new=redetect):
         await button.async_press()
 
     # Handler returned early — nothing ran.
@@ -593,7 +600,7 @@ async def test_reset_button_clears_active_operation_on_exception(
             "custom_components.cable_modem_monitor.button.er.async_get",
             return_value=mock_entity_reg,
         ),
-        patch.object(button, "_redetect_probes", new=AsyncMock(return_value=None)),
+        patch(_PATCH_REDETECT, new=AsyncMock(return_value=None)),
         pytest.raises(RuntimeError),
     ):
         await button.async_press()

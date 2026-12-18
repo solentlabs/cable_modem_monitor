@@ -378,6 +378,9 @@ def test_validation(input: str, expected: bool, desc: str):
 - **Parsers**: Focus on parse logic, not every edge case
 - **Integration tests**: Cover happy path + critical error paths
 - **Gate scripts**: Required — see below
+- **Lines a change adds to `custom_components/`**: 100%, enforced by the
+  required `codecov/patch` check (`codecov.yml`) and `make patch-coverage`
+  in `validate-ci`. A missed line blocks the merge
 
 ### Gate Scripts Require Tests
 

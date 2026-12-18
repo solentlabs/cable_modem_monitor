@@ -63,7 +63,7 @@ echo ""
 
 # Run HA integration tests (coverage gate mirrors CI tests.yml: --cov-fail-under=95)
 echo -e "${YELLOW}Running HA integration tests...${NC}"
-if pytest tests/ -v --tb=short --cov=custom_components/cable_modem_monitor --cov-report=term --cov-report=html --cov-fail-under=95; then
+if pytest tests/ -v --tb=short --cov=custom_components/cable_modem_monitor --cov-report=term --cov-report=html --cov-report=xml --cov-fail-under=95; then
     echo -e "${GREEN}✓ HA integration tests passed!${NC}"
 else
     echo -e "${RED}✗ HA integration tests failed${NC}"
