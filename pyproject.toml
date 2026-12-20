@@ -9,22 +9,62 @@ description = "Monitor and analyze cable modem metrics with Home Assistant integ
 readme = "README.md"
 requires-python = ">=3.12,<3.13"  # Pin to Python 3.12 for compatibility and reproducibility
 
-dependencies = [
-    # Runtime dependencies
-    "requests>=2.34.2",   # HTTP client for modem polling
-    "pydantic>=2.0",      # Data validation and modeling
+# Every repo-level dependency is declared once, here; installers use
+# `pip install --group <name>` and name no packages themselves
+# (ARCHITECTURE_DECISIONS.md § Dependencies are declared once, in pyproject.toml).
+# Each package's own test dependencies live in its pyproject's `dev` group.
+[dependency-groups]
+# Repo scripts: catalog PII gate, owned-deps and HA-compat checks.
+scripts = [
     "har-capture~=0.19.3", # HAR sanitization + PII validation; library API (custom_patterns kwarg) used in catalog scripts; 0.19.3 redacts tel: numbers and data-i18n-labeled serials and flags host-table names; 0.19.1 redacts Netgear password-recovery answers and Device Name columns; 0.16.1 redacts a value under a JSON SSID key instead of only flagging it; 0.14.1 is a hard floor: below 0.14.0 an SNMP OID tail read as a public IP, and below 0.14.1 a login response that equals a redacted cookie value was collapsed to a bare placeholder; below 0.13.1 serials, IPv6 and 10.x addresses went unredacted and password-label redaction overwrote JavaScript
+    "packaging",
+    "pyyaml",
 ]
-
-[project.optional-dependencies]
+# Root tests/ suite, shared by both Home Assistant runs.
+test = [
+    {include-group = "scripts"},
+    "pytest-asyncio>=0.23.0",
+    "pytest-cov>=5.0",
+    "pytest-socket>=0.7",
+]
+# Adapter tests on the oldest supported Home Assistant (Python 3.12 resolves to 2025.1.x).
+ha-floor = [
+    {include-group = "test"},
+    "homeassistant>=2025.1.0",
+    "pytest-homeassistant-custom-component>=0.13.0",
+]
+# Adapter tests on one pinned stable release of current Home Assistant (Python 3.14).
+# Both pins move together, through the ha-safe-deps-bump skill; never a beta.
+# ARCHITECTURE_DECISIONS.md § Adapter tests run on the floor and on a pinned
+# current Home Assistant.
+ha-latest = [
+    {include-group = "test"},
+    "homeassistant==2026.12.2",
+    "pytest-homeassistant==2026.12.2",
+]
+# ruff, black and mypy are exact pins shared only with the hook revs in
+# .pre-commit-config.yaml, whose isolated environments cannot read this file;
+# bump both together.
+lint = [
+    "black==26.12.0",
+    "deptry==0.25.1",  # exact: a new deptry rule must not fail CI on an unrelated push
+    "mypy==2.5.0",
+    "pyright>=1.1.411",  # matches Pylance/VS Code diagnostics
+    "ruff==0.17.8",
+    "types-PyYAML>=6.0.0",
+    "types-requests>=2.31.0,<2.33.0",  # capped: 2.33+ requires urllib3>=2, HA 2025.1.x requires urllib3<2
+]
+# Optional browser for har-capture's capture command (scripts/setup.py).
+capture = [
+    "playwright>=1.40",
+]
+# The local .venv (make setup).
 dev = [
-    # Development tools; black, ruff and mypy pins match .github/workflows/tests.yml,
-    # .pre-commit-config.yaml and requirements-dev.txt, bump them together
-    "black==26.12.0",      # Code formatter
-    "ruff==0.17.8",      # Linter and import sorter
-    "mypy==2.5.0",        # Static type checker
-    "pytest>=8.0",        # Test runner
-    "pytest-cov>=5.0",    # Coverage reporting
+    {include-group = "ha-floor"},
+    {include-group = "lint"},
+    "bandit[toml]==1.9.4",  # optional security lint, run by `make lint-all`
+    "diff-cover>=12.0.0",  # patch coverage vs origin/main; local mirror of codecov/patch
+    "pre-commit>=4.0.0",
 ]
 
 # -------------------------------

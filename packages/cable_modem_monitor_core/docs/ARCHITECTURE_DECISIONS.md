@@ -8,7 +8,7 @@ files; this document explains the choices that shaped them.
 
 | Section | What it covers |
 |---------|----------------|
-| [Package Boundaries](#package-boundaries) | Runtime package split, dependency direction, where each piece lives, pruning Core's exported surface, ICMP through `icmplib`, specs citing the catalog rather than restating its coverage |
+| [Package Boundaries](#package-boundaries) | Runtime package split, dependency direction, where each piece lives, pruning Core's exported surface, ICMP through `icmplib`, specs citing the catalog rather than restating its coverage, dependencies declared once |
 | [Core Schema Model](#core-schema-model) | What enters Core's schema vs what stays user-side; catalog stores source-faithful strings and maps only observed values, display normalizes; derived and dynamic fields, health as its own structure |
 | [Transport and Constraint Model](#transport-and-constraint-model) | Transport as protocol identifier, JSON-RPC as a transport, generated constraint tables, implicit capabilities, shared protocol primitives, config as parameters |
 | [Auth Architecture](#auth-architecture) | Strategy discreteness, session lifecycle, CSRF token source, failure logging, credential reconfiguration as reconstruction |
@@ -305,6 +305,47 @@ the same model, with no source behind it, inside a paragraph headed
   CHANNEL_IDENTIFICATION_SPEC.md is the reference example.
 - Coverage questions are answered by the generated catalog index and
   CATALOG_AUDIT.md, never by prose in a spec.
+
+---
+
+### Dependencies are declared once, in pyproject.toml
+
+**Decision:** Each package's `pyproject.toml` declares what its shipped
+code imports (`[project].dependencies` and extras) and, in its `dev`
+dependency group, what its own tests need. Repo-level needs (the
+adapter tests on each Home Assistant, lint, repo scripts, the local
+venv) are dependency groups in the root `pyproject.toml`. Every install
+command (CI, `make`, `setup_env.sh`, `scripts/setup.py`) installs from
+those declarations with `pip install --group` and names no packages.
+
+**Rationale:** CI used to install from hand-written lists, so a missing
+declaration stayed green here and broke downstream: nixpkgs disabled
+two catalog tests that imported an undeclared `har_capture`. The copies
+had also drifted (one dependency held two incompatible floors) while
+comments claimed they mirrored each other.
+
+**Constrains:**
+
+- Bootstrap tools (`pip`, `setuptools`, `wheel`, `uv`, `build`) are
+  the only packages an install command may name.
+- A package's tests run in a fresh venv holding only that package's
+  declarations and its upstream packages
+  (`scripts/dev/package_isolation_test.sh`, run by `make test` and CI).
+- deptry gates each package's shipped code: no missing, unused or
+  transitive-only third-party imports (`make dep-check`). Direction
+  between the three packages stays `check_import_isolation.py`'s gate.
+  Tests and `scripts/` directories are outside deptry: the CI jobs that
+  run them install from declarations only, so an import nothing
+  declares fails there.
+- The HA integration is not a pyproject package: Home Assistant
+  installs what its `manifest.json` `requirements` names (Core and the
+  catalog) and supplies the rest. deptry cannot read a manifest, so the
+  integration stays outside `make dep-check`; the root tests on both
+  Home Assistant versions catch a missing import.
+- `.pre-commit-config.yaml` holds the one other copy, because
+  pre-commit's isolated environments cannot read dependency groups: the
+  ruff, black and mypy hook revs, and the mypy hook's
+  `additional_dependencies`.
 
 ---
 
@@ -2064,7 +2105,7 @@ call shape. Scope definitions live in
 Home Assistant (`hacs.json`, Python 3.12) and on one pinned stable
 release of current Home Assistant (Python 3.14), each with the test
 harness that release supports. The current pin lives in
-`tests/requirements-ha-latest.txt` and moves only through the
+the root `pyproject.toml` `ha-latest` group and moves only through the
 `ha-safe-deps-bump` skill. Both runs gate CI and `make validate-ci`.
 
 **Rationale:** Users run releases far newer than the floor, and only

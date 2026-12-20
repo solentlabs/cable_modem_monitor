@@ -299,8 +299,8 @@ custom_components/cable_modem_monitor/dev_tools.py
 scripts/check_changelog.py
     → tests/lib/test_check_changelog.py
 packages/cable_modem_monitor_catalog/scripts/check_fixture_pii.py
-    → packages/cable_modem_monitor_catalog/tests/test_check_fixture_pii_urls.py
-    → packages/cable_modem_monitor_catalog/tests/test_check_fixture_pii_serials.py
+    → tests/lib/test_check_fixture_pii_urls.py
+    → tests/lib/test_check_fixture_pii_serials.py
 ```
 
 ---

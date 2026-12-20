@@ -26,7 +26,7 @@ else
     echo "⚠️  CodeQL pack directory not found, skipping pack installation"
 fi
 
-# pre-commit itself comes from requirements-dev.txt via setup_env.sh.
+# pre-commit itself comes from the root `dev` dependency group via setup_env.sh.
 # Only install hooks if we're in a git repo (skip in CI builds)
 if git rev-parse --git-dir > /dev/null 2>&1; then
     echo "📦 Installing pre-commit hooks..."

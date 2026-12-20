@@ -30,7 +30,6 @@ Scripts used during development and testing:
 | `cleanup_test_artifacts.py` | Removes test cache and coverage files | 0: Success |
 | `quick_test.sh` | Quick test run (assumes venv exists) | 0: Pass, 1: Fail |
 | `run_tests_local.sh` | Full test suite with venv setup and coverage | 0: Pass, 1: Fail |
-| `test_simple.sh` | Basic tests without venv (global install) | 0: Pass, 1: Fail |
 | `test-codeql.sh` | Run CodeQL query tests (requires CodeQL CLI) | 0: Pass, 1: Fail |
 | `fresh_start.py` | Reset VS Code state to test new developer experience (cross-platform) | 0: Success |
 | `validate.py` | Cross-platform validation (auto-installs tools) | 0: Pass, 1: Fail |
@@ -56,15 +55,6 @@ make test
 bash scripts/dev/quick_test.sh
 # OR use Make
 make test-quick
-```
-
-**Without virtual environment:**
-
-```bash
-# Installs dependencies globally/user-space
-bash scripts/dev/test_simple.sh
-# OR use Make
-make test-simple
 ```
 
 **Cleanup:**
@@ -102,8 +92,8 @@ code .
 Setup automatic code quality checks:
 
 ```bash
-# Install pre-commit
-pip install pre-commit
+# Install pre-commit (part of the dev group)
+make setup
 
 # Install hooks
 pre-commit install

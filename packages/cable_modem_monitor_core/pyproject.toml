@@ -15,6 +15,7 @@ dependencies = [
     "icmplib>=3.0,<4",
     "pydantic>=2.0",
     "requests>=2.32.3",
+    "urllib3>=1.26.5",
 ]
 license = "MIT"
 authors = [
@@ -46,10 +47,14 @@ cbn = ["cryptography>=44.0"]
 
 [dependency-groups]
 dev = [
+    "cryptography>=44.0",
     "pytest>=8.0",
+    "pytest-cov>=5.0",
     "pytest-socket>=0.7",
-    "ruff==0.17.8",  # same pin as .github/workflows/tests.yml and .pre-commit-config.yaml
 ]
+
+[tool.deptry]
+experimental_namespace_package = true
 
 [tool.hatch.build.targets.wheel]
 packages = ["solentlabs"]

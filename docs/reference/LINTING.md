@@ -104,7 +104,7 @@ Results: GitHub → Security tab → Code scanning alerts
 Python security linter.
 
 ```bash
-pip install bandit
+make setup  # installs bandit with the dev group
 bandit -r custom_components/
 ```
 
@@ -133,8 +133,8 @@ password = get_password()  # nosec B105
 All checks run automatically before commit:
 
 ```bash
-# Install (one-time)
-pip install pre-commit
+# Install (one-time; make setup installs pre-commit)
+make setup
 pre-commit install
 
 # Run manually

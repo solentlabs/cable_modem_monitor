@@ -456,6 +456,7 @@ words:
   - webinspector
   - caplog
   - capsys
+  - cacheprovider
   - ciphertext
   - conftest
   - dataclass
@@ -527,6 +528,7 @@ words:
   - urllib
   - validatable
   - venv
+  - venvs
   - xmltodict
   - yarl
 

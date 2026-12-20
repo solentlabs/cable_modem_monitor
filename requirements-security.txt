@@ -1,5 +1,0 @@
-# Security linting: Bandit, run by `make lint-all` when installed.
-# CodeQL (security-extended) is the CI security gate; this is optional local use.
-# Install with: pip install -r requirements-security.txt
-
-bandit[toml]==1.9.4

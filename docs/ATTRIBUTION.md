@@ -61,19 +61,15 @@ Open source projects that informed our parser implementations:
 
 ## Dependencies
 
-This integration relies on the following open source libraries:
+This project builds on open source libraries, chief among them
+[Home Assistant](https://github.com/home-assistant/core). Each package
+declares its own dependencies; those files are the authoritative list:
 
-### Python Libraries
-
-- **BeautifulSoup4** (<https://www.crummy.com/software/BeautifulSoup/>) - HTML parsing
-- **Home Assistant Core** (<https://github.com/home-assistant/core>) - Integration framework
-
-### Development & Testing
-
-- **pytest** (<https://pytest.org/>) - Testing framework
-- **pytest-homeassistant-custom-component** - HA testing utilities (floor Home Assistant)
-- **pytest-homeassistant** - HA testing utilities (current Home Assistant)
-- **ruff** (<https://github.com/astral-sh/ruff>) - Code linting
+- [Core](../packages/cable_modem_monitor_core/pyproject.toml)
+- [Catalog](../packages/cable_modem_monitor_catalog/pyproject.toml)
+- [Catalog tools](../packages/cable_modem_monitor_catalog_tools/pyproject.toml)
+  (contributor pipeline, never installed by Home Assistant)
+- [Repository tooling and tests](../pyproject.toml) (dependency groups)
 
 ---
 

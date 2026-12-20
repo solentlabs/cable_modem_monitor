@@ -302,69 +302,18 @@ def main():  # noqa: C901
         print_success("Virtual environment created")
     print("")
 
-    # 6. Upgrade pip
-    print_step("Upgrading pip...")
-    try:
-        run_command(f"{pip_cmd} install --upgrade pip", quiet=True)
-        print_success("pip ready")
-    except Exception:
-        print_warning("pip upgrade skipped (will work next run)")
-    print("")
-
-    # 7. Install dependencies
-    print_step("Installing development dependencies...")
+    # 6. Install pip, the local packages (editable) and every declared
+    # dependency group. setup_env.sh is the single install path, shared with
+    # `make setup` and the devcontainer, so this script cannot drift from it.
+    print_step("Installing solentlabs packages and development dependencies...")
     print("  (This may take a few minutes...)")
-    if os.path.exists("requirements-dev.txt"):
-        run_command(f"{pip_cmd} install --quiet -r requirements-dev.txt")
-        print_success("Development dependencies installed from requirements-dev.txt")
-    else:
-        print_warning("requirements-dev.txt not found, using fallback installation")
-        # Install packages manually (less ideal)
-        packages = [
-            "homeassistant>=2024.1.0",
-            "beautifulsoup4",
-            "lxml",
-            "pytest",
-            "pytest-cov",
-            "pytest-asyncio",
-            "pytest-mock",
-            "pytest-homeassistant-custom-component",
-            "ruff",
-            "black",
-            "pre-commit",
-            "pylint",
-            "mypy",
-            "types-requests",
-            "bandit",
-            "defusedxml",
-            "freezegun",
-            "responses",
-            "pytest-socket",
-        ]
-        run_command(f"{pip_cmd} install --quiet {' '.join(packages)}")
-        run_command(f"{pip_cmd} install --quiet --upgrade requests aiohttp")
-        print_success("Development dependencies installed")
+    run_command("bash scripts/dev/setup_env.sh")
+    print_success("solentlabs packages and development dependencies installed")
     print("")
-
-    # 8. Install the local packages editable
-    # Without these, `solentlabs.*` imports resolve to whatever pip pulled
-    # from PyPI instead of this checkout, so tests run against the published
-    # release and fail in ways that look like broken code. setup_env.sh
-    # (`make setup`) does the same three installs; keep both paths in step.
-    print_step("Installing solentlabs packages (editable)...")
-    for package in (
-        "packages/cable_modem_monitor_core",
-        "packages/cable_modem_monitor_catalog",
-        "packages/cable_modem_monitor_catalog_tools",
-    ):
-        run_command(f"{pip_cmd} install --quiet -e {package}")
-    print_success("solentlabs packages installed")
-    print("")
-
-    # 9. Install Playwright for HAR capture (optional)
+    # 7. Install Playwright for HAR capture (optional)
     print_step("Installing Playwright for modem traffic capture...")
     try:
-        run_command(f"{pip_cmd} install --quiet playwright", quiet=True)
+        run_command(f"{pip_cmd} install --quiet --group capture", quiet=True)
         # Use Firefox - only needs libasound2 vs Chromium's 14+ deps
         run_command(f"{python_cmd} -m playwright install firefox", quiet=True)
         print_success("Playwright and Firefox browser installed")
@@ -386,10 +335,10 @@ def main():  # noqa: C901
                 print_warning("Run manually: sudo apt-get install -y libasound2t64")
     except Exception as e:
         print_warning(f"Playwright installation skipped: {e}")
-        print("  Run manually: pip install playwright && playwright install firefox")
+        print("  Run manually: pip install --group capture && playwright install firefox")
     print("")
 
-    # 10. Install pre-commit hooks
+    # 8. Install pre-commit hooks
     print_step("Setting up pre-commit hooks...")
     try:
         run_command(f"{pip_cmd} show pre-commit", quiet=True)
@@ -405,7 +354,7 @@ def main():  # noqa: C901
         print("  Run manually: pre-commit install --hook-type pre-commit --hook-type commit-msg")
     print("")
 
-    # 11. Check Docker
+    # 9. Check Docker
     print_step("Checking Docker...")
     if shutil.which("docker"):
         try:
@@ -420,7 +369,7 @@ def main():  # noqa: C901
         print("  Optional: Install Docker Desktop for containerized development")
     print("")
 
-    # 12. Check Git LFS
+    # 10. Check Git LFS
     print_step("Checking Git LFS...")
     try:
         run_command("git lfs version", quiet=True)
@@ -443,12 +392,12 @@ def main():  # noqa: C901
         print("  Then:    git lfs install && git lfs pull")
     print("")
 
-    # 13. Configure git email privacy
+    # 11. Configure git email privacy
     print_step("Checking git email privacy...")
     configure_git_email_privacy()
     print("")
 
-    # 14. Check VS Code extensions
+    # 12. Check VS Code extensions
     print_step("Checking VS Code...")
     if shutil.which("code"):
         try:
@@ -484,10 +433,10 @@ def main():  # noqa: C901
         print("  Optional: Install VS Code for better development experience")
     print("")
 
-    # 15. Run a quick test
+    # 13. Run a quick test
     print_step("Running quick test to verify setup...")
     try:
-        run_command(f"{python_cmd} -m pytest tests/parsers/netgear/test_cm600.py::test_fixtures_exist -q", quiet=True)
+        run_command(f"{python_cmd} -m pytest tests/lib/test_parse_host_input.py -q", quiet=True)
         print_success("Tests can run successfully")
     except Exception:
         print_warning("Test execution had issues (may need additional setup)")

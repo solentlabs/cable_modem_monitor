@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Every dependency is declared once, in a `pyproject.toml`.** Each
+  package lists its own test dependencies in its `dev` dependency
+  group, and Core now declares `urllib3`, which it imports directly.
+  The catalog's tests no longer need `har-capture`: the two tests that
+  did moved to the repository's own suite, so packagers such as
+  [nixpkgs](https://github.com/NixOS/nixpkgs/pull/602148) can drop
+  their exclusions. The requirements files are gone: `make setup`, CI
+  and `scripts/setup.py` install the root `pyproject.toml` dependency
+  groups. Each package's tests now run in a fresh venv holding only
+  what it declares, and `make dep-check` (deptry) fails on a missing,
+  unused or transitive-only import in shipped code.
+  `make test-simple` is removed: Ubuntu's system Python refuses
+  `pip install --user`, and the script never installed Core or the
+  catalog, which the tests import. `make test` replaces it.
+
 ## [2027.1.0-beta.1] - 2026-12-18
 
 ### Added

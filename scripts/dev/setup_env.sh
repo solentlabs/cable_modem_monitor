@@ -30,15 +30,13 @@ fi
 
 echo -e "${YELLOW}Installing dependencies...${NC}"
 .venv/bin/pip install --quiet --upgrade pip
-.venv/bin/pip install --quiet -r requirements-dev.txt
-.venv/bin/pip install --quiet -r tests/requirements.txt
-echo -e "${GREEN}✓ Dependencies installed${NC}"
-
 # The three local packages must be editable-installed or every `solentlabs.*`
 # import fails during collection — a wiped venv otherwise produces dozens of
 # errors that look like broken code rather than an incomplete environment.
-echo -e "${YELLOW}Installing solentlabs packages (editable)...${NC}"
-.venv/bin/pip install --quiet -e packages/cable_modem_monitor_core
-.venv/bin/pip install --quiet -e packages/cable_modem_monitor_catalog
-.venv/bin/pip install --quiet -e packages/cable_modem_monitor_catalog_tools
-echo -e "${GREEN}✓ solentlabs packages installed${NC}"
+# Every dependency comes from a pyproject dependency group: the root `dev`
+# group and each package's own `dev` group.
+.venv/bin/pip install --quiet --group dev \
+    -e packages/cable_modem_monitor_core --group packages/cable_modem_monitor_core/pyproject.toml:dev \
+    -e packages/cable_modem_monitor_catalog --group packages/cable_modem_monitor_catalog/pyproject.toml:dev \
+    -e packages/cable_modem_monitor_catalog_tools --group packages/cable_modem_monitor_catalog_tools/pyproject.toml:dev
+echo -e "${GREEN}✓ Dependencies and solentlabs packages installed${NC}"

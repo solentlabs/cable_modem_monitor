@@ -31,9 +31,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r tests/requirements.txt
-          pip install -e packages/cable_modem_monitor_core
-          pip install -e packages/cable_modem_monitor_catalog
+          pip install -e packages/cable_modem_monitor_core -e packages/cable_modem_monitor_catalog --group ha-floor
 
       - name: Run tests with coverage
         run: |
@@ -47,8 +45,8 @@ jobs:
           name: codecov-umbrella
           fail_ci_if_error: false
 
-  # The adapter's tests on the pinned current Home Assistant
-  # (tests/requirements-ha-latest.txt), which needs a newer Python than the
+  # The adapter's tests on the pinned current Home Assistant (the
+  # ha-latest group in pyproject.toml), which needs a newer Python than the
   # floor. No coverage gate: the floor run above carries it.
   # Local mirror: make ha-latest-test.
   test-ha-latest:
@@ -69,9 +67,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r tests/requirements-ha-latest.txt
-          pip install -e packages/cable_modem_monitor_core
-          pip install -e packages/cable_modem_monitor_catalog
+          pip install -e packages/cable_modem_monitor_core -e packages/cable_modem_monitor_catalog --group ha-latest
 
       - name: Run tests
         run: |
@@ -98,37 +94,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Core with extras
-        run: |
-          python -m pip install --upgrade pip
-          pip install -e "packages/cable_modem_monitor_core[sjcl]"
-          pip install pytest pytest-socket pytest-cov
-
-      - name: Run Core tests
-        working-directory: packages/cable_modem_monitor_core
-        run: |
-          pytest tests/ -v --tb=short --cov=solentlabs/cable_modem_monitor_core --cov-report=term-missing --cov-fail-under=95
-
-      - name: Install Catalog
-        run: |
-          pip install -e packages/cable_modem_monitor_catalog
-          # check_fixture_pii.py imports har_capture, and the catalog test
-          # suite imports that script. Floor matches pyproject.toml.
-          pip install "har-capture~=0.19.3"
-
-      - name: Run Catalog tests
-        working-directory: packages/cable_modem_monitor_catalog
-        run: |
-          pytest tests/ -v --tb=short --cov=solentlabs/cable_modem_monitor_catalog --cov-report=term-missing --cov-fail-under=95
-
-      - name: Install Catalog Tools
-        run: |
-          pip install -e packages/cable_modem_monitor_catalog_tools
-
-      - name: Run Catalog Tools tests
-        working-directory: packages/cable_modem_monitor_catalog_tools
-        run: |
-          pytest tests/ -v --tb=short --cov=solentlabs/cable_modem_monitor_catalog_tools --cov-report=term-missing --cov-fail-under=90
+      # Each package's tests run in a venv holding only that package's
+      # declarations, so an undeclared dependency fails here as it would for
+      # a downstream packager. Local mirror: `make test`, which runs the
+      # same script.
+      - name: Package tests (isolated venvs)
+        run: bash scripts/dev/package_isolation_test.sh
 
       # Runs here rather than as its own job: it needs Core and Catalog
       # Tools installed, which this job already did, and a new job name
@@ -136,7 +107,7 @@ jobs:
       # Local mirror: `make import-check`, in validate-ci.
       - name: Import isolation
         run: |
-          python scripts/check_import_isolation.py
+          .venv/iso/catalog_tools/bin/python scripts/check_import_isolation.py
 
       # Report only: the card of the newest earlier successful run on this
       # branch (else main) feeds --compare so the job summary shows what
@@ -163,7 +134,7 @@ jobs:
           if [ -f previous-scorecard/intake-pipeline-scorecard.json ]; then
             compare="--compare previous-scorecard/intake-pipeline-scorecard.json"
           fi
-          python packages/cable_modem_monitor_catalog_tools/scripts/intake_pipeline_regression.py -v --scorecard intake-pipeline-scorecard.json $compare
+          .venv/iso/catalog_tools/bin/python packages/cable_modem_monitor_catalog_tools/scripts/intake_pipeline_regression.py -v --scorecard intake-pipeline-scorecard.json $compare
 
       - name: Upload intake pipeline scorecard
         if: always()
@@ -186,19 +157,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      # ruff, black and mypy pins also live in .pre-commit-config.yaml,
-      # requirements-dev.txt and the
-      # root and Core pyproject.toml dev lists; bump every copy together.
-      # Home Assistant is installed so mypy checks the adapter against real
-      # HA types; on Python 3.12 this resolves to 2025.1.x, the oldest
-      # release the integration supports (hacs.json), as in the local venv.
+      # The lint group carries the ruff, black and mypy pins. ha-floor brings
+      # Home Assistant so mypy checks the adapter against real HA types; on
+      # Python 3.12 it resolves to 2025.1.x, the oldest release the
+      # integration supports (hacs.json), as in the local venv.
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install ruff==0.17.8 black==26.12.0 mypy==2.5.0 "types-requests>=2.31.0,<2.33.0" types-PyYAML pytest-socket pydantic types-cryptography requests-mock har-capture~=0.19.3
-          pip install "homeassistant>=2025.1.0"
-          pip install -e packages/cable_modem_monitor_core
-          pip install -e packages/cable_modem_monitor_catalog
+          pip install -e packages/cable_modem_monitor_core -e packages/cable_modem_monitor_catalog -e packages/cable_modem_monitor_catalog_tools --group lint --group ha-floor
 
       - name: Lint with ruff
         run: |
@@ -211,6 +177,11 @@ jobs:
       - name: Type check with mypy
         run: |
           mypy . --config-file=mypy.ini
+
+      # Local mirror: `make dep-check`, in validate-ci.
+      - name: Dependency declarations (deptry)
+        run: |
+          make dep-check VENV_BIN="$(dirname "$(command -v python)")"
 
   version-check:
     name: Version Consistency
@@ -262,7 +233,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install beautifulsoup4 har-capture~=0.19.3 pyyaml
+          pip install --group scripts
 
       - name: Check fixtures for PII
         run: |
@@ -335,7 +306,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install "homeassistant>=2025.1.0" packaging tomli
+          pip install --group ha-floor
 
       - name: Check Core/Catalog deps against HA constraints
         run: |
@@ -361,7 +332,6 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pyyaml
           pip install -e packages/cable_modem_monitor_core
 
       - name: Check catalog README is up to date

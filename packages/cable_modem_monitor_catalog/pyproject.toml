@@ -37,8 +37,18 @@ Changelog = "https://github.com/solentlabs/cable_modem_monitor/blob/main/CHANGEL
 
 [dependency-groups]
 dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "pytest-socket>=0.7",
+    "pyyaml>=6.0.2",
     "solentlabs-cable-modem-monitor-core[sjcl]",
 ]
+
+[tool.deptry]
+experimental_namespace_package = true
+# The three packages share the `solentlabs` namespace, which deptry cannot split by
+# distribution; the direction between them is check_import_isolation.py's gate.
+package_module_name_map = { "solentlabs-cable-modem-monitor-core" = "solentlabs" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["solentlabs"]

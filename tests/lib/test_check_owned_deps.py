@@ -122,12 +122,15 @@ def test_exact_pins_keeps_single_equals_only() -> None:
 
 
 def _tree(tmp_path: Path) -> Path:
-    (tmp_path / "requirements-dev.txt").write_text("# dev\nblack==26.1.0\n-r other.txt\npytest>=8.0\n")
     (tmp_path / "pyproject.toml").write_text(
         '[project]\ndependencies = ["requests>=2.32.3", "solentlabs-cable-modem-monitor-core"]\n'
         '[project.optional-dependencies]\ndev = ["ruff==0.15.12"]\n'
         '[dependency-groups]\ntest = ["pytest-socket>=0.7"]\n'
+        'lint = [{include-group = "test"}, "black==26.1.0  # formatter"]\n'
     )
+    package = tmp_path / "packages" / "pkg"
+    package.mkdir(parents=True)
+    (package / "pyproject.toml").write_text('[dependency-groups]\ndev = ["pytest>=8.0"]\n')
     workflows = tmp_path / ".github" / "workflows"
     workflows.mkdir(parents=True)
     (workflows / "tests.yml").write_text(
@@ -148,14 +151,15 @@ def _tree(tmp_path: Path) -> Path:
 
 
 def test_declared_python_reads_every_source(tmp_path: Path) -> None:
-    """Requirements, every pyproject section and workflow pip lines; internal and bare names skipped."""
+    """Every pyproject section (groups labelled by name) and workflow pip lines; internal names, include-group
+    tables and bare names skipped."""
     found = {(d.where, d.name, d.spec) for d in _mod.declared_python(_tree(tmp_path))}
     assert found == {
-        ("requirements-dev.txt", "black", "==26.1.0"),
-        ("requirements-dev.txt", "pytest", ">=8.0"),
         ("pyproject.toml", "requests", ">=2.32.3"),
         ("pyproject.toml", "ruff", "==0.15.12"),
-        ("pyproject.toml", "pytest-socket", ">=0.7"),
+        ("pyproject.toml:test", "pytest-socket", ">=0.7"),
+        ("pyproject.toml:lint", "black", "==26.1.0"),
+        ("packages/pkg/pyproject.toml:dev", "pytest", ">=8.0"),
         (".github/workflows/tests.yml", "ruff", "==0.15.12"),
         (".github/workflows/tests.yml", "har-capture", "~=0.16.1"),
     }
@@ -267,11 +271,9 @@ def test_main_lists_current_ha_pin_the_floor_cannot_install(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """The current-HA pin is bumped on its own release line; the floor HA filter never hides it."""
-    tests_dir = tmp_path / "tests"
-    tests_dir.mkdir()
-    (tests_dir / "requirements-common.txt").write_text("pytest-mock>=3.15.0\n")
-    (tests_dir / "requirements-ha-latest.txt").write_text(
-        "-r requirements-common.txt\nhomeassistant==2026.11.2\npytest-homeassistant==2026.11.2\n"
+    (tmp_path / "pyproject.toml").write_text(
+        '[dependency-groups]\ntest = ["pytest-mock>=3.15.0"]\n'
+        'ha-latest = [{include-group = "test"}, "homeassistant==2026.11.2", "pytest-homeassistant==2026.11.2"]\n'
     )
     monkeypatch.setattr(_mod, "ROOT", tmp_path)
     pypi = {
@@ -290,5 +292,5 @@ def test_main_lists_current_ha_pin_the_floor_cannot_install(
 
     assert "homeassistant" in out
     assert "pytest-homeassistant" in out
-    assert "tests/requirements-ha-latest.txt" in out
+    assert "pyproject.toml:ha-latest" in out
     assert "pytest-mock" not in out

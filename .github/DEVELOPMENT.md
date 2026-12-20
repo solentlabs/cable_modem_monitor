@@ -7,8 +7,8 @@
 All tests run automatically via pre-commit hooks before each commit:
 
 ```bash
-# Install pre-commit hooks (one-time setup)
-pip install pre-commit
+# Install pre-commit hooks (one-time setup; make setup installs pre-commit)
+make setup
 pre-commit install
 
 # Run all checks manually

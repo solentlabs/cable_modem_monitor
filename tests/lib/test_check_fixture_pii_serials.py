@@ -11,27 +11,13 @@ so a guard cannot pass because the detector is broken.
 from __future__ import annotations
 
 import base64
-import importlib.util
-import sys
-from pathlib import Path
 from typing import Any
 
 import pytest
 
-_SCRIPT = Path(__file__).parent.parent / "scripts" / "check_fixture_pii.py"
+from tests.fixture_helpers import load_script
 
-
-def _load_module() -> Any:
-    """Import the pre-commit hook script by path (see test_check_fixture_pii_urls)."""
-    spec = importlib.util.spec_from_file_location("check_fixture_pii", _SCRIPT)
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["check_fixture_pii"] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-pii = _load_module()
+pii = load_script("packages/cable_modem_monitor_catalog/scripts/check_fixture_pii.py")
 
 _SERIAL = "4821QX7730215"
 

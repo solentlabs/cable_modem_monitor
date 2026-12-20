@@ -1,4 +1,4 @@
-.PHONY: help setup test test-quick test-simple clean lint lint-fix fix-imports lint-all type-check format format-check check validate validate-ci validate-host intake-regression catalog-field-sweep pii-check spell-check catalog-readme-check suppression-check import-check ha-compat-check ha-latest-test changelog-check commit-lint install-hooks docker-start docker-stop docker-restart docker-logs docker-status docker-clean docker-shell
+.PHONY: help setup test test-quick clean lint lint-fix fix-imports lint-all type-check format format-check check validate validate-ci validate-host intake-regression catalog-field-sweep pii-check spell-check catalog-readme-check suppression-check import-check dep-check ha-compat-check ha-latest-test changelog-check commit-lint install-hooks docker-start docker-stop docker-restart docker-logs docker-status docker-clean docker-shell
 
 # Pin tool invocations to the project venv so that subprocesses
 # without venv on PATH (release.py shelling out, fresh clones, CI
@@ -16,7 +16,6 @@ help:
 	@echo "  make setup       - Create or repair the dev environment (venv + deps)"
 	@echo "  make test        - Run full test suite with coverage (creates venv)"
 	@echo "  make test-quick  - Quick test run (assumes venv exists)"
-	@echo "  make test-simple - Simple test without venv (global install)"
 	@echo "  make clean       - Remove test artifacts and cache files"
 	@echo ""
 	@echo "Code Quality:"
@@ -65,10 +64,6 @@ test:
 test-quick:
 	@bash scripts/dev/quick_test.sh
 
-# Simple test without venv
-test-simple:
-	@bash scripts/dev/test_simple.sh
-
 # Clean test artifacts
 clean:
 	@python3 scripts/dev/cleanup_test_artifacts.py
@@ -112,7 +107,7 @@ lint-all: lint type-check
 	@if command -v bandit >/dev/null 2>&1; then \
 		bandit -c .bandit -r . ; \
 	else \
-		echo "⚠️  Bandit not installed. Install with: pip install -r requirements-security.txt"; \
+		echo "⚠️  Bandit not installed. Install with: make setup"; \
 	fi
 	@echo "✅ All linting checks completed!"
 
@@ -131,7 +126,7 @@ validate:
 # hacs/action@main, which runs in a GitHub-hosted Docker context with
 # external network checks against home-assistant/brands and HACS APIs;
 # not reasonably reproducible locally — same exception class as hassfest).
-validate-ci: check test patch-coverage ha-latest-test intake-regression pii-check spell-check catalog-readme-check suppression-check import-check ha-compat-check autoclose-check commit-lint link-check changelog-check
+validate-ci: check test patch-coverage ha-latest-test intake-regression pii-check spell-check catalog-readme-check suppression-check import-check dep-check ha-compat-check autoclose-check commit-lint link-check changelog-check
 	@echo "✅ Full CI validation passed!"
 	@echo "🔍 Checking declared dependencies for available updates..."
 	@$(VENV_BIN)/python scripts/check_owned_deps.py
@@ -193,8 +188,20 @@ suppression-check:
 import-check:
 	@$(VENV_BIN)/python scripts/check_import_isolation.py
 
+# Dependency declarations — mirrors the CI lint job's deptry step. Each
+# package's shipped code must import only what its pyproject declares: no
+# missing, unused or transitive-only third-party dependencies. Test
+# dependencies are checked by the isolated venvs in `make test`
+# (ARCHITECTURE_DECISIONS.md § Dependencies are declared once, in pyproject.toml).
+dep-check:
+	@echo "🔍 Checking each package's declared dependencies..."
+	@for pkg in core catalog catalog_tools; do \
+		echo "  $$pkg"; \
+		(cd packages/cable_modem_monitor_$$pkg && $(abspath $(VENV_BIN))/deptry solentlabs) || exit 1; \
+	done
+
 # Adapter tests on the pinned current Home Assistant — mirrors CI
-# test-ha-latest. The pin is tests/requirements-ha-latest.txt
+# test-ha-latest. The pin is the ha-latest group in pyproject.toml
 # (ARCHITECTURE_DECISIONS.md § Adapter tests run on the floor and on a pinned
 # current Home Assistant). Current HA needs Python 3.14: a private venv holds
 # a current uv (the main venv's uv is pinned by Home Assistant and predates
@@ -206,7 +213,7 @@ ha-latest-test:
 	@echo "🏠 Running adapter tests on the pinned current Home Assistant..."
 	@test -x $(HA_LATEST_UV) || { $(VENV_BIN)/python -m venv .venv/uv-tool && .venv/uv-tool/bin/pip install --quiet uv; }
 	@$(HA_LATEST_UV) venv --quiet --allow-existing --python 3.14 $(HA_LATEST_VENV)
-	@$(HA_LATEST_UV) pip install --quiet --python $(HA_LATEST_VENV)/bin/python -r tests/requirements-ha-latest.txt -e packages/cable_modem_monitor_core -e packages/cable_modem_monitor_catalog
+	@$(HA_LATEST_UV) pip install --quiet --python $(HA_LATEST_VENV)/bin/python --group ha-latest -e packages/cable_modem_monitor_core -e packages/cable_modem_monitor_catalog
 	@$(HA_LATEST_VENV)/bin/python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
 	@$(HA_LATEST_VENV)/bin/pytest -q --tb=short -p no:cacheprovider
 

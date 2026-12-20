@@ -46,7 +46,7 @@ if [ -d ".venv" ]; then
     echo -e "${GREEN}✓${NC} Virtual environment exists"
 else
     echo -e "${YELLOW}!${NC} Virtual environment not found"
-    echo "   Run: python3.12 -m venv .venv && pip install -r requirements-dev.txt"
+    echo "   Run: make setup"
 fi
 echo ""
 
@@ -61,7 +61,7 @@ for pkg in core catalog catalog_tools; do
         echo -e "${GREEN}✓${NC} ${module} importable"
     else
         echo -e "${YELLOW}!${NC} ${module} not importable, package may not be installed"
-        echo "   Run: .venv/bin/pip install -e ${directory}"
+        echo "   Run: make setup"
     fi
 done
 echo ""
@@ -72,13 +72,13 @@ if [ -f ".venv/bin/pytest" ] && .venv/bin/pytest --version &>/dev/null; then
     echo -e "${GREEN}✓${NC} pytest functional"
 else
     echo -e "${YELLOW}!${NC} pytest not found in venv"
-    echo "   Run: .venv/bin/pip install -r requirements-dev.txt"
+    echo "   Run: make setup"
 fi
 if [ -f ".venv/bin/ruff" ] && .venv/bin/ruff --version &>/dev/null; then
     echo -e "${GREEN}✓${NC} ruff functional"
 else
     echo -e "${YELLOW}!${NC} ruff not found in venv"
-    echo "   Run: .venv/bin/pip install -r requirements-dev.txt"
+    echo "   Run: make setup"
 fi
 echo ""
 

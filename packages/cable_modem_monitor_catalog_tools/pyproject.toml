@@ -11,11 +11,27 @@ requires-python = ">=3.12"
 dependencies = [
     "solentlabs-cable-modem-monitor-core>=3.14.0a0",
     "solentlabs-cable-modem-monitor-catalog>=3.14.0a0",
+    "beautifulsoup4>=4.12",
+    "defusedxml>=0.7.1",
     "pydantic>=2.0",
+    "pyyaml>=6.0.2",
 ]
 classifiers = [
     "Private :: Do Not Upload",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "pytest-socket>=0.7",
+]
+
+[tool.deptry]
+experimental_namespace_package = true
+# The three packages share the `solentlabs` namespace, which deptry cannot split by
+# distribution; the direction between them is check_import_isolation.py's gate.
+package_module_name_map = { "solentlabs-cable-modem-monitor-core" = "solentlabs", "solentlabs-cable-modem-monitor-catalog" = "solentlabs" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["solentlabs"]

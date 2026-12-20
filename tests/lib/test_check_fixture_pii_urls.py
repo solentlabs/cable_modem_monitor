@@ -15,39 +15,15 @@ that pairing a guard passes when the detector is simply broken.
 
 from __future__ import annotations
 
-import importlib.util
 import json
-import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
 
-_SCRIPT = Path(__file__).parent.parent / "scripts" / "check_fixture_pii.py"
+from tests.fixture_helpers import load_script
 
-
-def _load_module() -> Any:
-    """Import the pre-commit hook script by path.
-
-    ``scripts/`` is not an importable package, so the hook is loaded
-    directly rather than through the package namespace.
-
-    Deliberately not ``tests.fixture_helpers.load_script``, which the
-    root-level ``tests/lib/`` suites share: this package is its own
-    pytest rootdir, so ``tests`` resolves to *this* directory and the
-    root helper is unreachable from here. Importing it would also
-    shadow Core's ``tests`` package, which is the collision
-    fixture_helpers' own docstring documents.
-    """
-    spec = importlib.util.spec_from_file_location("check_fixture_pii", _SCRIPT)
-    assert spec and spec.loader
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["check_fixture_pii"] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-pii = _load_module()
+pii = load_script("packages/cable_modem_monitor_catalog/scripts/check_fixture_pii.py")
 
 
 # ---------------------------------------------------------------------------
@@ -224,7 +200,14 @@ def test_endpoint_allowlist_does_not_swallow_a_real_token() -> None:
 # Fleet regression — the committed corpus must stay clean
 # ---------------------------------------------------------------------------
 
-_CATALOG_MODEMS = Path(__file__).parent.parent / "solentlabs" / "cable_modem_monitor_catalog" / "modems"
+_CATALOG_MODEMS = (
+    Path(__file__).resolve().parents[2]
+    / "packages"
+    / "cable_modem_monitor_catalog"
+    / "solentlabs"
+    / "cable_modem_monitor_catalog"
+    / "modems"
+)
 
 
 def _catalog_hars() -> list[Path]:

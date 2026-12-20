@@ -35,7 +35,7 @@
 /.ruff.toml @kwschulz
 
 # Dependencies
-/tests/requirements.txt @kwschulz
+/pyproject.toml @kwschulz
 
 # Documentation - can be reviewed more quickly
 /docs/ @kwschulz

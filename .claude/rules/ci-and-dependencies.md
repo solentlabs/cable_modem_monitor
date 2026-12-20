@@ -3,7 +3,6 @@ paths:
   - ".github/workflows/**"
   - "Makefile"
   - "**/pyproject.toml"
-  - "requirements*.txt"
 ---
 
 # CI, validate-ci and dependency floors

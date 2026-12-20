@@ -1,11 +1,11 @@
 # Pre-commit hooks for Cable Modem Monitor
-# Install: pip install pre-commit && pre-commit install
+# Install: make setup && pre-commit install
 # Run manually: pre-commit run --all-files
 
 repos:
   # Code formatting with Black
-  # ruff, black and mypy revs match the pins in .github/workflows/tests.yml,
-  # requirements-dev.txt and the pyproject.toml dev lists; bump them together.
+  # ruff, black and mypy revs match the pins in the root pyproject.toml lint
+  # group, which these isolated hook environments cannot read; bump both together.
   - repo: https://github.com/psf/black
     rev: 26.12.0
     hooks:
@@ -40,6 +40,9 @@ repos:
     rev: v2.5.0
     hooks:
       - id: mypy
+        # A copy of declared deps: pre-commit cannot read pyproject dependency
+        # groups (ARCHITECTURE_DECISIONS.md § Dependencies are declared once, in
+        # pyproject.toml).
         additional_dependencies:
           - pydantic
           - types-requests

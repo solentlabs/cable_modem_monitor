@@ -71,32 +71,15 @@ else
 fi
 echo ""
 
-# Run Core package tests (coverage gate mirrors CI tests.yml: --cov-fail-under=95)
-echo -e "${YELLOW}Running Core package tests...${NC}"
-if (cd packages/cable_modem_monitor_core && pytest tests/ -v --tb=short --cov=solentlabs/cable_modem_monitor_core --cov-report=term-missing --cov-fail-under=95); then
-    echo -e "${GREEN}✓ Core package tests passed!${NC}"
+# Run each package's tests in a venv holding only its declarations, with
+# the coverage gates CI applies. Same script as CI's test-packages job, so
+# the two cannot drift (ARCHITECTURE_DECISIONS.md § Dependencies are
+# declared once, in pyproject.toml).
+echo -e "${YELLOW}Running package tests in isolated venvs...${NC}"
+if bash scripts/dev/package_isolation_test.sh; then
+    echo -e "${GREEN}✓ Package tests passed!${NC}"
 else
-    echo -e "${RED}✗ Core package tests failed${NC}"
-    TEST_PASSED=false
-fi
-echo ""
-
-# Run Catalog package tests (coverage gate mirrors CI tests.yml: --cov-fail-under=95)
-echo -e "${YELLOW}Running Catalog package tests...${NC}"
-if (cd packages/cable_modem_monitor_catalog && pytest tests/ -v --tb=short --cov=solentlabs/cable_modem_monitor_catalog --cov-report=term-missing --cov-fail-under=95); then
-    echo -e "${GREEN}✓ Catalog package tests passed!${NC}"
-else
-    echo -e "${RED}✗ Catalog package tests failed${NC}"
-    TEST_PASSED=false
-fi
-echo ""
-
-# Run Catalog Tools package tests (coverage gate mirrors CI tests.yml: --cov-fail-under=90)
-echo -e "${YELLOW}Running Catalog Tools package tests...${NC}"
-if (cd packages/cable_modem_monitor_catalog_tools && pytest tests/ -v --tb=short --cov=solentlabs/cable_modem_monitor_catalog_tools --cov-report=term-missing --cov-fail-under=90); then
-    echo -e "${GREEN}✓ Catalog Tools package tests passed!${NC}"
-else
-    echo -e "${RED}✗ Catalog Tools package tests failed${NC}"
+    echo -e "${RED}✗ Package tests failed${NC}"
     TEST_PASSED=false
 fi
 echo ""

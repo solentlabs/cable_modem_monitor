@@ -29,7 +29,7 @@ try:
     from packaging.specifiers import SpecifierSet
     from packaging.version import Version
 except ImportError:
-    print("  ERROR: 'packaging' library not found. Install requirements-dev.txt first.")
+    print("  ERROR: 'packaging' library not found. Run: make setup")
     sys.exit(1)
 
 ROOT = Path(__file__).parent.parent

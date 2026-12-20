@@ -11,18 +11,16 @@ on:
       - ".github/workflows/devcontainer.yml"
       - "docker-compose.test.yml"
       - "scripts/dev/**"
-      - "requirements-dev.txt"
-      - "tests/requirements.txt"
-      - "tests/requirements-common.txt"
+      - "pyproject.toml"
+      - "packages/*/pyproject.toml"
   pull_request:
     paths:
       - ".devcontainer/**"
       - ".github/workflows/devcontainer.yml"
       - "docker-compose.test.yml"
       - "scripts/dev/**"
-      - "requirements-dev.txt"
-      - "tests/requirements.txt"
-      - "tests/requirements-common.txt"
+      - "pyproject.toml"
+      - "packages/*/pyproject.toml"
 
 jobs:
   build:

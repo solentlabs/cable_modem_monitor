@@ -78,8 +78,8 @@ extras:
 
 | Extra | Install | What it adds | Who uses it |
 |-------|---------|--------------|-------------|
-| `[sjcl]` | `pip install solentlabs-cable-modem-monitor-core[sjcl]` | `cryptography>=41.0` | `form_sjcl` and `json_sjcl` auth strategies (AES-CCM) |
-| `[cbn]` | `pip install solentlabs-cable-modem-monitor-core[cbn]` | `cryptography>=41.0` | `form_cbn` auth strategy (AES-256-CBC) |
+| `[sjcl]` | `pip install solentlabs-cable-modem-monitor-core[sjcl]` | `cryptography` | `form_sjcl` and `json_sjcl` auth strategies (AES-CCM) |
+| `[cbn]` | `pip install solentlabs-cable-modem-monitor-core[cbn]` | `cryptography` | `form_cbn` auth strategy (AES-256-CBC) |
 
 ### Core — `solentlabs-cable-modem-monitor-core`
 

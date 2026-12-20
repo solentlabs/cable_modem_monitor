@@ -4,11 +4,11 @@
 Runs at the end of ``make validate-ci``, so it is seen before every push.
 It lists only what needs a commit:
 
-- a Python spec (pin or cap) in a requirements file, a pyproject.toml or a
-  workflow ``pip install`` line that excludes the latest PyPI release; a
+- a Python spec (pin or cap) in a pyproject.toml or a workflow
+  ``pip install`` line that excludes the latest PyPI release; a
   floor that already permits the latest is not listed, and neither is a
   latest release HA cannot install (see ``ha_supports``), except in the
-  current Home Assistant pin file, which the floor HA never installs
+  current Home Assistant ``ha-latest`` group, which the floor HA never installs
 - a pre-commit hook ``rev:`` behind the repository's latest stable tag
 - a GitHub Actions ``uses: owner/repo@vN`` ref behind the latest tag, at the
   ref's precision (``@v4`` compares majors)
@@ -48,17 +48,10 @@ ROOT = Path(__file__).parent.parent
 
 _INTERNAL_PREFIX = "solentlabs-"
 _TIMEOUT = 10
-_REQUIREMENTS = (
-    "requirements-dev.txt",
-    "requirements-security.txt",
-    "tests/requirements-common.txt",
-    "tests/requirements.txt",
-    "tests/requirements-ha-latest.txt",
-)
 # Declared for the current Home Assistant run, not installed under the floor
 # HA, so the floor's constraints never hide a bump here (ARCHITECTURE_DECISIONS.md
 # § Adapter tests run on the floor and on a pinned current Home Assistant).
-_CURRENT_HA = frozenset({"tests/requirements-ha-latest.txt"})
+_CURRENT_HA = frozenset({"pyproject.toml:ha-latest"})
 _REQ_LINE = re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\[[^\]]*\])?\s*(.*)$")
 _PIP_TOKEN = re.compile(r"^([A-Za-z0-9][A-Za-z0-9_.-]*)((?:==|~=|>=|<=|<|>|!=).+)$")
 _ACTION_REF = re.compile(r"uses:\s*([\w.-]+/[\w.-]+)(?:/[\w./-]+)?@(v\d+(?:\.\d+)*)\s*$")
@@ -107,32 +100,20 @@ def _parse_requirement(text: str) -> tuple[str, str] | None:
     return _normalize(m.group(1)), m.group(2).replace(" ", "")
 
 
-def _from_requirements(path: Path, where: str) -> list[Declared]:
-    out: list[Declared] = []
-    if not path.exists():
-        return out
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        stripped = raw.strip()
-        if not stripped or stripped.startswith(("#", "-")):
-            continue
-        parsed = _parse_requirement(stripped)
-        if parsed:
-            out.append(Declared(where, *parsed))
-    return out
-
-
 def _from_pyproject(path: Path, where: str) -> list[Declared]:
+    """Project and extra dependencies at ``where``; dependency-group entries at ``where:<group>``."""
     data = tomllib.loads(path.read_text(encoding="utf-8"))
     project = data.get("project", {})
-    groups: list[list[str]] = [project.get("dependencies", [])]
-    groups += project.get("optional-dependencies", {}).values()
-    groups += data.get("dependency-groups", {}).values()
+    sections: list[tuple[str, list[object]]] = [(where, project.get("dependencies", []))]
+    sections += [(where, deps) for deps in project.get("optional-dependencies", {}).values()]
+    sections += [(f"{where}:{name}", deps) for name, deps in data.get("dependency-groups", {}).items()]
     out: list[Declared] = []
-    for group in groups:
-        for dep in group:
+    for label, deps in sections:
+        for dep in deps:
+            # An {include-group = ...} table names a group, not a package.
             parsed = _parse_requirement(dep) if isinstance(dep, str) else None
             if parsed and not parsed[0].startswith(_INTERNAL_PREFIX):
-                out.append(Declared(where, *parsed))
+                out.append(Declared(label, *parsed))
     return out
 
 
@@ -152,8 +133,6 @@ def _from_workflow(text: str, where: str) -> list[Declared]:
 def declared_python(root: Path) -> list[Declared]:
     """Every Python requirement we declare, with where it is declared."""
     out: list[Declared] = []
-    for rel in _REQUIREMENTS:
-        out += _from_requirements(root / rel, rel)
     for path in [root / "pyproject.toml", *sorted(root.glob("packages/*/pyproject.toml"))]:
         if path.exists():
             out += _from_pyproject(path, str(path.relative_to(root)))
