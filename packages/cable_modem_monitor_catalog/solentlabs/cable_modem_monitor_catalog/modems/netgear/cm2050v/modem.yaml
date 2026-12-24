@@ -72,9 +72,8 @@ notes: |
   because without one, any response under HTTP 400 scores as auth
   success, which is how #189 reported working credentials as bad.
   actions.logout is declared so the entry takes Core's single-session
-  path: logout after each poll, logout before a same-poll auth retry,
-  and AUTH_FAILED on the streak threshold rather than an immediate
-  breaker trip. Whether the firmware permits only one login at a time
+  path: logout after each poll and logout before a same-poll auth
+  retry. Whether the firmware permits only one login at a time
   is unconfirmed; the declaration is what stops the integration holding
   a session between polls while the question is open.
   Logout.htm is not the logout: it is an auto-action page whose JS

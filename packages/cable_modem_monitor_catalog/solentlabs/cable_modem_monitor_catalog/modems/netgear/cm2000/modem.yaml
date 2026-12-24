@@ -17,6 +17,15 @@ auth:
     redirect: "/index.htm"
 
 actions:
+  logout:
+    type: http
+    method: POST
+    endpoint: "/goform/logout"
+    endpoint_pattern: logout
+    pre_fetch_url: "/Logout.htm"
+    requires_session: true
+    params:
+      nowTime: "0"
   restart:
     type: http
     method: POST
@@ -44,6 +53,13 @@ sources:
     login form action /goform/Login?id=N differs on every page load, GET /
     sets XSRF_TOKEN, an accepted login is a 302 to /index.htm and a refused one
     a 302 to /Login.htm"
+  logout_action:
+    "[#249 CM2000 login fails after the first one](https://github.com/solentlabs/cable_modem_monitor/issues/249)
+    — an owner (fw V8.01.02) ran this block for 24 hours: data in 287 of 288
+    five-minute slots, no auth failures. The form is on file from this model:
+    [Logout.htm in the v3.13.1 fixtures](https://github.com/solentlabs/cable_modem_monitor/blob/v3.13.1/modems/netgear/cm2000/fixtures/extended/Logout.htm)
+    posts to /goform/logout?id=N with a hidden nowTime=0. test_data/modem.har
+    never visits it"
   restart_action:
     "test_data/modem.har entries 188-189, transplanted from the netgear/cm2500
     capture (#189): the POST and the Reboot.htm page. This unit's own
@@ -62,6 +78,8 @@ attribution:
         "[Issue #38](https://github.com/solentlabs/cable_modem_monitor/issues/38)
         diagnostics, [issue #226](https://github.com/solentlabs/cable_modem_monitor/issues/226)
         capture"
+    - github: https://github.com/g0verdie
+      contribution: "Missing-logout diagnosis and 24-hour test (Issue #249)"
 
 isps:
   - Comcast
@@ -89,10 +107,13 @@ notes: |
   (POST /goform/RouterStatus and GET /Reboot.htm) come from the CM2500
   capture (#189) and were not observed on a CM2000. A capture of the restart
   on this model replaces them.
-  Logout: not declared. The capture never exercised it. index.htm's
-  gui_logout() opens Logout.htm, and the page's own script submits a form to
-  /goform/logout?id=N (the v3.13.1 fixture), so a plain GET may not end the
-  session. A capture that logs in, logs out and logs in again decides it.
+  Logout: the #249 reporter found that while a session is open, / serves
+  no login form, so the ?id= can't be read and the next login is refused.
+  Without a logout, the session left by the setup test blocked the first
+  poll. Logout.htm is not the logout: its form's POST to
+  /goform/logout?id=N is. Core pre-fetches the page, reads the form action
+  and posts it. The evidence is the owner's 24-hour run, not a captured
+  logout request.
   Hand redaction: the TLS certificate subject in modem.har carried the unit's
   MAC and reads XX:XX:XX:XX:XX:XX.
 
@@ -100,3 +121,4 @@ references:
   issues:
     - "[#38 — [Modem Request] Netgear CM2000](https://github.com/solentlabs/cable_modem_monitor/issues/38)"
     - "[#226 — [Bug]: Netgear CM2000 login fails on v3.14.x: catalog entry lost `?id=` form-action handling (regression from v3.13.1)](https://github.com/solentlabs/cable_modem_monitor/issues/226)"
+    - "[#249 — [Bug]: Netgear CM2000 login fails after the first one, no logout declared](https://github.com/solentlabs/cable_modem_monitor/issues/249)"
