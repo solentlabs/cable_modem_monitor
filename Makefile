@@ -206,13 +206,14 @@ dep-check:
 # current Home Assistant). Current HA needs Python 3.14: a private venv holds
 # a current uv (the main venv's uv is pinned by Home Assistant and predates
 # 3.14), and that uv fetches Python 3.14, so no system Python is required.
-# Both venvs sit inside .venv so linters and pytest skip them.
+# Both venvs sit inside .venv so linters and pytest skip them. The test venv is
+# rebuilt on every run: a reused one keeps old transitive versions CI never sees.
 HA_LATEST_UV := .venv/uv-tool/bin/uv
 HA_LATEST_VENV := .venv/ha-latest
 ha-latest-test:
 	@echo "🏠 Running adapter tests on the pinned current Home Assistant..."
 	@test -x $(HA_LATEST_UV) || { $(VENV_BIN)/python -m venv .venv/uv-tool && .venv/uv-tool/bin/pip install --quiet uv; }
-	@$(HA_LATEST_UV) venv --quiet --allow-existing --python 3.14 $(HA_LATEST_VENV)
+	@$(HA_LATEST_UV) venv --quiet --clear --python 3.14 $(HA_LATEST_VENV)
 	@$(HA_LATEST_UV) pip install --quiet --python $(HA_LATEST_VENV)/bin/python --group ha-latest -e packages/cable_modem_monitor_core -e packages/cable_modem_monitor_catalog
 	@$(HA_LATEST_VENV)/bin/python -c "import homeassistant.const as c; print('Home Assistant', c.__version__)"
 	@$(HA_LATEST_VENV)/bin/pytest -q --tb=short -p no:cacheprovider

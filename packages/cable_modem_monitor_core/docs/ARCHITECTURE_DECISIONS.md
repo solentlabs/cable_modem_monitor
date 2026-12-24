@@ -2118,7 +2118,9 @@ documents no version matrix for custom integrations.
 
 - Only stable releases are pinned, never a beta.
 - `homeassistant` and `pytest-homeassistant` move together, to the same
-  version.
+  version. The harness is installed with its `bluetooth` extra, which pins
+  `habluetooth`, patched in every test run, to Home Assistant's version.
+- The local run rebuilds its venv every time, as CI does.
 - Tests import Home Assistant's test helpers through
   `tests/ha_harness.py`. `pytest-homeassistant-custom-component` ends at
   HA 2026.10.4 and HA's `pytest-homeassistant` begins at 2026.11.0, so

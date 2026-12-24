@@ -35,12 +35,14 @@ ha-floor = [
 ]
 # Adapter tests on one pinned stable release of current Home Assistant (Python 3.14).
 # Both pins move together, through the ha-safe-deps-bump skill; never a beta.
+# The bluetooth extra pins habluetooth, which the harness patches at startup, to
+# HA's version; without it, any newer habluetooth installs.
 # ARCHITECTURE_DECISIONS.md § Adapter tests run on the floor and on a pinned
 # current Home Assistant.
 ha-latest = [
     {include-group = "test"},
     "homeassistant==2026.12.3",
-    "pytest-homeassistant==2026.12.3",
+    "pytest-homeassistant[bluetooth]==2026.12.3",
 ]
 # ruff, black and mypy are exact pins shared only with the hook revs in
 # .pre-commit-config.yaml, whose isolated environments cannot read this file;
