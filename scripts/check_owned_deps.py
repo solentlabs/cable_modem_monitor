@@ -10,6 +10,7 @@ It lists only what needs a commit:
   latest release HA cannot install (see ``ha_supports``), except in the
   current Home Assistant ``ha-latest`` group, which the floor HA never installs
 - a pre-commit hook ``rev:`` behind the repository's latest stable tag
+- the pre-commit hooks' Node pin behind the latest release of its own major
 - a GitHub Actions ``uses: owner/repo@vN`` ref behind the latest tag, at the
   ref's precision (``@v4`` compares majors)
 - a dev container feature ``ghcr.io/...:N`` behind the latest tag, at the
@@ -69,7 +70,7 @@ class Declared:
 
 @dataclass(frozen=True)
 class Pinned:
-    """A version-pinned non-Python dependency (hook, action or feature)."""
+    """A version-pinned non-Python dependency (hook, Node, action or feature)."""
 
     kind: str
     where: str
@@ -142,7 +143,7 @@ def declared_python(root: Path) -> list[Declared]:
 
 
 def pinned_other(root: Path) -> list[Pinned]:
-    """Pre-commit hook revs, GitHub Actions refs and dev container feature pins."""
+    """Pre-commit hook revs and Node, GitHub Actions refs and dev container feature pins."""
     out: list[Pinned] = []
     precommit = root / ".pre-commit-config.yaml"
     if precommit.exists():
@@ -151,6 +152,9 @@ def pinned_other(root: Path) -> list[Pinned]:
             url = str(repo.get("repo", ""))
             if url.startswith("https://github.com/") and "rev" in repo:
                 out.append(Pinned("hook", precommit.name, url.removeprefix("https://github.com/"), str(repo["rev"])))
+        node = str((config.get("default_language_version") or {}).get("node", ""))
+        if node:
+            out.append(Pinned("node", precommit.name, f"node {node.split('.', 1)[0]}", node))
     for path in sorted(root.glob(".github/workflows/*.y*ml")):
         for line in path.read_text(encoding="utf-8").splitlines():
             m = _ACTION_REF.search(line.strip())
@@ -313,6 +317,18 @@ def _ghcr_tags(image: str) -> list[str] | None:
     return [str(t) for t in data.get("tags", [])] if isinstance(data, dict) else None
 
 
+def _node_releases(source: str) -> list[str] | None:
+    """Published Node versions of the major named by ``source`` (``node 22``)."""
+    major = source.removeprefix("node ")
+    try:
+        data = _get_json("https://nodejs.org/download/release/index.json")
+    except (OSError, ValueError):
+        return None
+    if not isinstance(data, list):
+        return None
+    return [str(r["version"]) for r in data if str(r["version"]).startswith(f"v{major}.")]
+
+
 def exact_pins(declared: Iterable[Declared]) -> list[tuple[str, str]]:
     """(name, version) for each single ``==`` pin, deduplicated."""
     pins = {(d.name, d.spec[2:]) for d in declared if d.spec.startswith("==") and "," not in d.spec}
@@ -408,13 +424,15 @@ def main() -> int:
     other = pinned_other(ROOT)
 
     pypi = _lookup_all(sorted({d.name for d in python}), _pypi_latest)
-    git = _lookup_all(sorted({p.source for p in other if p.kind != "feature"}), _git_tags)
+    git = _lookup_all(sorted({p.source for p in other if p.kind in ("hook", "action")}), _git_tags)
     ghcr = _lookup_all(sorted({p.source for p in other if p.kind == "feature"}), _ghcr_tags)
+    node = _lookup_all(sorted({p.source for p in other if p.kind == "node"}), _node_releases)
     advisories = _osv_advisories(exact_pins(python))
     ha = _ha_env()
 
-    skipped = sum(v is None for v in [*pypi.values(), *git.values(), *ghcr.values()]) + (advisories is None)
-    _print_report(_findings(python, other, pypi, {**git, **ghcr}, ha), advisories, ha, skipped)
+    tags = {**git, **ghcr, **node}
+    skipped = sum(v is None for v in [*pypi.values(), *tags.values()]) + (advisories is None)
+    _print_report(_findings(python, other, pypi, tags, ha), advisories, ha, skipped)
     return 0
 
 

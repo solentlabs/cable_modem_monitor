@@ -141,7 +141,10 @@ def _tree(tmp_path: Path) -> Path:
         '  - run: pip install ruff==0.15.12 types-requests "har-capture~=0.16.1"\n'
     )
     (tmp_path / ".pre-commit-config.yaml").write_text(
-        "repos:\n" "  - repo: https://github.com/psf/black\n    rev: 26.1.0\n" "  - repo: local\n    hooks: []\n"
+        "default_language_version:\n  node: 22.1.0\n"
+        "repos:\n"
+        "  - repo: https://github.com/psf/black\n    rev: 26.1.0\n"
+        "  - repo: local\n    hooks: []\n"
     )
     (tmp_path / ".devcontainer").mkdir()
     (tmp_path / ".devcontainer" / "devcontainer.json").write_text(
@@ -165,15 +168,23 @@ def test_declared_python_reads_every_source(tmp_path: Path) -> None:
     }
 
 
-def test_pinned_other_reads_hooks_actions_and_features(tmp_path: Path) -> None:
-    """GitHub hooks, version-tagged actions (subpaths folded to the repo) and ghcr features."""
+def test_pinned_other_reads_hooks_node_actions_and_features(tmp_path: Path) -> None:
+    """GitHub hooks, the hooks' Node, version-tagged actions (subpaths folded to the repo) and ghcr features."""
     found = {(p.kind, p.source, p.pin) for p in _mod.pinned_other(_tree(tmp_path))}
     assert found == {
         ("hook", "psf/black", "26.1.0"),
+        ("node", "node 22", "22.1.0"),
         ("action", "actions/checkout", "v6"),
         ("action", "github/codeql-action", "v4"),
         ("feature", "devcontainers/features/docker-in-docker", "2"),
     }
+
+
+def test_node_releases_stay_on_the_pinned_major(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Only the pinned major's releases are offered: a newer major is a choice, not drift."""
+    index = [{"version": v} for v in ("v27.0.0-alpha.0.5.0", "v24.24.0", "v22.24.0", "v22.1.0", "v2.0.0")]
+    monkeypatch.setattr(_mod, "_get_json", lambda url: index)
+    assert _mod._node_releases("node 22") == ["v22.24.0", "v22.1.0"]
 
 
 # fmt: off
@@ -220,13 +231,14 @@ def test_main_reports_only_what_needs_a_commit(
     monkeypatch.setattr(_mod, "_pypi_latest", pypi.get)
     monkeypatch.setattr(_mod, "_git_tags", tags.get)
     monkeypatch.setattr(_mod, "_ghcr_tags", lambda image: ["2", "4", "4.1.3", "latest"])
+    monkeypatch.setattr(_mod, "_node_releases", lambda source: ["v22.24.0", "v22.1.0"])
     monkeypatch.setattr(_mod, "_osv_advisories", lambda packages: {"black 26.1.0": ["GHSA-x"]})
     monkeypatch.setattr(_mod, "_ha_env", lambda: _HA)
 
     assert _mod.main() == 0
     out = capsys.readouterr().out
 
-    for listed in ("black", "ruff", "actions/checkout", "docker-in-docker", "psf/black"):
+    for listed in ("black", "ruff", "actions/checkout", "docker-in-docker", "psf/black", "node 22"):
         assert listed in out
     for omitted in ("requests", "pytest-socket", "codeql-action", "har-capture"):
         assert omitted not in out
@@ -238,7 +250,7 @@ def test_main_counts_unreachable_lookups_as_skipped(
 ) -> None:
     """Offline is reported as skipped, never as current."""
     monkeypatch.setattr(_mod, "ROOT", _tree(tmp_path))
-    for name in ("_pypi_latest", "_git_tags", "_ghcr_tags", "_osv_advisories"):
+    for name in ("_pypi_latest", "_git_tags", "_ghcr_tags", "_node_releases", "_osv_advisories"):
         monkeypatch.setattr(_mod, name, lambda _arg: None)
     monkeypatch.setattr(_mod, "_ha_env", lambda: _HA)
 
@@ -257,6 +269,7 @@ def test_main_without_homeassistant_says_ha_was_not_checked(
     monkeypatch.setattr(_mod, "_pypi_latest", lambda name: _mod.Release("0.19.0", ("urllib3>=2",)))
     monkeypatch.setattr(_mod, "_git_tags", lambda repo: [])
     monkeypatch.setattr(_mod, "_ghcr_tags", lambda image: [])
+    monkeypatch.setattr(_mod, "_node_releases", lambda source: [])
     monkeypatch.setattr(_mod, "_osv_advisories", lambda packages: {})
     monkeypatch.setattr(_mod, "_ha_env", lambda: None)
 

@@ -47,6 +47,10 @@ Categorize each drifted package by **where it is declared**:
   - the `dev` group in each package's `pyproject.toml` (test-only, not shipped)
   - `pip install` pins and `uses: owner/repo@vN` refs in `.github/workflows/*.yml`
   - `rev:` lines in `.pre-commit-config.yaml`
+  - the hooks' Node, `default_language_version.node` in
+    `.pre-commit-config.yaml`. The survey compares it within its own major;
+    a new major is a deliberate move, made together with `node-version` in
+    `.github/workflows/commit-lint.yml`
   - feature pins (`ghcr.io/devcontainers/features/<name>:<major>`) in
     `.devcontainer/devcontainer.json`. This skill covers them instead of
     a Dependabot `devcontainers` entry: one update process, not two, and
@@ -71,9 +75,10 @@ grep -nE '(ruff|black|mypy)(==|>=)|rev: v?[0-9]' .pre-commit-config.yaml pyproje
 ```
 
 Each row is a declared version that needs a commit: a Python pin or cap
-that excludes the latest release, or a pre-commit `rev:`, Actions ref or
+that excludes the latest release, a pre-commit `rev:`, Actions ref or
 dev container feature behind its latest tag (compared at the pin's
-precision, so `@v6` is behind only when v7 exists). It reads declared
+precision, so `@v6` is behind only when v7 exists), or the hooks' Node
+behind its major's latest release. It reads declared
 versions, not the venv, so a floor that already admits the latest is not
 listed. A latest release HA cannot install is not listed either: its own
 HA constraint excludes it, or it requires a version of an HA-constrained

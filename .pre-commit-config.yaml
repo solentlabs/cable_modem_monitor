@@ -2,6 +2,12 @@
 # Install: make setup && pre-commit install
 # Run manually: pre-commit run --all-files
 
+# Unpinned, pre-commit installs Node's newest release, prereleases included, when
+# the first node or npm on PATH is missing or under the home directory (nvm).
+# Same major as node-version in .github/workflows/commit-lint.yml.
+default_language_version:
+  node: 22.24.0
+
 repos:
   # Code formatting with Black
   # ruff, black and mypy revs match the pins in the root pyproject.toml lint
