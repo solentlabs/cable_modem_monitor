@@ -39,8 +39,8 @@ ha-floor = [
 # current Home Assistant.
 ha-latest = [
     {include-group = "test"},
-    "homeassistant==2026.12.2",
-    "pytest-homeassistant==2026.12.2",
+    "homeassistant==2026.12.3",
+    "pytest-homeassistant==2026.12.3",
 ]
 # ruff, black and mypy are exact pins shared only with the hook revs in
 # .pre-commit-config.yaml, whose isolated environments cannot read this file;
