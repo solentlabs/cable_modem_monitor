@@ -777,3 +777,4 @@ words:
   - unconfigured
   - unmappable
   - nixpkgs
+  - vulns # key in OSV querybatch replies, scripts/check_owned_deps.py
