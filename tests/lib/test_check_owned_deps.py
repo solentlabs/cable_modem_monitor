@@ -121,6 +121,13 @@ def test_exact_pins_keeps_single_equals_only() -> None:
     assert _mod.exact_pins(declared) == [("black", "26.10.1")]
 
 
+def test_osv_advisories_reads_the_querybatch_reply(monkeypatch: pytest.MonkeyPatch) -> None:
+    """OSV answers in query order, IDs under ``vulns``; a package with none gets an empty object."""
+    reply = {"results": [{"vulns": [{"id": "GHSA-x", "modified": "2026-10-19T20:00:04Z"}]}, {}]}
+    monkeypatch.setattr(_mod, "_get_json", lambda url, headers, body: reply)
+    assert _mod._osv_advisories([("requests", "2.19.0"), ("black", "26.12.0")]) == {"requests 2.19.0": ["GHSA-x"]}
+
+
 def _tree(tmp_path: Path) -> Path:
     (tmp_path / "pyproject.toml").write_text(
         '[project]\ndependencies = ["requests>=2.32.3", "solentlabs-cable-modem-monitor-core"]\n'

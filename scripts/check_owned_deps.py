@@ -352,7 +352,7 @@ def _osv_advisories(packages: list[tuple[str, str]]) -> dict[str, list[str]] | N
         return None
     out: dict[str, list[str]] = {}
     for (name, version), result in zip(packages, data.get("results", []), strict=False):
-        ids = [str(v["id"]) for v in result.get("advisories", []) if "id" in v]
+        ids = [str(v["id"]) for v in result.get("vulns", []) if "id" in v]
         if ids:
             out[f"{name} {version}"] = ids
     return out
