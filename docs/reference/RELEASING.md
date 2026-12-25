@@ -476,6 +476,16 @@ mid-update. A change can be real, logged, and still not belong there.
 
 ## Troubleshooting
 
+### A CI job failed
+
+1. Read the failed job's log.
+2. If the change could have caused it, fix the change. Don't rerun.
+3. If an outside service failed (HACS, GitHub, a download), rerun the
+   failed job once: `gh run rerun <run-id> --failed`.
+4. If it fails again, treat it as real and investigate.
+
+The HACS check retries once on its own, so when it is red, skip step 3.
+
 ### "Tag already exists"
 
 If you accidentally pushed a tag to the wrong branch:

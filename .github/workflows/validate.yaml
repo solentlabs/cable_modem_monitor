@@ -19,7 +19,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # HACS downloads hacs.json without retrying most errors and reports a
+      # failed download as an invalid file, so one hiccup fails the check. The
+      # job fails only when both attempts do.
       - name: HACS validation
+        id: first
+        continue-on-error: true
+        uses: hacs/action@main
+        with:
+          category: integration
+      - name: Wait before retrying
+        if: steps.first.outcome == 'failure'
+        run: sleep 60
+      - name: HACS validation (retry)
+        if: steps.first.outcome == 'failure'
         uses: hacs/action@main
         with:
           category: integration
