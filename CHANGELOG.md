@@ -34,6 +34,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   out of this modem. It now does so after each successful poll and after
   the setup test. The reporter ran the same change for 3 days with no
   login failures, and the CM2000 is now confirmed in the catalog.
+- **A custom config returns to the project's config once your change is
+  in the catalog.** The check at startup also compared fields that don't
+  affect how a modem runs, such as credits, notes and status. Adding a
+  change to the catalog edits those too, so you got a repair to submit
+  instead of the automatic switch. Those fields no longer count.
 
 ## [2027.1.0-beta.1] - 2026-12-18
 

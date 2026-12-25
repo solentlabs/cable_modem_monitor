@@ -907,7 +907,7 @@ class CableModemMonitorConfigFlow(config_entries.ConfigFlow):
             modem_yaml_text=self._custom_yaml,
         )
         if attempt.validation is not None:
-            # The catalog text unchanged makes an ordinary entry: nothing to keep or retire later.
+            # Text matching the catalog makes an ordinary entry: nothing to keep or retire later.
             custom = (
                 None
                 if same_config(self._custom_yaml, self._custom_base_yaml)
@@ -1223,7 +1223,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             # The base text and version stay: they record where the config started.
             extra = {CONF_CUSTOM_MODEM_YAML: text}
         elif same_config(text, self._switch_base_yaml):
-            # The catalog text unchanged keeps an ordinary entry, as setup does.
+            # Text matching the catalog keeps an ordinary entry, as setup does.
             extra = None
         else:
             extra = {

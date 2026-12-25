@@ -25,6 +25,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
 from solentlabs.cable_modem_monitor_catalog import CATALOG_PATH
+from solentlabs.cable_modem_monitor_core.models.modem_config import ModemConfig
 
 from custom_components.cable_modem_monitor.config_flow_helpers import (
     CustomAttempt,
@@ -39,11 +40,13 @@ from custom_components.cable_modem_monitor.const import (
     VERSION,
 )
 from custom_components.cable_modem_monitor.custom_config import (
+    DESCRIPTIVE_FIELDS,
     CustomYamlError,
     build_report,
     capture_attempt,
     catalog_sync_action,
     parse_modem_yaml,
+    same_config,
 )
 from custom_components.cable_modem_monitor.diagnostics import _custom_config_section
 from custom_components.cable_modem_monitor.repairs import async_sync_with_catalog
@@ -78,6 +81,8 @@ pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 # │ a: 2                  │ a: 1              │ a: 0              │ repair  │ catalog changed, differs │
 # │ a: 0                  │ a: 1              │ a: 0              │ keep    │ catalog unchanged        │
 # │ a: 0                  │ a: 1              │ "a: 0  # old"     │ keep    │ base comments ignored    │
+# │ a: 1, notes: new      │ a: 1, notes: old  │ a: 0, notes: old  │ adopt   │ notes don't count        │
+# │ a: 0, notes: new      │ a: 1, notes: old  │ a: 0, notes: old  │ keep    │ only the notes changed   │
 # └───────────────────────┴───────────────────┴───────────────────┴─────────┴──────────────────────────┘
 #
 # fmt: off
@@ -88,6 +93,8 @@ SYNC_CASES = [
     ("a: 2\n",            "a: 1\n",       "a: 0\n",          "repair", "catalog changed, differs"),
     ("a: 0\n",            "a: 1\n",       "a: 0\n",          "keep",   "catalog unchanged"),
     ("a: 0\n",            "a: 1\n",       "a: 0  # old\n",   "keep",   "base comments ignored"),
+    ("a: 1\nnotes: new\n", "a: 1\nnotes: old\n", "a: 0\nnotes: old\n", "adopt", "notes don't count"),
+    ("a: 0\nnotes: new\n", "a: 1\nnotes: old\n", "a: 0\nnotes: old\n", "keep", "only the notes changed"),
 ]
 # fmt: on
 
@@ -131,6 +138,19 @@ HA_LEVEL_OVERRIDE_CASES = [
 def test_catalog_sync_action(catalog: str, user: str, base: str, action: str, desc: str):
     """The startup rule compares parsed YAML (CONFIG_FLOW_SPEC § Custom Config Setup)."""
     assert catalog_sync_action(catalog_text=catalog, user_text=user, base_text=base) == action, desc
+
+
+@pytest.mark.parametrize("field", sorted(DESCRIPTIVE_FIELDS))
+def test_descriptive_fields_do_not_count(field: str):
+    """A field that doesn't change how a set-up modem runs is a real schema field and is not compared."""
+    assert field in ModemConfig.model_fields
+    assert same_config(f"a: 1\n{field}: old\n", f"a: 1\n{field}: new\n")
+
+
+@pytest.mark.parametrize("field", sorted(set(ModemConfig.model_fields) - DESCRIPTIVE_FIELDS))
+def test_every_other_field_counts(field: str):
+    """A difference in any other field keeps two configs apart."""
+    assert not same_config(f"{field}: old\n", f"{field}: new\n")
 
 
 @pytest.mark.parametrize(("text", "fragment", "desc"), BAD_YAML_CASES, ids=[c[-1] for c in BAD_YAML_CASES])

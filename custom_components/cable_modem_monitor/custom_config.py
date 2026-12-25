@@ -31,6 +31,27 @@ _CAPTURED_LOGGERS = (
     "custom_components.cable_modem_monitor",
 )
 
+# modem.yaml fields that don't change how a set-up modem runs: metadata,
+# display values, and what only setup reads from the catalog. Landing a
+# user's finding edits several of them (credit, sources, status), so
+# comparing them would keep that user from ever matching the catalog.
+DESCRIPTIVE_FIELDS = frozenset(
+    {
+        "attribution",
+        "brands",
+        "default_host",
+        "detection",
+        "gaps",
+        "hardware",
+        "isps",
+        "model_aliases",
+        "notes",
+        "references",
+        "sources",
+        "status",
+    }
+)
+
 CatalogSync = Literal["adopt", "repair", "keep"]
 
 
@@ -52,26 +73,27 @@ def parse_modem_yaml(text: str) -> ModemConfig:
         raise CustomYamlError(f"modem.yaml schema error: {exc}") from exc
 
 
-def _parsed(text: str) -> Any:
-    """Parsed YAML, or a sentinel that equals nothing when the text does not parse."""
+def _behavior(text: str) -> Any:
+    """Parsed YAML without its descriptive fields, or a sentinel that equals nothing when the text does not parse."""
     try:
-        return yaml.safe_load(text)
+        data = yaml.safe_load(text)
     except yaml.YAMLError:
         return object()
+    if not isinstance(data, dict):
+        return data
+    return {key: value for key, value in data.items() if key not in DESCRIPTIVE_FIELDS}
 
 
 def same_config(a: str, b: str) -> bool:
-    """Whether two modem.yaml texts parse to the same data (comments, formatting and key order ignored)."""
-    return bool(_parsed(a) == _parsed(b))
+    """Whether two modem.yaml texts run a modem the same way (CONFIG_FLOW_SPEC.md § Custom Config Setup)."""
+    return bool(_behavior(a) == _behavior(b))
 
 
 def catalog_sync_action(*, catalog_text: str, user_text: str, base_text: str) -> CatalogSync:
     """What a custom entry does with the installed catalog file (CONFIG_FLOW_SPEC.md § Custom Config Setup)."""
-    # Parsed comparison: comments, formatting and key order don't count.
-    catalog = _parsed(catalog_text)
-    if catalog == _parsed(user_text):
+    if same_config(catalog_text, user_text):
         return "adopt"
-    if catalog != _parsed(base_text):
+    if not same_config(catalog_text, base_text):
         return "repair"
     return "keep"
 

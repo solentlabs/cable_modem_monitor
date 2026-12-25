@@ -101,8 +101,9 @@ like everyone else.
 A modem on a custom config keeps your config. At each Home
 Assistant start it compares your config with the project's:
 
-- **Same as yours** (comments and formatting aside): it switches to the
-  project's config and notifies you.
+- **Works the same as yours** (comments, notes, credits and other
+  descriptive fields don't count): it switches to the project's config
+  and notifies you.
 - **Changed since you started:** a repair appears under
   **Settings → System → Repairs**. Its fix tests the project's config
   against your modem once and switches only if the test passes.

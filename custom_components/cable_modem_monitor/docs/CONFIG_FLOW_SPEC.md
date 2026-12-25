@@ -499,7 +499,8 @@ from the catalog.
 2. Run the Step 4 pipeline with that config in place of the catalog
    file. Authentication runs exactly once.
 3. On success, create the entry (§ Config Entry, custom fields). Text
-   that parses the same as the catalog file creates an ordinary entry.
+   that matches the catalog file ("Returning to the catalog" below) creates an
+   ordinary entry.
 4. On failure, re-show the form with the user's text, a link to HA's
    log page, and `custom_attempt_failed` (`custom_yaml_invalid` for a
    YAML or schema error). Normal setup's error messages are not reused:
@@ -545,14 +546,18 @@ with the connection and interval fields just submitted. A pass adds
 the custom fields to the same entry: `custom_base_yaml` is that catalog
 text and `custom_base_version` the running integration version. The
 entry ID does not change, so entity IDs, names and history carry over.
-Text that parses the same as the catalog file saves only the other
-fields, as setup does. A failure, or closing the step, saves nothing and
+Text that matches the catalog file saves only the other fields, as
+setup does. A failure, or closing the step, saves nothing and
 leaves the entry on its catalog file.
 
 **Returning to the catalog.** At each startup a custom entry compares
 the installed catalog file with its own YAML and with
-`custom_base_yaml`, on the parsed YAML (comments, formatting and key
-order don't count).
+`custom_base_yaml`. Two texts match when they run a modem the same way:
+the parsed YAML is compared, so comments, formatting and key order don't
+count, and neither do the descriptive fields (`DESCRIPTIVE_FIELDS` in
+`custom_config.py`: metadata, display values, and what only setup reads).
+Landing a finding edits those too, such as the reporter's credit. A field
+added to the schema counts unless it is listed there.
 
 | Catalog file vs user YAML | Catalog file vs base | Action |
 |---------------------------|----------------------|--------|

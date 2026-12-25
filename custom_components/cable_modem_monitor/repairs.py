@@ -1,7 +1,7 @@
 """Repairs for Cable Modem Monitor: a custom config entry whose catalog file changed.
 
 At startup a custom config entry compares the installed catalog file
-with its own modem.yaml. An identical catalog file is adopted with a
+with its own modem.yaml. A matching catalog file is adopted with a
 notification; a changed one raises a fixable repair whose fix tests the
 catalog file once before switching to it.
 
@@ -67,7 +67,7 @@ def _drop_custom_config(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_sync_with_catalog(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Adopt an identical catalog file, raise a repair for a changed one, or keep the user's text."""
+    """Adopt a matching catalog file, raise a repair for a changed one, or keep the user's text."""
     if CONF_CUSTOM_MODEM_YAML not in entry.data:
         return
     try:
