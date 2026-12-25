@@ -28,11 +28,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Netgear CM2000 should no longer fail to log in right after setup
   ([#249](https://github.com/solentlabs/cable_modem_monitor/issues/249)).** The reporter found that the modem doesn't serve its
-  login form while a session is open. The integration never logged out,
-  so the session left by the setup test blocked the first poll and Home
-  Assistant asked for the password again. It now logs out after each
-  successful poll and after the setup test. The reporter ran the same
-  change for 24 hours with no login failures.
+  login form while a session is open, and traced the failure to the
+  session left by the setup test: the first poll was refused and Home
+  Assistant asked for the password again. The integration never logged
+  out of this modem. It now does so after each successful poll and after
+  the setup test. The reporter ran the same change for 3 days with no
+  login failures, and the CM2000 is now confirmed in the catalog.
 
 ## [2027.1.0-beta.1] - 2026-12-18
 

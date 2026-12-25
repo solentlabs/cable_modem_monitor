@@ -43,7 +43,7 @@ hardware:
   chipset: "Broadcom BCM3390"
   release_date: "2020-08"
 
-status: awaiting_verification
+status: confirmed
 
 sources:
   brands: "[Netgear product page](https://www.netgear.com/home/wifi/modems/cm2000/) — Nighthawk branding"
@@ -55,8 +55,10 @@ sources:
     a 302 to /Login.htm"
   logout_action:
     "[#249 CM2000 login fails after the first one](https://github.com/solentlabs/cable_modem_monitor/issues/249)
-    — an owner (fw V8.01.02) ran this block for 24 hours: data in 287 of 288
-    five-minute slots, no auth failures. The form is on file from this model:
+    — an owner (fw V8.01.02) ran this block as a custom config on 3.14.15 and
+    reports data in 863 of 864 five-minute slots over 3 days with no auth
+    failures; test_data/modem.verified.json is from that setup. The form is on
+    file from this model:
     [Logout.htm in the v3.13.1 fixtures](https://github.com/solentlabs/cable_modem_monitor/blob/v3.13.1/modems/netgear/cm2000/fixtures/extended/Logout.htm)
     posts to /goform/logout?id=N with a hidden nowTime=0. test_data/modem.har
     never visits it"
@@ -79,7 +81,7 @@ attribution:
         diagnostics, [issue #226](https://github.com/solentlabs/cable_modem_monitor/issues/226)
         capture"
     - github: https://github.com/g0verdie
-      contribution: "Missing-logout diagnosis and 24-hour test (Issue #249)"
+      contribution: "Missing-logout diagnosis, 3-day test and diagnostics confirmation on 3.14.15 (Issue #249)"
 
 isps:
   - Comcast
@@ -109,11 +111,14 @@ notes: |
   on this model replaces them.
   Logout: the #249 reporter found that while a session is open, / serves
   no login form, so the ?id= can't be read and the next login is refused.
-  Without a logout, the session left by the setup test blocked the first
-  poll. Logout.htm is not the logout: its form's POST to
+  They traced the refused first poll to the session left by the setup
+  test. The #226 reporter, on the same firmware and also without a logout,
+  had one refused login that cleared after a Home Assistant restart, and
+  could not tell stale code from a held modem session.
+  Logout.htm is not the logout: its form's POST to
   /goform/logout?id=N is. Core pre-fetches the page, reads the form action
-  and posts it. The evidence is the owner's 24-hour run, not a captured
-  logout request.
+  and posts it. The evidence is the #249 owner's 3-day run, not a
+  captured logout request.
   Hand redaction: the TLS certificate subject in modem.har carried the unit's
   MAC and reads XX:XX:XX:XX:XX:XX.
 

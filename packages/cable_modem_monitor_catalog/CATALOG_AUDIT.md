@@ -2,7 +2,7 @@
 
 > Auto-generated. Run `scripts/generate_catalog_index.py` to refresh.
 
-**54 configurations supported** — 42 confirmed on real hardware, 12 awaiting verification.
+**54 configurations supported** — 43 confirmed on real hardware, 11 awaiting verification.
 
 ---
 
@@ -72,7 +72,6 @@ and share a diagnostics snapshot.
 | Modem | Transport | ISPs | Capture | Restart | Landing |
 |-------|-----------|------|---------|---------|---------|
 | G54 | HTML | Cox, Spectrum, Xfinity | synthetic | n/a | captured |
-| CM2000 | HTML | Comcast, Cox, Spectrum, Xfinity | reconstructed | captured | captured |
 | CM2500 | HTML | Comcast, Cox, Spectrum | reconstructed | captured | captured |
 | CM600 | HTML | Comcast, Cox, Spectrum, TWC | synthetic | not captured | not captured |
 | CGA2121 | HTML | Telia | — | n/a | captured |
@@ -129,6 +128,7 @@ Entries with an open capability gap are listed above, not here.
 | C7000v2 | HTML | Comcast | — | not captured | captured |
 | CM1100 | HTML | Comcast | — | n/a | not captured |
 | CM1200 (basic) | HTML | Comcast, Spectrum, Cox | — | n/a | captured |
+| CM2000 | HTML | Comcast, Cox, Spectrum, Xfinity | reconstructed | captured | captured |
 | CM2050V | HTML | Comcast, Xfinity | — | n/a | captured |
 | CM3000 | HTML | Comcast, Cox, Spectrum, Xfinity | — | n/a | captured |
 | F3896LG-VMB | HTML | Virgin Media UK | generated | captured | not captured |
