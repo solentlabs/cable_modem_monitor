@@ -83,6 +83,8 @@ pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
 # │ a: 0                  │ a: 1              │ "a: 0  # old"     │ keep    │ base comments ignored    │
 # │ a: 1, notes: new      │ a: 1, notes: old  │ a: 0, notes: old  │ adopt   │ notes don't count        │
 # │ a: 0, notes: new      │ a: 1, notes: old  │ a: 0, notes: old  │ keep    │ only the notes changed   │
+# │ "a: [1"               │ "a: [1"           │ a: 0              │ repair  │ unparseable never match  │
+# │ "- 1"                 │ a: 1              │ a: 0              │ repair  │ not a mapping            │
 # └───────────────────────┴───────────────────┴───────────────────┴─────────┴──────────────────────────┘
 #
 # fmt: off
@@ -95,6 +97,8 @@ SYNC_CASES = [
     ("a: 0\n",            "a: 1\n",       "a: 0  # old\n",   "keep",   "base comments ignored"),
     ("a: 1\nnotes: new\n", "a: 1\nnotes: old\n", "a: 0\nnotes: old\n", "adopt", "notes don't count"),
     ("a: 0\nnotes: new\n", "a: 1\nnotes: old\n", "a: 0\nnotes: old\n", "keep", "only the notes changed"),
+    ("a: [1",             "a: [1",        "a: 0\n",          "repair", "unparseable never match"),
+    ("- 1\n",             "a: 1\n",       "a: 0\n",          "repair", "not a mapping"),
 ]
 # fmt: on
 
