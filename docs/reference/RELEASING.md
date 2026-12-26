@@ -484,7 +484,8 @@ mid-update. A change can be real, logged, and still not belong there.
    failed job once: `gh run rerun <run-id> --failed`.
 4. If it fails again, treat it as real and investigate.
 
-The HACS check retries once on its own, so when it is red, skip step 3.
+The HACS check retries once on its own, on a new runner, so when it is
+red, skip step 3.
 
 ### "Tag already exists"
 

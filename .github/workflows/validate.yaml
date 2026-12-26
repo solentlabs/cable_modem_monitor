@@ -13,26 +13,39 @@ on:
     - cron: "17 4 * * 0"
   workflow_dispatch:
 
+# HACS downloads hacs.json without retrying most errors and reports a failed
+# download as an invalid file. The download fails from some runner regions
+# (westus3, 2026-12), so the second try is a separate job: it gets a new
+# runner, usually elsewhere. The first try never fails the run; "HACS Action"
+# is the required check and fails only when both tries do.
 jobs:
-  hacs:
-    name: HACS Action
+  first-try:
+    name: HACS first try
     runs-on: ubuntu-latest
+    continue-on-error: true
+    outputs:
+      outcome: ${{ steps.hacs.outcome }}
     steps:
       - uses: actions/checkout@v7
-      # HACS downloads hacs.json without retrying most errors and reports a
-      # failed download as an invalid file, so one hiccup fails the check. The
-      # job fails only when both attempts do.
       - name: HACS validation
-        id: first
+        id: hacs
         continue-on-error: true
         uses: hacs/action@main
         with:
           category: integration
-      - name: Wait before retrying
-        if: steps.first.outcome == 'failure'
-        run: sleep 60
-      - name: HACS validation (retry)
-        if: steps.first.outcome == 'failure'
+
+  hacs:
+    name: HACS Action
+    needs: first-try
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report the first try
+        run: echo "First try - ${{ needs.first-try.outputs.outcome || 'did not run' }}"
+      - uses: actions/checkout@v7
+        if: needs.first-try.outputs.outcome != 'success'
+      - name: HACS validation (second try)
+        if: needs.first-try.outputs.outcome != 'success'
         uses: hacs/action@main
         with:
           category: integration
